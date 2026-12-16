@@ -90,8 +90,49 @@ function buildOrderEmailHtml(order, items, isAdminCopy) {
   </div>`;
 }
 
+async function sendTelegramAlert(text) {
+  const token = String(process.env.TELEGRAM_BOT_TOKEN || '').trim();
+  const chatId = String(process.env.TELEGRAM_CHAT_ID || '').trim();
+  if (!token || !chatId) {
+    return { sent: false, reason: 'not_configured' };
+  }
+  try {
+    const res = await fetch(`https://api.telegram.org/bot${encodeURIComponent(token)}/sendMessage`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        chat_id: chatId,
+        text,
+        disable_web_page_preview: true,
+      }),
+    });
+    if (!res.ok) {
+      const errText = await res.text().catch(() => '');
+      console.error('[TELEGRAM]', res.status, errText);
+      return { sent: false, error: errText };
+    }
+    return { sent: true };
+  } catch (err) {
+    console.error('[TELEGRAM]', err.message);
+    return { sent: false, error: err.message };
+  }
+}
+
 async function sendOrderNotifications(order, items, targetNotifyEmail) {
   const adminEmail = targetNotifyEmail || process.env.NOTIFY_EMAIL || 'tam090305@gmail.com';
+  const publicUrl = String(process.env.PUBLIC_URL || '').replace(/\/+$/, '');
+  const itemsLine = (items || []).map((i) => `- ${i.product_name} x${i.quantity}`).join('\n');
+  const tgText = [
+    `🛒 ĐƠN HÀNG MỚI #${order.order_code}`,
+    `Khách: ${order.customer_name} (${order.customer_phone})`,
+    `Địa chỉ: ${order.shipping_address}`,
+    `Thanh toán: ${order.payment_method === 'vietqr' ? 'VietQR' : 'COD'} • ${formatVND(order.total)}`,
+    itemsLine,
+    publicUrl ? `Quản lý đơn: ${publicUrl}/admin-orders` : '',
+  ].filter(Boolean).join('\n');
+
+  sendTelegramAlert(tgText).catch(() => {});
+
   const transporter = createTransporter();
 
   if (!transporter) {
@@ -157,6 +198,16 @@ async function sendTestEmail(targetNotifyEmail) {
 
 async function sendChatNotification(thread, messageText, targetNotifyEmail) {
   const adminEmail = targetNotifyEmail || process.env.NOTIFY_EMAIL || 'tam090305@gmail.com';
+  const publicUrl = String(process.env.PUBLIC_URL || '').replace(/\/+$/, '');
+  const tgText = [
+    `💬 TIN NHẮN TƯ VẤN MỚI`,
+    `Khách: ${thread.customer_name}${thread.customer_contact ? ` (${thread.customer_contact})` : ''}`,
+    `Nội dung: ${messageText}`,
+    publicUrl ? `Trả lời ngay: ${publicUrl}/admin-messages` : '',
+  ].filter(Boolean).join('\n');
+
+  sendTelegramAlert(tgText).catch(() => {});
+
   const transporter = createTransporter();
   if (!transporter) {
     return { sent: false, error: 'Chưa cấu hình GMAIL_APP_PASSWORD trong .env' };

@@ -484,17 +484,13 @@
       @media (max-width: 1023px) {
         #shin-mobile-nav {
           display: flex;
+          flex-wrap: wrap;
           align-items: center;
+          justify-content: center;
           gap: 8px;
-          overflow-x: auto;
-          padding: 8px 16px;
+          padding: 10px 12px;
           border-top: 1px solid #E0BEC2;
           background: #FFFFFF;
-          -webkit-overflow-scrolling: touch;
-          scrollbar-width: none;
-        }
-        #shin-mobile-nav::-webkit-scrollbar {
-          display: none;
         }
       }
       @media (max-width: 639px) {
@@ -503,40 +499,39 @@
           padding-right: 14px !important;
         }
         header > div:first-child {
-          padding-top: 10px !important;
-          padding-bottom: 10px !important;
-          gap: 8px !important;
+          padding: 8px 10px !important;
+          gap: 6px !important;
         }
         header a[href="#top"] .w-11,
         header a[href="index.html"] .w-11 {
-          width: 36px !important;
-          height: 36px !important;
+          width: 34px !important;
+          height: 34px !important;
         }
         header a[href="#top"] span.font-headline,
         header a[href="index.html"] span.font-headline {
-          font-size: 14px !important;
+          font-size: 13.5px !important;
           line-height: 1.15 !important;
         }
         header a[href="#top"] span.font-label,
         header a[href="index.html"] span.font-label {
-          font-size: 11px !important;
+          font-size: 10.5px !important;
         }
         #nav-login-btn,
         #open-fav-btn,
         #open-cart-btn {
-          padding: 6px 9px !important;
+          padding: 6px 8px !important;
           gap: 4px !important;
           font-size: 12px !important;
         }
         #nav-login-label {
-          max-width: 68px;
+          max-width: 56px;
           overflow: hidden;
           text-overflow: ellipsis;
           white-space: nowrap;
         }
         #nav-logout-btn {
-          width: 30px !important;
-          height: 30px !important;
+          width: 28px !important;
+          height: 28px !important;
         }
         #open-cart-btn > span:nth-child(2) {
           display: none;
@@ -564,12 +559,14 @@
           height: 192px !important;
         }
       }
-      @media (max-width: 380px) {
-        header a[href="#top"] span.font-label,
-        header a[href="index.html"] span.font-label {
+      @media (max-width: 430px) {
+        #nav-login-label {
           display: none !important;
         }
-        #nav-login-label {
+      }
+      @media (max-width: 360px) {
+        header a[href="#top"] span.font-label,
+        header a[href="index.html"] span.font-label {
           display: none !important;
         }
       }
@@ -617,8 +614,8 @@
           (currentFile === 'index' && item.href === 'index.html') ||
           (currentFile === item.href.replace('.html', ''));
         const cls = isCurrent
-          ? 'px-3 py-1 rounded-full bg-light-primary text-light-on-primary font-label text-xs whitespace-nowrap shrink-0'
-          : 'px-3 py-1 rounded-full bg-light-surface text-light-on-surface border border-light-outline-variant font-label text-xs whitespace-nowrap shrink-0';
+          ? 'px-3.5 py-2 rounded-full bg-light-primary text-light-on-primary font-label text-sm font-bold whitespace-nowrap shrink-0'
+          : 'px-3.5 py-2 rounded-full bg-light-surface text-light-on-surface border border-light-outline-variant font-label text-sm font-semibold whitespace-nowrap shrink-0';
         return `<a href="${item.href}" class="${cls}">${item.label}</a>`;
       })
       .join('');

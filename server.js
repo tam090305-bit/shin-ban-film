@@ -847,11 +847,8 @@ app.post('/api/admin/chats/:threadId/reply', requireAdmin, (req, res) => {
   });
 });
 
-// Admin revenue analytics (1d, 7d, 14d, 30d, all — Vietnam UTC+7)
+// Admin revenue analytics (custom date or range within last 30 days — Vietnam UTC+7)
 app.get('/api/admin/revenue', requireAdmin, (req, res) => {
-  const rawRange = String(req.query.range || '7d');
-  const range = rawRange === 'today' ? '1d' : rawRange;
-
   const VN_OFFSET_MS = 7 * 60 * 60 * 1000;
   const nowVn = new Date(Date.now() + VN_OFFSET_MS);
 
@@ -859,43 +856,45 @@ app.get('/api/admin/revenue', requireAdmin, (req, res) => {
     return d.toISOString().slice(0, 10);
   }
 
-  function getPeriodStats(days) {
-    const startDate = new Date(Date.UTC(nowVn.getUTCFullYear(), nowVn.getUTCMonth(), nowVn.getUTCDate() - (days - 1)));
-    const startStr = vnDateStr(startDate);
-    const row = db.prepare(`
-      SELECT
-        COUNT(*) AS orders_count,
-        COALESCE(SUM(CASE WHEN order_status != 'cancelled' THEN total ELSE 0 END), 0) AS revenue,
-        COALESCE(SUM(CASE WHEN order_status != 'cancelled' AND payment_status = 'paid' THEN total ELSE 0 END), 0) AS paid_revenue
-      FROM orders
-      WHERE DATE(datetime(created_at, '+7 hours')) >= ?
-    `).get(startStr);
-
-    const qtyRow = db.prepare(`
-      SELECT COALESCE(SUM(oi.quantity), 0) AS items_sold
-      FROM order_items oi
-      JOIN orders o ON o.id = oi.order_id
-      WHERE o.order_status != 'cancelled' AND DATE(datetime(o.created_at, '+7 hours')) >= ?
-    `).get(startStr);
-
-    return {
-      orders_count: row.orders_count || 0,
-      revenue: row.revenue || 0,
-      paid_revenue: row.paid_revenue || 0,
-      items_sold: qtyRow.items_sold || 0,
-    };
+  function parseYmd(str) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(str || ''))) return null;
+    const [y, m, day] = String(str).split('-').map(Number);
+    const dt = new Date(Date.UTC(y, m - 1, day));
+    if (vnDateStr(dt) !== str) return null;
+    return dt;
   }
 
-  const daysMap = { '1d': 1, '7d': 7, '14d': 14, '30d': 30 };
-  const selectedDays = daysMap[range] || 0;
-  let startDateStr = '';
-  if (selectedDays > 0) {
-    const startDate = new Date(Date.UTC(nowVn.getUTCFullYear(), nowVn.getUTCMonth(), nowVn.getUTCDate() - (selectedDays - 1)));
-    startDateStr = vnDateStr(startDate);
+  const maxDate = new Date(Date.UTC(nowVn.getUTCFullYear(), nowVn.getUTCMonth(), nowVn.getUTCDate()));
+  const minDate = new Date(maxDate.getTime() - 29 * 24 * 60 * 60 * 1000);
+  const minDateStr = vnDateStr(minDate);
+  const maxDateStr = vnDateStr(maxDate);
+
+  const rawRange = String(req.query.range || '');
+  const reqStart = parseYmd(req.query.start);
+  const reqEnd = parseYmd(req.query.end);
+
+  let startDt;
+  let endDt;
+
+  if (reqStart && reqEnd) {
+    startDt = reqStart <= reqEnd ? reqStart : reqEnd;
+    endDt = reqStart <= reqEnd ? reqEnd : reqStart;
+    if (startDt < minDate) startDt = minDate;
+    if (endDt > maxDate) endDt = maxDate;
+    if (endDt < startDt) endDt = startDt;
+  } else {
+    const daysMap = { '1d': 1, 'today': 1, '7d': 7, '14d': 14, '30d': 30 };
+    const days = daysMap[rawRange] || 7;
+    endDt = maxDate;
+    startDt = new Date(maxDate.getTime() - (days - 1) * 24 * 60 * 60 * 1000);
   }
 
-  const whereClause = startDateStr ? `WHERE DATE(datetime(created_at, '+7 hours')) >= ?` : '';
-  const whereArgs = startDateStr ? [startDateStr] : [];
+  const startDateStr = vnDateStr(startDt);
+  const endDateStr = vnDateStr(endDt);
+  const numDays = Math.round((endDt.getTime() - startDt.getTime()) / (24 * 60 * 60 * 1000)) + 1;
+
+  const whereClause = "WHERE DATE(datetime(created_at, '+7 hours')) BETWEEN ? AND ?";
+  const whereArgs = [startDateStr, endDateStr];
 
   const summary = db.prepare(`
     SELECT
@@ -917,12 +916,11 @@ app.get('/api/admin/revenue', requireAdmin, (req, res) => {
     SELECT COALESCE(SUM(oi.quantity), 0) AS total_items_sold
     FROM order_items oi
     JOIN orders o ON o.id = oi.order_id
-    WHERE o.order_status != 'cancelled' ${startDateStr ? "AND DATE(datetime(o.created_at, '+7 hours')) >= ?" : ''}
+    WHERE o.order_status != 'cancelled' AND DATE(datetime(o.created_at, '+7 hours')) BETWEEN ? AND ?
   `).get(...whereArgs);
 
-  let timeline = [];
-  if (range === '1d') {
-    const todayStr = vnDateStr(nowVn);
+  const timeline = [];
+  if (numDays === 1) {
     const hourlyRows = db.prepare(`
       SELECT
         STRFTIME('%H', datetime(created_at, '+7 hours')) AS hour,
@@ -933,26 +931,22 @@ app.get('/api/admin/revenue', requireAdmin, (req, res) => {
       WHERE order_status != 'cancelled' AND DATE(datetime(created_at, '+7 hours')) = ?
       GROUP BY hour
       ORDER BY hour ASC
-    `).all(todayStr);
+    `).all(startDateStr);
 
     const byHour = new Map(hourlyRows.map((r) => [r.hour, r]));
-    // Group into 2-hour buckets or full 24h? Full 24h is very clear on chart
+    const [, m, day] = startDateStr.split('-');
     for (let h = 0; h < 24; h++) {
       const hh = String(h).padStart(2, '0');
       const found = byHour.get(hh);
       timeline.push({
         label: `${hh}:00`,
-        full_label: `${hh}:00 - ${hh}:59 (${todayStr})`,
+        full_label: `${hh}:00 - ${hh}:59 (${day}/${m}/${startDateStr.slice(0, 4)})`,
         orders_count: found ? found.orders_count : 0,
         revenue: found ? found.revenue : 0,
         paid_revenue: found ? found.paid_revenue : 0,
       });
     }
   } else {
-    const numDays = selectedDays > 0 ? selectedDays : 30;
-    const chartStart = new Date(Date.UTC(nowVn.getUTCFullYear(), nowVn.getUTCMonth(), nowVn.getUTCDate() - (numDays - 1)));
-    const chartStartStr = vnDateStr(chartStart);
-
     const dailyRows = db.prepare(`
       SELECT
         DATE(datetime(created_at, '+7 hours')) AS date,
@@ -960,14 +954,14 @@ app.get('/api/admin/revenue', requireAdmin, (req, res) => {
         COALESCE(SUM(total), 0) AS revenue,
         COALESCE(SUM(CASE WHEN payment_status = 'paid' THEN total ELSE 0 END), 0) AS paid_revenue
       FROM orders
-      WHERE order_status != 'cancelled' AND DATE(datetime(created_at, '+7 hours')) >= ?
+      WHERE order_status != 'cancelled' AND DATE(datetime(created_at, '+7 hours')) BETWEEN ? AND ?
       GROUP BY date
       ORDER BY date ASC
-    `).all(chartStartStr);
+    `).all(...whereArgs);
 
     const byDate = new Map(dailyRows.map((r) => [r.date, r]));
     for (let i = 0; i < numDays; i++) {
-      const d = new Date(chartStart.getTime() + i * 24 * 60 * 60 * 1000);
+      const d = new Date(startDt.getTime() + i * 24 * 60 * 60 * 1000);
       const ds = vnDateStr(d);
       const [, m, day] = ds.split('-');
       const found = byDate.get(ds);
@@ -992,7 +986,7 @@ app.get('/api/admin/revenue', requireAdmin, (req, res) => {
     FROM order_items oi
     JOIN orders o ON o.id = oi.order_id
     LEFT JOIN products p ON p.id = oi.product_id
-    WHERE o.order_status != 'cancelled' ${startDateStr ? "AND DATE(datetime(o.created_at, '+7 hours')) >= ?" : ''}
+    WHERE o.order_status != 'cancelled' AND DATE(datetime(o.created_at, '+7 hours')) BETWEEN ? AND ?
     GROUP BY oi.product_id, oi.product_name
     ORDER BY qty_sold DESC, revenue DESC
     LIMIT 10
@@ -1004,7 +998,7 @@ app.get('/api/admin/revenue', requireAdmin, (req, res) => {
       COUNT(*) AS count,
       COALESCE(SUM(total), 0) AS revenue
     FROM orders
-    WHERE order_status != 'cancelled' ${startDateStr ? "AND DATE(datetime(created_at, '+7 hours')) >= ?" : ''}
+    WHERE order_status != 'cancelled' AND DATE(datetime(created_at, '+7 hours')) BETWEEN ? AND ?
     GROUP BY payment_method
   `).all(...whereArgs);
 
@@ -1030,13 +1024,11 @@ app.get('/api/admin/revenue', requireAdmin, (req, res) => {
   }
 
   res.json({
-    range,
-    periods: {
-      '1d': getPeriodStats(1),
-      '7d': getPeriodStats(7),
-      '14d': getPeriodStats(14),
-      '30d': getPeriodStats(30),
-    },
+    start_date: startDateStr,
+    end_date: endDateStr,
+    min_date: minDateStr,
+    max_date: maxDateStr,
+    days_count: numDays,
     summary: {
       total_orders: summary.total_orders || 0,
       valid_orders: validOrders,

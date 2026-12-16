@@ -18,83 +18,87 @@
       <section id="admin-login-section" hidden></section>
 
       <section id="admin-page-content" hidden class="flex flex-col gap-gutter-xl">
-        <!-- Title & Period Filter -->
+        <!-- Title & Single Calendar Picker -->
         <div class="flex flex-wrap items-center justify-between gap-gutter-md">
           <div>
             <h1 class="font-headline text-headline-lg-mobile md:text-headline-lg text-light-on-surface">Thống kê Doanh thu</h1>
-            <p class="font-body text-body-md text-light-on-surface-variant">So sánh doanh thu theo 1 ngày, 7 ngày, 14 ngày, 30 ngày và theo dõi hiệu suất bán hàng.</p>
+            <p class="font-body text-body-md text-light-on-surface-variant">Bấm vào khung lịch để chọn 1 ngày hoặc khoảng thời gian (tối đa 30 ngày gần nhất).</p>
           </div>
-          <div class="flex flex-wrap gap-2" role="group" aria-label="Chọn khoảng thời gian">
-            <button type="button" data-range="1d" class="range-btn px-4 py-2 rounded-full bg-light-surface-container-lowest border border-light-outline-variant font-label text-label-sm hover:bg-light-primary-container">1 ngày</button>
-            <button type="button" data-range="7d" class="range-btn px-4 py-2 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm">7 ngày</button>
-            <button type="button" data-range="14d" class="range-btn px-4 py-2 rounded-full bg-light-surface-container-lowest border border-light-outline-variant font-label text-label-sm hover:bg-light-primary-container">14 ngày</button>
-            <button type="button" data-range="30d" class="range-btn px-4 py-2 rounded-full bg-light-surface-container-lowest border border-light-outline-variant font-label text-label-sm hover:bg-light-primary-container">30 ngày</button>
-            <button type="button" data-range="all" class="range-btn px-4 py-2 rounded-full bg-light-surface-container-lowest border border-light-outline-variant font-label text-label-sm hover:bg-light-primary-container">Tất cả</button>
+
+          <!-- Single Calendar Box + Popover -->
+          <div id="calendar-picker-wrap" class="relative">
+            <button id="calendar-trigger-btn" type="button" aria-expanded="false" class="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-full bg-light-surface-container-lowest border border-light-outline-variant shadow-sm hover:border-light-primary transition-colors">
+              <span class="material-symbols-outlined text-title-md text-light-primary" aria-hidden="true">calendar_month</span>
+              <span id="calendar-trigger-label" class="font-label text-label-sm text-light-on-surface whitespace-nowrap">7 ngày gần nhất</span>
+              <span class="material-symbols-outlined text-body-md text-light-on-surface-variant" aria-hidden="true">expand_more</span>
+            </button>
+
+            <div id="calendar-popover" hidden class="absolute left-0 sm:left-auto sm:right-0 mt-2 w-[min(340px,calc(100vw-32px))] z-40 rounded-xl bg-light-surface-container-lowest border border-light-outline-variant shadow-xl p-gutter-md flex flex-col gap-3">
+              <!-- Quick Presets inside Calendar -->
+              <div class="flex flex-wrap gap-1.5 pb-2 border-b border-light-outline-variant">
+                <button type="button" data-preset="1d" class="cal-preset px-2.5 py-1 rounded-full bg-light-surface border border-light-outline-variant font-label text-xs hover:bg-light-primary-container">Hôm nay</button>
+                <button type="button" data-preset="7d" class="cal-preset px-2.5 py-1 rounded-full bg-light-surface border border-light-outline-variant font-label text-xs hover:bg-light-primary-container">7 ngày</button>
+                <button type="button" data-preset="14d" class="cal-preset px-2.5 py-1 rounded-full bg-light-surface border border-light-outline-variant font-label text-xs hover:bg-light-primary-container">14 ngày</button>
+                <button type="button" data-preset="30d" class="cal-preset px-2.5 py-1 rounded-full bg-light-surface border border-light-outline-variant font-label text-xs hover:bg-light-primary-container">30 ngày</button>
+              </div>
+
+              <!-- Month Navigation -->
+              <div class="flex items-center justify-between">
+                <button id="cal-prev-month" type="button" aria-label="Tháng trước" class="w-8 h-8 rounded-full hover:bg-light-primary-container flex items-center justify-center disabled:opacity-30 disabled:pointer-events-none">
+                  <span class="material-symbols-outlined text-body-md" aria-hidden="true">chevron_left</span>
+                </button>
+                <span id="cal-month-title" class="font-headline text-sm text-light-on-surface"></span>
+                <button id="cal-next-month" type="button" aria-label="Tháng sau" class="w-8 h-8 rounded-full hover:bg-light-primary-container flex items-center justify-center disabled:opacity-30 disabled:pointer-events-none">
+                  <span class="material-symbols-outlined text-body-md" aria-hidden="true">chevron_right</span>
+                </button>
+              </div>
+
+              <!-- Weekday Headers -->
+              <div class="grid grid-cols-7 text-center text-[11px] font-label text-light-on-surface-variant">
+                <span>T2</span><span>T3</span><span>T4</span><span>T5</span><span>T6</span><span>T7</span><span>CN</span>
+              </div>
+
+              <!-- Days Grid -->
+              <div id="cal-days-grid" class="grid grid-cols-7 gap-y-1 text-center text-xs"></div>
+
+              <!-- Selected Summary + Apply -->
+              <div class="pt-2 border-t border-light-outline-variant flex flex-col gap-2">
+                <div class="flex items-center justify-between text-xs">
+                  <span id="cal-draft-summary" class="font-label text-light-primary">Chọn 1 ngày hoặc kéo chọn khoảng</span>
+                  <span class="text-[11px] text-light-on-surface-variant">Tối đa 30 ngày</span>
+                </div>
+                <div class="flex gap-2">
+                  <button id="cal-cancel-btn" type="button" class="flex-1 py-2 rounded-full border border-light-outline-variant font-label text-xs hover:bg-light-surface-container">Đóng</button>
+                  <button id="cal-apply-btn" type="button" class="flex-1 py-2 rounded-full bg-light-primary text-light-on-primary font-label text-xs hover:opacity-90">Áp dụng</button>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
 
         <!-- Error Banner -->
         <div id="rev-error-banner" hidden class="p-gutter-md rounded-xl bg-light-error-container text-light-on-error-container font-label text-label-sm"></div>
 
-        <!-- 4 Period Comparison Cards (Click to filter) -->
+        <!-- 4 KPI Cards -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md">
-          <button type="button" data-range="1d" class="period-card text-left p-gutter-lg rounded-xl bg-light-surface-container-lowest border border-light-outline-variant shadow-sm hover:border-light-primary transition-colors">
-            <div class="flex items-center justify-between">
-              <span class="font-label text-label-sm text-light-on-surface-variant">1 ngày (Hôm nay)</span>
-              <span class="material-symbols-outlined text-body-md text-light-primary" aria-hidden="true">today</span>
-            </div>
-            <p id="p-1d-rev" class="font-headline text-headline-sm text-light-primary mt-1 tabular-nums">0 đ</p>
-            <span id="p-1d-sub" class="font-body text-xs text-light-on-surface-variant">0 đơn • 0 cuộn</span>
-          </button>
-
-          <button type="button" data-range="7d" class="period-card text-left p-gutter-lg rounded-xl bg-card-cream border-2 border-light-primary shadow-sm transition-colors">
-            <div class="flex items-center justify-between">
-              <span class="font-label text-label-sm text-light-primary">7 ngày qua</span>
-              <span class="material-symbols-outlined text-body-md text-light-primary" aria-hidden="true">date_range</span>
-            </div>
-            <p id="p-7d-rev" class="font-headline text-headline-sm text-light-primary mt-1 tabular-nums">0 đ</p>
-            <span id="p-7d-sub" class="font-body text-xs text-light-on-surface-variant">0 đơn • 0 cuộn</span>
-          </button>
-
-          <button type="button" data-range="14d" class="period-card text-left p-gutter-lg rounded-xl bg-light-surface-container-lowest border border-light-outline-variant shadow-sm hover:border-light-primary transition-colors">
-            <div class="flex items-center justify-between">
-              <span class="font-label text-label-sm text-light-on-surface-variant">14 ngày qua</span>
-              <span class="material-symbols-outlined text-body-md text-light-primary" aria-hidden="true">calendar_month</span>
-            </div>
-            <p id="p-14d-rev" class="font-headline text-headline-sm text-light-primary mt-1 tabular-nums">0 đ</p>
-            <span id="p-14d-sub" class="font-body text-xs text-light-on-surface-variant">0 đơn • 0 cuộn</span>
-          </button>
-
-          <button type="button" data-range="30d" class="period-card text-left p-gutter-lg rounded-xl bg-light-surface-container-lowest border border-light-outline-variant shadow-sm hover:border-light-primary transition-colors">
-            <div class="flex items-center justify-between">
-              <span class="font-label text-label-sm text-light-on-surface-variant">30 ngày qua</span>
-              <span class="material-symbols-outlined text-body-md text-light-primary" aria-hidden="true">monitoring</span>
-            </div>
-            <p id="p-30d-rev" class="font-headline text-headline-sm text-light-primary mt-1 tabular-nums">0 đ</p>
-            <span id="p-30d-sub" class="font-body text-xs text-light-on-surface-variant">0 đơn • 0 cuộn</span>
-          </button>
-        </div>
-
-        <!-- Detailed KPIs for Selected Period -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md">
-          <div class="p-gutter-md rounded-xl bg-light-surface-container-lowest border border-light-outline-variant">
-            <span id="selected-period-label" class="font-label text-label-sm text-light-on-surface-variant">Tổng doanh thu (7 ngày)</span>
-            <p id="rev-total" class="font-headline text-title-md text-light-primary mt-1 tabular-nums">0 đ</p>
+          <div class="p-gutter-lg rounded-xl bg-light-surface-container-lowest border border-light-outline-variant shadow-sm">
+            <span id="selected-period-label" class="font-label text-label-sm text-light-on-surface-variant">Tổng doanh thu</span>
+            <p id="rev-total" class="font-headline text-headline-sm text-light-primary mt-1 tabular-nums">0 đ</p>
             <span id="rev-orders-sub" class="font-body text-xs text-light-on-surface-variant">0 đơn hợp lệ</span>
           </div>
-          <div class="p-gutter-md rounded-xl bg-light-surface-container-lowest border border-light-outline-variant">
+          <div class="p-gutter-lg rounded-xl bg-light-surface-container-lowest border border-light-outline-variant shadow-sm">
             <span class="font-label text-label-sm text-light-on-surface-variant">Đã thu tiền (Đã thanh toán)</span>
-            <p id="rev-paid" class="font-headline text-title-md text-light-tertiary mt-1 tabular-nums">0 đ</p>
+            <p id="rev-paid" class="font-headline text-headline-sm text-light-tertiary mt-1 tabular-nums">0 đ</p>
             <span id="rev-paid-pct" class="font-body text-xs text-light-on-surface-variant">0% tổng doanh thu</span>
           </div>
-          <div class="p-gutter-md rounded-xl bg-light-surface-container-lowest border border-light-outline-variant">
+          <div class="p-gutter-lg rounded-xl bg-light-surface-container-lowest border border-light-outline-variant shadow-sm">
             <span class="font-label text-label-sm text-light-on-surface-variant">Chờ thu tiền / COD</span>
-            <p id="rev-unpaid" class="font-headline text-title-md text-light-on-surface mt-1 tabular-nums">0 đ</p>
+            <p id="rev-unpaid" class="font-headline text-headline-sm text-light-on-surface mt-1 tabular-nums">0 đ</p>
             <span class="font-body text-xs text-light-on-surface-variant">Đơn chưa xác nhận thu</span>
           </div>
-          <div class="p-gutter-md rounded-xl bg-light-surface-container-lowest border border-light-outline-variant">
+          <div class="p-gutter-lg rounded-xl bg-light-surface-container-lowest border border-light-outline-variant shadow-sm">
             <span class="font-label text-label-sm text-light-on-surface-variant">Trung bình mỗi đơn</span>
-            <p id="rev-avg" class="font-headline text-title-md text-light-on-surface mt-1 tabular-nums">0 đ</p>
+            <p id="rev-avg" class="font-headline text-headline-sm text-light-on-surface mt-1 tabular-nums">0 đ</p>
             <span id="rev-items-sub" class="font-body text-xs text-light-on-surface-variant">0 sản phẩm đã bán</span>
           </div>
         </div>
@@ -104,7 +108,7 @@
           <div class="lg:col-span-8 rounded-xl bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h2 id="chart-title" class="font-headline text-headline-sm">Biểu đồ doanh thu 7 ngày qua</h2>
+                <h2 id="chart-title" class="font-headline text-headline-sm">Biểu đồ doanh thu</h2>
                 <p id="chart-subtitle" class="font-body text-xs text-light-on-surface-variant">Rê chuột hoặc chạm vào từng cột để xem doanh thu và số đơn chi tiết.</p>
               </div>
               <div class="flex items-center gap-3 text-xs font-label">
@@ -113,12 +117,10 @@
               </div>
             </div>
 
-            <!-- Vertical Bar Chart -->
             <div id="vertical-chart" class="w-full overflow-x-auto pb-2"></div>
 
-            <!-- Daily Breakdown Table (only rows with orders) -->
             <div class="border-t border-light-outline-variant pt-gutter-md">
-              <h3 id="timeline-table-title" class="font-label text-label-sm text-light-on-surface-variant mb-2">Chi tiết các mốc phát sinh đơn</h3>
+              <h3 class="font-label text-label-sm text-light-on-surface-variant mb-2">Chi tiết các mốc phát sinh đơn</h3>
               <div id="timeline-table" class="max-h-60 overflow-y-auto"></div>
             </div>
           </div>
@@ -154,30 +156,122 @@
   <script src="/assets/admin-common.js"></script>
   <script>
     (function () {
-      const RANGE_TITLES = {
-        '1d': 'Hôm nay (1 ngày)',
-        '7d': '7 ngày qua',
-        '14d': '14 ngày qua',
-        '30d': '30 ngày qua',
-        'all': 'Toàn thời gian',
-      };
+      let minDateStr = '';
+      let maxDateStr = '';
+      let activeStart = '';
+      let activeEnd = '';
+      let draftStart = '';
+      let draftEnd = '';
+      let pickPhase = 0; // 0 = next click starts new selection, 1 = next click completes range
+      let viewYear = 2026;
+      let viewMonth = 11; // 0-indexed
 
-      let currentRange = '7d';
+      const triggerBtn = document.getElementById('calendar-trigger-btn');
+      const triggerLabel = document.getElementById('calendar-trigger-label');
+      const popover = document.getElementById('calendar-popover');
+      const monthTitle = document.getElementById('cal-month-title');
+      const daysGrid = document.getElementById('cal-days-grid');
+      const draftSummary = document.getElementById('cal-draft-summary');
+      const prevMonthBtn = document.getElementById('cal-prev-month');
+      const nextMonthBtn = document.getElementById('cal-next-month');
 
-      function updatePeriodActiveUI() {
-        document.querySelectorAll('.range-btn').forEach((b) => {
-          const active = b.dataset.range === currentRange;
-          b.className = active
-            ? 'range-btn px-4 py-2 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm'
-            : 'range-btn px-4 py-2 rounded-full bg-light-surface-container-lowest border border-light-outline-variant font-label text-label-sm hover:bg-light-primary-container';
-        });
+      function fmtDmy(ymd) {
+        if (!ymd) return '';
+        const [y, m, d] = ymd.split('-');
+        return `${d}/${m}/${y}`;
+      }
 
-        document.querySelectorAll('.period-card').forEach((card) => {
-          const active = card.dataset.range === currentRange;
-          card.className = active
-            ? 'period-card text-left p-gutter-lg rounded-xl bg-card-cream border-2 border-light-primary shadow-sm transition-colors'
-            : 'period-card text-left p-gutter-lg rounded-xl bg-light-surface-container-lowest border border-light-outline-variant shadow-sm hover:border-light-primary transition-colors';
-        });
+      function fmtShortDm(ymd) {
+        if (!ymd) return '';
+        const [, m, d] = ymd.split('-');
+        return `${d}/${m}`;
+      }
+
+      function toYmd(y, mZero, d) {
+        return `${y}-${String(mZero + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+      }
+
+      function addDaysYmd(ymd, delta) {
+        const [y, m, d] = ymd.split('-').map(Number);
+        const dt = new Date(Date.UTC(y, m - 1, d + delta));
+        return dt.toISOString().slice(0, 10);
+      }
+
+      function diffDays(s, e) {
+        const [sy, sm, sd] = s.split('-').map(Number);
+        const [ey, em, ed] = e.split('-').map(Number);
+        return Math.round((Date.UTC(ey, em - 1, ed) - Date.UTC(sy, sm - 1, sd)) / (24 * 60 * 60 * 1000)) + 1;
+      }
+
+      function updateDraftSummary() {
+        if (!draftStart) return;
+        const e = draftEnd || draftStart;
+        const s = draftStart <= e ? draftStart : e;
+        const end = draftStart <= e ? e : draftStart;
+        const days = diffDays(s, end);
+        draftSummary.textContent = s === end
+          ? `Ngày ${fmtDmy(s)} (1 ngày)`
+          : `${fmtShortDm(s)} – ${fmtDmy(end)} (${days} ngày)`;
+      }
+
+      function renderCalendar() {
+        monthTitle.textContent = `Tháng ${viewMonth + 1} / ${viewYear}`;
+
+        const minY = Number(minDateStr.slice(0, 4));
+        const minM = Number(minDateStr.slice(5, 7)) - 1;
+        const maxY = Number(maxDateStr.slice(0, 4));
+        const maxM = Number(maxDateStr.slice(5, 7)) - 1;
+
+        prevMonthBtn.disabled = viewYear < minY || (viewYear === minY && viewMonth <= minM);
+        nextMonthBtn.disabled = viewYear > maxY || (viewYear === maxY && viewMonth >= maxM);
+
+        const firstDow = (new Date(Date.UTC(viewYear, viewMonth, 1)).getUTCDay() + 6) % 7; // Mon=0..Sun=6
+        const daysInMonth = new Date(Date.UTC(viewYear, viewMonth + 1, 0)).getUTCDate();
+
+        const selStart = draftStart && draftEnd ? (draftStart <= draftEnd ? draftStart : draftEnd) : draftStart;
+        const selEnd = draftStart && draftEnd ? (draftStart <= draftEnd ? draftEnd : draftStart) : draftStart;
+
+        let html = '';
+        for (let i = 0; i < firstDow; i++) {
+          html += '<span></span>';
+        }
+
+        for (let d = 1; d <= daysInMonth; d++) {
+          const ymd = toYmd(viewYear, viewMonth, d);
+          const disabled = (minDateStr && ymd < minDateStr) || (maxDateStr && ymd > maxDateStr);
+          const isEdge = ymd === selStart || ymd === selEnd;
+          const inRange = selStart && selEnd && ymd > selStart && ymd < selEnd;
+
+          let cls = 'h-8 w-full flex items-center justify-center font-label text-xs transition-colors ';
+          if (disabled) {
+            cls += 'text-light-outline/40 cursor-not-allowed';
+          } else if (isEdge) {
+            cls += 'rounded-full bg-light-primary text-light-on-primary font-bold';
+          } else if (inRange) {
+            cls += 'bg-light-primary-container text-light-on-primary-container';
+          } else {
+            cls += 'rounded-full hover:bg-light-surface-container text-light-on-surface';
+          }
+
+          html += `<button type="button" data-cal-day="${ymd}" ${disabled ? 'disabled' : ''} class="${cls}">${d}</button>`;
+        }
+
+        daysGrid.innerHTML = html;
+        updateDraftSummary();
+      }
+
+      function togglePopover(open) {
+        const nextOpen = open !== undefined ? open : popover.hidden;
+        popover.hidden = !nextOpen;
+        triggerBtn.setAttribute('aria-expanded', nextOpen ? 'true' : 'false');
+        if (nextOpen && activeEnd) {
+          draftStart = activeStart;
+          draftEnd = activeEnd;
+          pickPhase = 0;
+          viewYear = Number(activeEnd.slice(0, 4));
+          viewMonth = Number(activeEnd.slice(5, 7)) - 1;
+          renderCalendar();
+        }
       }
 
       function renderVerticalChart(timeline) {
@@ -249,29 +343,30 @@
         `;
       }
 
-      async function loadRevenue() {
+      async function loadRevenue(queryParams) {
         const errBanner = document.getElementById('rev-error-banner');
         errBanner.hidden = true;
-        updatePeriodActiveUI();
 
         try {
-          const data = await ShinAdmin.apiJson(`/api/admin/revenue?range=${encodeURIComponent(currentRange)}`);
+          const qs = queryParams || 'range=7d';
+          const data = await ShinAdmin.apiJson(`/api/admin/revenue?${qs}`);
 
-          // Update 4 comparison cards
-          for (const key of ['1d', '7d', '14d', '30d']) {
-            const p = data.periods?.[key] || { revenue: 0, orders_count: 0, items_sold: 0 };
-            document.getElementById(`p-${key}-rev`).textContent = ShinAdmin.formatVND(p.revenue);
-            document.getElementById(`p-${key}-sub`).textContent = `${p.orders_count} đơn • ${p.items_sold} sản phẩm`;
-          }
+          minDateStr = data.min_date;
+          maxDateStr = data.max_date;
+          activeStart = data.start_date;
+          activeEnd = data.end_date;
 
-          // Update selected period KPIs
+          const periodLabel = data.days_count === 1
+            ? `${fmtDmy(activeStart)} (1 ngày)`
+            : `${fmtShortDm(activeStart)} – ${fmtDmy(activeEnd)} (${data.days_count} ngày)`;
+
+          triggerLabel.textContent = periodLabel;
+          document.getElementById('selected-period-label').textContent = `Tổng doanh thu (${data.days_count} ngày)`;
+          document.getElementById('chart-title').textContent = data.days_count === 1
+            ? `Doanh thu ngày ${fmtDmy(activeStart)} theo từng giờ`
+            : `Biểu đồ doanh thu (${fmtShortDm(activeStart)} – ${fmtDmy(activeEnd)})`;
+
           const s = data.summary;
-          const label = RANGE_TITLES[currentRange] || currentRange;
-          document.getElementById('selected-period-label').textContent = `Tổng doanh thu (${label})`;
-          document.getElementById('chart-title').textContent = currentRange === '1d'
-            ? 'Doanh thu hôm nay theo từng giờ'
-            : `Biểu đồ doanh thu (${label})`;
-
           document.getElementById('rev-total').textContent = ShinAdmin.formatVND(s.total_revenue);
           document.getElementById('rev-orders-sub').textContent = `${s.valid_orders} đơn hợp lệ (${s.cancelled_orders} đơn hủy)`;
           document.getElementById('rev-paid').textContent = ShinAdmin.formatVND(s.paid_revenue);
@@ -284,7 +379,6 @@
           renderVerticalChart(data.timeline);
           renderTimelineTable(data.timeline);
 
-          // Payment breakdown
           const payBox = document.getElementById('payment-breakdown');
           const qr = data.by_payment.vietqr;
           const cod = data.by_payment.cod;
@@ -314,17 +408,15 @@
             </div>
           `;
 
-          // Status breakdown
           const st = data.by_status;
           document.getElementById('status-breakdown').innerHTML = `
             <div class="p-2.5 rounded-md bg-light-surface border border-light-outline-variant flex justify-between"><span>Chờ xác nhận</span><strong class="tabular-nums">${st.pending}</strong></div>
             <div class="p-2.5 rounded-md bg-light-surface border border-light-outline-variant flex justify-between"><span>Đã xác nhận</span><strong class="tabular-nums">${st.confirmed}</strong></div>
             <div class="p-2.5 rounded-md bg-light-surface border border-light-outline-variant flex justify-between"><span>Đang giao hàng</span><strong class="tabular-nums">${st.shipping}</strong></div>
             <div class="p-2.5 rounded-md bg-card-mint border border-light-outline-variant flex justify-between"><span>Hoàn thành</span><strong class="tabular-nums text-light-tertiary">${st.completed}</strong></div>
-            <div class="p-2.5 rounded-md bg-light-error-container/40 border border-light-outline-variant flex justify-between"><span>Đã hủy</span><strong class="tabular-nums text-light-error">${st.cancelled}</strong></div>
+            <div class="col-span-2 p-2.5 rounded-md bg-light-error-container/40 border border-light-outline-variant flex justify-between"><span>Đã hủy</span><strong class="tabular-nums text-light-error">${st.cancelled}</strong></div>
           `;
 
-          // Top products
           const topBox = document.getElementById('top-products-list');
           if (!data.top_products || data.top_products.length === 0) {
             topBox.innerHTML = '<p class="text-body-md text-light-on-surface-variant py-6 text-center">Chưa có sản phẩm nào được bán trong khoảng thời gian này.</p>';
@@ -364,19 +456,76 @@
             `;
           }
         } catch (err) {
-          errBanner.textContent = 'Không thể tải dữ liệu doanh thu: ' + err.message + ' (Hãy đảm bảo bạn đã khởi động lại npm start).';
+          errBanner.textContent = 'Không thể tải dữ liệu doanh thu: ' + err.message;
           errBanner.hidden = false;
         }
       }
 
-      document.querySelectorAll('.range-btn, .period-card').forEach((el) => {
-        el.addEventListener('click', () => {
-          currentRange = el.dataset.range;
-          loadRevenue();
+      // Calendar events
+      triggerBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        togglePopover();
+      });
+
+      document.getElementById('cal-cancel-btn').addEventListener('click', () => togglePopover(false));
+
+      document.addEventListener('click', (e) => {
+        if (!popover.hidden && !document.getElementById('calendar-picker-wrap').contains(e.target)) {
+          togglePopover(false);
+        }
+      });
+
+      prevMonthBtn.addEventListener('click', () => {
+        if (viewMonth === 0) { viewMonth = 11; viewYear -= 1; } else { viewMonth -= 1; }
+        renderCalendar();
+      });
+
+      nextMonthBtn.addEventListener('click', () => {
+        if (viewMonth === 11) { viewMonth = 0; viewYear += 1; } else { viewMonth += 1; }
+        renderCalendar();
+      });
+
+      daysGrid.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-cal-day]');
+        if (!btn || btn.disabled) return;
+        const clicked = btn.dataset.calDay;
+        if (pickPhase === 0) {
+          draftStart = clicked;
+          draftEnd = clicked;
+          pickPhase = 1;
+        } else {
+          draftEnd = clicked;
+          pickPhase = 0;
+        }
+        renderCalendar();
+      });
+
+      document.querySelectorAll('.cal-preset').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const daysMap = { '1d': 1, '7d': 7, '14d': 14, '30d': 30 };
+          const days = daysMap[btn.dataset.preset] || 7;
+          if (maxDateStr) {
+            draftEnd = maxDateStr;
+            draftStart = addDaysYmd(maxDateStr, -(days - 1));
+            if (minDateStr && draftStart < minDateStr) draftStart = minDateStr;
+            pickPhase = 0;
+            viewYear = Number(maxDateStr.slice(0, 4));
+            viewMonth = Number(maxDateStr.slice(5, 7)) - 1;
+            renderCalendar();
+          }
         });
       });
 
-      ShinAdmin.init('revenue', loadRevenue);
+      document.getElementById('cal-apply-btn').addEventListener('click', () => {
+        if (!draftStart) return;
+        const e = draftEnd || draftStart;
+        const s = draftStart <= e ? draftStart : e;
+        const end = draftStart <= e ? e : draftStart;
+        togglePopover(false);
+        loadRevenue(`start=${encodeURIComponent(s)}&end=${encodeURIComponent(end)}`);
+      });
+
+      ShinAdmin.init('revenue', () => loadRevenue('range=7d'));
     })();
   </script>
 </body>

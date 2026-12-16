@@ -1197,6 +1197,147 @@ app.patch('/api/admin/orders/:id', requireAdmin, (req, res) => {
   res.json({ order: { ...updated, items } });
 });
 
+// Admin customers management
+app.get('/api/admin/customers', requireAdmin, (req, res) => {
+  const q = String(req.query.q || '').trim().toLowerCase();
+  const filter = String(req.query.filter || 'all');
+
+  const users = db.prepare(`
+    SELECT id, name, email, phone, city, district, ward, address, created_at
+    FROM users
+    WHERE role = 'customer'
+    ORDER BY created_at DESC
+  `).all();
+
+  const orders = db.prepare(`
+    SELECT id, order_code, user_id, customer_name, customer_phone, customer_email, shipping_address, payment_method, payment_status, order_status, total, created_at
+    FROM orders
+    WHERE order_status != 'cancelled'
+    ORDER BY created_at DESC
+  `).all();
+
+  const getOrderItemsStmt = db.prepare('SELECT product_name, quantity FROM order_items WHERE order_id = ?');
+  const customerMap = new Map();
+
+  // Seed with registered accounts first
+  for (const u of users) {
+    const cleanPhone = normalizePhone(u.phone);
+    const key = cleanPhone || `email:${u.email.toLowerCase()}`;
+    const fullAddr = [u.address, u.ward, u.district, u.city].filter(Boolean).join(', ');
+    customerMap.set(key, {
+      key,
+      customer_name: u.name,
+      customer_phone: cleanPhone,
+      customer_email: u.email,
+      shipping_address: fullAddr,
+      has_account: true,
+      orders_count: 0,
+      total_spent: 0,
+      last_order_at: '',
+      created_at: u.created_at,
+      productMap: new Map(),
+      recent_orders: [],
+    });
+  }
+
+  // Merge orders
+  for (const o of orders) {
+    const cleanPhone = normalizePhone(o.customer_phone);
+    const cleanEmail = String(o.customer_email || '').trim().toLowerCase();
+    let entry = (cleanPhone && customerMap.get(cleanPhone))
+      || (cleanEmail && Array.from(customerMap.values()).find((c) => c.customer_email && c.customer_email.toLowerCase() === cleanEmail));
+
+    if (!entry) {
+      const key = cleanPhone || (cleanEmail ? `email:${cleanEmail}` : `name:${o.customer_name}`);
+      entry = {
+        key,
+        customer_name: o.customer_name,
+        customer_phone: cleanPhone,
+        customer_email: cleanEmail,
+        shipping_address: o.shipping_address,
+        has_account: Boolean(o.user_id),
+        orders_count: 0,
+        total_spent: 0,
+        last_order_at: o.created_at,
+        created_at: o.created_at,
+        productMap: new Map(),
+        recent_orders: [],
+      };
+      customerMap.set(key, entry);
+    }
+
+    if (!entry.customer_name) entry.customer_name = o.customer_name;
+    if (!entry.customer_phone && cleanPhone) entry.customer_phone = cleanPhone;
+    if (!entry.customer_email && cleanEmail) entry.customer_email = cleanEmail;
+    if (!entry.shipping_address && o.shipping_address) entry.shipping_address = o.shipping_address;
+    if (!entry.last_order_at) entry.last_order_at = o.created_at;
+
+    entry.orders_count += 1;
+    entry.total_spent += Number(o.total || 0);
+
+    const items = getOrderItemsStmt.all(o.id);
+    for (const item of items) {
+      entry.productMap.set(
+        item.product_name,
+        (entry.productMap.get(item.product_name) || 0) + Number(item.quantity || 0)
+      );
+    }
+
+    if (entry.recent_orders.length < 10) {
+      entry.recent_orders.push({
+        order_code: o.order_code,
+        total: o.total,
+        order_status: o.order_status,
+        payment_status: o.payment_status,
+        created_at: o.created_at,
+      });
+    }
+  }
+
+  let list = Array.from(customerMap.values()).map((c) => ({
+    customer_name: c.customer_name,
+    customer_phone: c.customer_phone,
+    customer_email: c.customer_email,
+    shipping_address: c.shipping_address,
+    has_account: c.has_account,
+    orders_count: c.orders_count,
+    total_spent: c.total_spent,
+    last_order_at: c.last_order_at,
+    products: Array.from(c.productMap.entries()).map(([product_name, quantity]) => ({
+      product_name,
+      quantity,
+    })),
+    recent_orders: c.recent_orders,
+  }));
+
+  const summary = {
+    total_customers: list.length,
+    repeat_customers: list.filter((c) => c.orders_count >= 2).length,
+    registered_accounts: list.filter((c) => c.has_account).length,
+  };
+
+  if (filter === 'bought') {
+    list = list.filter((c) => c.orders_count > 0);
+  } else if (filter === 'repeat') {
+    list = list.filter((c) => c.orders_count >= 2);
+  } else if (filter === 'account') {
+    list = list.filter((c) => c.has_account);
+  }
+
+  if (q) {
+    list = list.filter(
+      (c) =>
+        (c.customer_name || '').toLowerCase().includes(q) ||
+        (c.customer_phone || '').toLowerCase().includes(q) ||
+        (c.customer_email || '').toLowerCase().includes(q) ||
+        (c.shipping_address || '').toLowerCase().includes(q)
+    );
+  }
+
+  list.sort((a, b) => b.total_spent - a.total_spent || b.orders_count - a.orders_count);
+  res.json({ ok: true, summary, customers: list });
+});
+
 // Admin products
 app.get('/api/admin/products', requireAdmin, (_req, res) => {
   const products = db.prepare('SELECT * FROM products ORDER BY sort_order ASC, created_at ASC').all();

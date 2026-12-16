@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Khách Hàng — Shin Bán Film Admin</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="/assets/tailwind-config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Be+Vietnam+Pro:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>[hidden] { display: none !important; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col bg-light-surface-container-low">
+    <div id="admin-header-host"></div>
+
+    <main class="flex-1 max-w-7xl w-full mx-auto px-page-margin py-gutter-xl">
+      <section id="admin-login-section" hidden></section>
+
+      <section id="admin-page-content" hidden class="flex flex-col gap-gutter-xl">
+        <div class="flex flex-wrap items-end justify-between gap-gutter-md">
+          <div>
+            <h1 class="font-headline text-headline-lg-mobile md:text-headline-lg text-light-on-surface">Quản lý Khách hàng</h1>
+            <p class="font-body text-body-md text-light-on-surface-variant">Theo dõi thông tin liên hệ, địa chỉ, số lần mua và lịch sử sản phẩm của từng khách hàng.</p>
+          </div>
+          <button id="refresh-customers-btn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full border border-light-outline-variant bg-light-surface-container-lowest hover:bg-light-primary-container font-label text-label-sm">
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">refresh</span>
+            <span>Làm mới</span>
+          </button>
+        </div>
+
+        <!-- KPI Stats -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md">
+          <div class="p-gutter-lg rounded-xl bg-light-surface-container-lowest border border-light-outline-variant shadow-sm">
+            <span class="font-label text-label-sm text-light-on-surface-variant">Tổng số khách hàng</span>
+            <p id="cust-stat-total" class="font-headline text-headline-sm text-light-primary mt-1 tabular-nums">0</p>
+          </div>
+          <div class="p-gutter-lg rounded-xl bg-light-surface-container-lowest border border-light-outline-variant shadow-sm">
+            <span class="font-label text-label-sm text-light-on-surface-variant">Khách mua lại (≥ 2 lần)</span>
+            <p id="cust-stat-repeat" class="font-headline text-headline-sm text-light-tertiary mt-1 tabular-nums">0</p>
+          </div>
+          <div class="p-gutter-lg rounded-xl bg-light-surface-container-lowest border border-light-outline-variant shadow-sm">
+            <span class="font-label text-label-sm text-light-on-surface-variant">Đã đăng ký tài khoản</span>
+            <p id="cust-stat-accounts" class="font-headline text-headline-sm text-light-on-surface mt-1 tabular-nums">0</p>
+          </div>
+        </div>
+
+        <!-- Search & Filter -->
+        <div class="rounded-xl bg-light-surface-container-lowest border border-light-outline-variant p-gutter-md shadow-sm flex flex-wrap items-center gap-gutter-md">
+          <input id="cust-search-input" type="search" placeholder="Tìm theo tên khách, SĐT, email hoặc địa chỉ..." class="flex-1 min-w-[220px] px-4 py-2.5 rounded-full bg-light-surface border border-light-outline-variant text-body-md">
+          <select id="cust-filter-select" class="rounded-full bg-light-surface border border-light-outline-variant px-4 py-2.5 text-body-md">
+            <option value="all">Tất cả khách hàng</option>
+            <option value="bought">Đã từng mua hàng</option>
+            <option value="repeat">Khách quen (≥ 2 lần mua)</option>
+            <option value="account">Đã đăng ký tài khoản</option>
+          </select>
+        </div>
+
+        <!-- Customers Table / List -->
+        <div class="rounded-xl bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+          <div id="customers-table-wrap" class="overflow-x-auto"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/assets/admin-common.js"></script>
+  <script>
+    (function () {
+      const STATUS_LABELS = {
+        pending: 'Chờ xác nhận',
+        confirmed: 'Đã xác nhận',
+        shipping: 'Đang giao',
+        completed: 'Hoàn thành',
+        cancelled: 'Đã hủy',
+      };
+
+      async function loadCustomers() {
+        const q = document.getElementById('cust-search-input').value.trim();
+        const filter = document.getElementById('cust-filter-select').value;
+        const data = await ShinAdmin.apiJson(`/api/admin/customers?q=${encodeURIComponent(q)}&filter=${encodeURIComponent(filter)}`);
+
+        const s = data.summary || {};
+        document.getElementById('cust-stat-total').textContent = String(s.total_customers || 0);
+        document.getElementById('cust-stat-repeat').textContent = String(s.repeat_customers || 0);
+        document.getElementById('cust-stat-accounts').textContent = String(s.registered_accounts || 0);
+
+        const wrap = document.getElementById('customers-table-wrap');
+        const customers = data.customers || [];
+        if (customers.length === 0) {
+          wrap.innerHTML = '<p class="py-10 text-center text-body-md text-light-on-surface-variant">Chưa có khách hàng nào khớp bộ lọc.</p>';
+          return;
+        }
+
+        const rows = customers
+          .map((c, idx) => {
+            const badges = [];
+            if (c.orders_count >= 2) {
+              badges.push('<span class="px-2 py-0.5 rounded-full bg-light-tertiary-container text-light-on-tertiary-container text-[11px] font-label">Khách quen</span>');
+            }
+            if (c.has_account) {
+              badges.push('<span class="px-2 py-0.5 rounded-full bg-light-primary-container text-light-on-primary-container text-[11px] font-label">Có tài khoản</span>');
+            }
+
+            const prodsHtml = (c.products || []).length > 0
+              ? c.products
+                  .map((pr) => `<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-card-cream border border-light-outline-variant text-xs font-label">${ShinAdmin.escapeHtml(pr.product_name)} × ${pr.quantity}</span>`)
+                  .join(' ')
+              : '<span class="text-xs text-light-on-surface-variant">Chưa mua đơn nào</span>';
+
+            const orderDetailsHtml = (c.recent_orders || [])
+              .map((o) => `
+                <div class="flex items-center justify-between gap-3 py-1.5 border-b border-light-outline-variant/50 text-xs">
+                  <span class="font-label text-light-primary">#${ShinAdmin.escapeHtml(o.order_code)}</span>
+                  <span class="text-light-on-surface-variant">${new Date(o.created_at).toLocaleDateString('vi-VN')}</span>
+                  <span>${STATUS_LABELS[o.order_status] || o.order_status}</span>
+                  <span class="font-label tabular-nums">${ShinAdmin.formatVND(o.total)}</span>
+                </div>
+              `)
+              .join('');
+
+            return `
+              <tr class="border-b border-light-outline-variant/60 align-top">
+                <td class="py-3 px-2 min-w-[160px]">
+                  <div class="font-title text-light-on-surface">${ShinAdmin.escapeHtml(c.customer_name)}</div>
+                  <div class="flex flex-wrap gap-1 mt-1">${badges.join('')}</div>
+                </td>
+                <td class="py-3 px-2 whitespace-nowrap">
+                  ${c.customer_phone ? `<a href="tel:${ShinAdmin.escapeHtml(c.customer_phone)}" class="font-label text-light-primary hover:underline tabular-nums block">${ShinAdmin.escapeHtml(c.customer_phone)}</a>` : '<span class="text-xs text-light-on-surface-variant">—</span>'}
+                  ${c.customer_email ? `<span class="text-xs text-light-on-surface-variant block">${ShinAdmin.escapeHtml(c.customer_email)}</span>` : ''}
+                </td>
+                <td class="py-3 px-2 text-sm text-light-on-surface-variant min-w-[210px]">${ShinAdmin.escapeHtml(c.shipping_address || 'Chưa cập nhật')}</td>
+                <td class="py-3 px-2 text-center font-label whitespace-nowrap tabular-nums">${c.orders_count} lần</td>
+                <td class="py-3 px-2 min-w-[230px]">
+                  <div class="flex flex-wrap gap-1">${prodsHtml}</div>
+                  ${orderDetailsHtml ? `
+                    <details class="mt-2">
+                      <summary class="cursor-pointer text-xs font-label text-light-primary hover:underline">Xem ${c.recent_orders.length} đơn gần nhất</summary>
+                      <div class="mt-1 p-2 rounded-md bg-light-surface border border-light-outline-variant">${orderDetailsHtml}</div>
+                    </details>
+                  ` : ''}
+                </td>
+                <td class="py-3 px-2 text-right font-headline text-light-primary tabular-nums whitespace-nowrap">${ShinAdmin.formatVND(c.total_spent)}</td>
+              </tr>
+            `;
+          })
+          .join('');
+
+        wrap.innerHTML = `
+          <table class="w-full text-left border-collapse text-body-md">
+            <thead>
+              <tr class="border-b border-light-outline-variant text-label-sm text-light-on-surface-variant">
+                <th class="py-2 px-2">Khách hàng</th>
+                <th class="py-2 px-2">Liên hệ (SĐT / Email)</th>
+                <th class="py-2 px-2">Địa chỉ</th>
+                <th class="py-2 px-2 text-center">Số lần mua</th>
+                <th class="py-2 px-2">Sản phẩm đã mua</th>
+                <th class="py-2 px-2 text-right">Tổng chi tiêu</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        `;
+      }
+
+      let timer;
+      document.getElementById('cust-search-input').addEventListener('input', () => {
+        clearTimeout(timer);
+        timer = setTimeout(loadCustomers, 220);
+      });
+      document.getElementById('cust-filter-select').addEventListener('change', loadCustomers);
+      document.getElementById('refresh-customers-btn').addEventListener('click', loadCustomers);
+
+      ShinAdmin.init('customers', loadCustomers);
+    })();
+  </script>
+</body>
+</html>

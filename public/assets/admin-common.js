@@ -29,6 +29,7 @@
   const NAV_ITEMS = [
     { key: 'revenue', href: '/admin.html', label: 'Doanh thu', icon: 'monitoring' },
     { key: 'orders', href: '/admin-orders.html', label: 'Đơn hàng', icon: 'receipt_long' },
+    { key: 'customers', href: '/admin-customers.html', label: 'Khách hàng', icon: 'group' },
     { key: 'products', href: '/admin-products.html', label: 'Sản phẩm & Kho', icon: 'inventory_2' },
     { key: 'messages', href: '/admin-messages.html', label: 'Tin nhắn', icon: 'chat' },
     { key: 'settings', href: '/admin-settings.html', label: 'Cài đặt Gmail & QR', icon: 'settings' },

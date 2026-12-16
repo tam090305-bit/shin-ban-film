@@ -56,52 +56,73 @@
     { key: 'settings', href: '/admin-settings.html', label: 'Thông tin Tài khoản ngân hàng', icon: 'account_balance' },
   ];
 
+  function ensureAdminStyles() {
+    if (document.getElementById('shin-admin-responsive-styles')) return;
+    const style = document.createElement('style');
+    style.id = 'shin-admin-responsive-styles';
+    style.textContent = `
+      html, body { max-width: 100%; overflow-x: clip; }
+      .admin-no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
+      .admin-no-scrollbar::-webkit-scrollbar { display: none; }
+      @media (max-width: 639px) {
+        .px-page-margin { padding-left: 14px !important; padding-right: 14px !important; }
+        main.py-gutter-xl { padding-top: 14px !important; padding-bottom: 24px !important; }
+      }
+    `;
+    document.head.appendChild(style);
+  }
+
   function renderAdminHeader(activeKey) {
+    ensureAdminStyles();
     const host = document.getElementById('admin-header-host');
     if (!host) return;
     const navHtml = NAV_ITEMS.map((item) => {
       const isActive = item.key === activeKey;
       const cls = isActive
-        ? 'inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg shadow-sm whitespace-nowrap shrink-0'
-        : 'inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant hover:bg-light-primary-container font-label text-label-lg whitespace-nowrap shrink-0 transition-colors';
-      return `<a href="${item.href}" class="${cls}"><span class="material-symbols-outlined text-title-md" aria-hidden="true">${item.icon}</span><span>${item.label}</span></a>`;
+        ? 'inline-flex items-center gap-1.5 sm:gap-2 px-3.5 py-1.5 sm:px-5 sm:py-2.5 rounded-full bg-light-primary text-light-on-primary font-label text-xs sm:text-label-lg shadow-sm whitespace-nowrap shrink-0'
+        : 'inline-flex items-center gap-1.5 sm:gap-2 px-3.5 py-1.5 sm:px-5 sm:py-2.5 rounded-full bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant hover:bg-light-primary-container font-label text-xs sm:text-label-lg whitespace-nowrap shrink-0 transition-colors';
+      return `<a href="${item.href}" class="${cls}"><span class="material-symbols-outlined text-body-md sm:text-title-md" aria-hidden="true">${item.icon}</span><span>${item.label}</span></a>`;
     }).join('');
 
     host.innerHTML = `
       <header class="sticky top-0 z-30 bg-light-surface-container-lowest border-b border-light-outline-variant">
-        <div class="max-w-7xl mx-auto px-page-margin py-3.5 flex flex-wrap sm:flex-nowrap items-center justify-between gap-3">
-          <div class="flex items-center gap-3 min-w-0">
-            <a href="/admin.html" class="w-11 h-11 rounded-full overflow-hidden border border-light-outline-variant shrink-0">
+        <div class="max-w-7xl mx-auto px-page-margin py-2.5 sm:py-3.5 flex items-center justify-between gap-2 sm:gap-3">
+          <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+            <a href="/admin.html" class="w-9 h-9 sm:w-11 sm:h-11 rounded-full overflow-hidden border border-light-outline-variant shrink-0">
               <img src="/images/logo_shin.jpg" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src='/images/logo.jpg';}" alt="Logo" class="w-full h-full object-cover">
             </a>
-            <div class="flex flex-col min-w-0 gap-1">
-              <a href="/admin.html" class="font-headline text-title-md sm:text-headline-sm text-light-primary leading-tight truncate hover:opacity-90">SHIN BÁN FILM • QUẢN LÝ CỬA HÀNG</a>
-              <span id="admin-guest-subtitle" class="font-label text-label-sm text-light-on-surface-variant">Cổng quản trị cửa hàng</span>
-              <button id="admin-manager-trigger" hidden type="button" class="inline-flex self-start items-center gap-2 px-2.5 py-1 rounded-full bg-light-surface border border-light-outline-variant hover:border-light-primary hover:bg-card-blush/50 transition-colors max-w-full">
-                <span class="w-6 h-6 rounded-full overflow-hidden bg-light-surface-container border border-light-outline-variant flex items-center justify-center shrink-0">
-                  <span id="admin-hdr-avatar-placeholder" class="material-symbols-outlined text-sm text-light-outline" aria-hidden="true">person</span>
+            <div class="flex flex-col min-w-0 gap-0.5 sm:gap-1">
+              <a href="/admin.html" class="font-headline text-sm sm:text-headline-sm text-light-primary leading-tight truncate hover:opacity-90">
+                <span class="sm:hidden">SHIN • QUẢN LÝ</span>
+                <span class="hidden sm:inline">SHIN BÁN FILM • QUẢN LÝ CỬA HÀNG</span>
+              </a>
+              <span id="admin-guest-subtitle" class="font-label text-[11px] sm:text-label-sm text-light-on-surface-variant">Cổng quản trị cửa hàng</span>
+              <button id="admin-manager-trigger" hidden type="button" class="inline-flex self-start items-center gap-1.5 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full bg-light-surface border border-light-outline-variant hover:border-light-primary hover:bg-card-blush/50 transition-colors max-w-full">
+                <span class="w-5 h-5 sm:w-6 sm:h-6 rounded-full overflow-hidden bg-light-surface-container border border-light-outline-variant flex items-center justify-center shrink-0">
+                  <span id="admin-hdr-avatar-placeholder" class="material-symbols-outlined text-xs sm:text-sm text-light-outline" aria-hidden="true">person</span>
                   <img id="admin-hdr-avatar-img" src="" alt="Ảnh quản lý" hidden class="w-full h-full object-cover">
                 </span>
-                <span id="admin-hdr-mgr-name" class="font-label text-xs text-light-on-surface truncate">Nguyễn Thanh Tâm</span>
-                <span id="admin-hdr-mgr-role" class="px-2 py-0.5 rounded-full bg-light-primary-container text-light-on-primary-container text-[11px] font-label shrink-0">Chủ cửa hàng</span>
-                <span class="material-symbols-outlined text-sm text-light-on-surface-variant shrink-0" aria-hidden="true">expand_more</span>
+                <span id="admin-hdr-mgr-name" class="font-label text-[11px] sm:text-xs text-light-on-surface truncate max-w-[110px] sm:max-w-none">Nguyễn Thanh Tâm</span>
+                <span id="admin-hdr-mgr-role" class="hidden sm:inline-flex px-2 py-0.5 rounded-full bg-light-primary-container text-light-on-primary-container text-[11px] font-label shrink-0">Chủ cửa hàng</span>
+                <span class="material-symbols-outlined text-xs sm:text-sm text-light-on-surface-variant shrink-0" aria-hidden="true">expand_more</span>
               </button>
             </div>
           </div>
 
-          <div class="flex items-center gap-2.5 shrink-0">
-            <a href="/" class="inline-flex items-center gap-1.5 px-4 sm:px-5 py-2 sm:py-2.5 rounded-full border border-light-outline-variant bg-light-surface-container-lowest font-label text-label-sm sm:text-label-lg hover:bg-light-primary-container whitespace-nowrap">
-              <span class="material-symbols-outlined text-title-md" aria-hidden="true">storefront</span>
-              <span>Xem cửa hàng</span>
+          <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+            <a href="/" aria-label="Xem cửa hàng" class="inline-flex items-center gap-1 sm:gap-1.5 px-2.5 py-1.5 sm:px-5 sm:py-2.5 rounded-full border border-light-outline-variant bg-light-surface-container-lowest font-label text-xs sm:text-label-lg hover:bg-light-primary-container whitespace-nowrap">
+              <span class="material-symbols-outlined text-body-md sm:text-title-md" aria-hidden="true">storefront</span>
+              <span class="hidden sm:inline">Xem cửa hàng</span>
+              <span class="sm:hidden">Cửa hàng</span>
             </a>
-            <button id="admin-logout-btn" hidden type="button" class="inline-flex items-center gap-1.5 px-4 sm:px-5 py-2 sm:py-2.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm sm:text-label-lg hover:opacity-90 whitespace-nowrap">
-              <span class="material-symbols-outlined text-title-md" aria-hidden="true">logout</span>
-              <span>Đăng xuất</span>
+            <button id="admin-logout-btn" hidden type="button" aria-label="Đăng xuất" class="inline-flex items-center gap-1 sm:gap-1.5 px-2.5 py-1.5 sm:px-5 sm:py-2.5 rounded-full bg-light-primary text-light-on-primary font-label text-xs sm:text-label-lg hover:opacity-90 whitespace-nowrap">
+              <span class="material-symbols-outlined text-body-md sm:text-title-md" aria-hidden="true">logout</span>
+              <span class="hidden sm:inline">Đăng xuất</span>
             </button>
           </div>
         </div>
         <nav id="admin-nav-links" aria-label="Điều hướng quản trị" class="border-t border-light-outline-variant/70 bg-light-surface-container-low/50">
-          <div class="max-w-7xl mx-auto px-page-margin py-3 flex items-center gap-2.5 overflow-x-auto">
+          <div class="admin-no-scrollbar max-w-7xl mx-auto px-page-margin py-2 sm:py-2.5 flex items-center gap-2 sm:gap-2.5 overflow-x-auto">
             ${navHtml}
           </div>
         </nav>

@@ -149,6 +149,18 @@
           </div>
           <div id="top-products-list" class="overflow-x-auto"></div>
         </div>
+
+        <!-- Customers in Selected Period -->
+        <div class="rounded-xl bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="font-headline text-headline-sm">Khách hàng mua hàng</h2>
+              <p id="customers-subtitle" class="font-body text-xs text-light-on-surface-variant">Thông tin khách đặt mua trong khoảng thời gian đã chọn.</p>
+            </div>
+            <a href="/admin-orders.html" class="font-label text-label-sm text-light-primary hover:underline">Xem tất cả đơn →</a>
+          </div>
+          <div id="customers-list" class="overflow-x-auto"></div>
+        </div>
       </section>
     </main>
   </div>
@@ -452,6 +464,53 @@
                   </tr>
                 </thead>
                 <tbody>${rows}</tbody>
+              </table>
+            `;
+          }
+
+          // Customers list
+          const custBox = document.getElementById('customers-list');
+          const custSub = document.getElementById('customers-subtitle');
+          const customers = data.customers || [];
+          custSub.textContent = `${customers.length} khách hàng đã mua trong khoảng ${periodLabel}.`;
+
+          if (customers.length === 0) {
+            custBox.innerHTML = '<p class="text-body-md text-light-on-surface-variant py-6 text-center">Chưa có khách hàng nào mua trong khoảng thời gian này.</p>';
+          } else {
+            const cRows = customers
+              .map((c) => {
+                const prodsBadges = (c.products || [])
+                  .map((pr) => `<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-card-cream border border-light-outline-variant text-xs font-label">${ShinAdmin.escapeHtml(pr.product_name)} × ${pr.quantity}</span>`)
+                  .join(' ');
+                const countText = c.total_orders_all_time > c.orders_in_range
+                  ? `${c.orders_in_range} lần <span class="text-xs text-light-on-surface-variant">(tổng ${c.total_orders_all_time})</span>`
+                  : `${c.orders_in_range} lần`;
+                return `
+                  <tr class="border-b border-light-outline-variant/60 align-top">
+                    <td class="py-3 px-2 font-title text-light-on-surface whitespace-nowrap">${ShinAdmin.escapeHtml(c.customer_name)}</td>
+                    <td class="py-3 px-2 whitespace-nowrap"><a href="tel:${ShinAdmin.escapeHtml(c.customer_phone)}" class="font-label text-light-primary hover:underline tabular-nums">${ShinAdmin.escapeHtml(c.customer_phone)}</a></td>
+                    <td class="py-3 px-2 text-sm text-light-on-surface-variant min-w-[200px]">${ShinAdmin.escapeHtml(c.shipping_address)}</td>
+                    <td class="py-3 px-2 text-center font-label whitespace-nowrap">${countText}</td>
+                    <td class="py-3 px-2 min-w-[220px]"><div class="flex flex-wrap gap-1">${prodsBadges}</div></td>
+                    <td class="py-3 px-2 text-right font-headline text-light-primary tabular-nums whitespace-nowrap">${ShinAdmin.formatVND(c.total_spent)}</td>
+                  </tr>
+                `;
+              })
+              .join('');
+
+            custBox.innerHTML = `
+              <table class="w-full text-left border-collapse text-body-md">
+                <thead>
+                  <tr class="border-b border-light-outline-variant text-label-sm text-light-on-surface-variant">
+                    <th class="py-2 px-2">Tên khách hàng</th>
+                    <th class="py-2 px-2">SĐT</th>
+                    <th class="py-2 px-2">Địa chỉ</th>
+                    <th class="py-2 px-2 text-center">Số lần mua</th>
+                    <th class="py-2 px-2">Sản phẩm đã mua</th>
+                    <th class="py-2 px-2 text-right">Tổng tiền</th>
+                  </tr>
+                </thead>
+                <tbody>${cRows}</tbody>
               </table>
             `;
           }

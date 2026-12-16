@@ -1023,6 +1023,68 @@ app.get('/api/admin/revenue', requireAdmin, (req, res) => {
     }
   }
 
+  // Customer purchase summary in selected date range
+  const rangeOrders = db.prepare(`
+    SELECT id, customer_name, customer_phone, shipping_address, total, created_at
+    FROM orders
+    WHERE order_status != 'cancelled' AND DATE(datetime(created_at, '+7 hours')) BETWEEN ? AND ?
+    ORDER BY created_at DESC
+  `).all(...whereArgs);
+
+  const allTimeCountsRows = db.prepare(`
+    SELECT customer_phone, COUNT(*) AS cnt
+    FROM orders
+    WHERE order_status != 'cancelled'
+    GROUP BY customer_phone
+  `).all();
+  const allTimeCountByPhone = new Map(allTimeCountsRows.map((r) => [r.customer_phone, r.cnt]));
+
+  const getOrderItemsStmt = db.prepare('SELECT product_name, quantity FROM order_items WHERE order_id = ?');
+  const customerMap = new Map();
+
+  for (const o of rangeOrders) {
+    const key = o.customer_phone || o.customer_name;
+    let entry = customerMap.get(key);
+    if (!entry) {
+      entry = {
+        customer_name: o.customer_name,
+        customer_phone: o.customer_phone,
+        shipping_address: o.shipping_address,
+        orders_in_range: 0,
+        total_orders_all_time: allTimeCountByPhone.get(o.customer_phone) || 1,
+        total_spent: 0,
+        last_order_at: o.created_at,
+        productMap: new Map(),
+      };
+      customerMap.set(key, entry);
+    }
+    entry.orders_in_range += 1;
+    entry.total_spent += Number(o.total || 0);
+    const items = getOrderItemsStmt.all(o.id);
+    for (const item of items) {
+      entry.productMap.set(
+        item.product_name,
+        (entry.productMap.get(item.product_name) || 0) + Number(item.quantity || 0)
+      );
+    }
+  }
+
+  const customers = Array.from(customerMap.values())
+    .map((c) => ({
+      customer_name: c.customer_name,
+      customer_phone: c.customer_phone,
+      shipping_address: c.shipping_address,
+      orders_in_range: c.orders_in_range,
+      total_orders_all_time: c.total_orders_all_time,
+      total_spent: c.total_spent,
+      last_order_at: c.last_order_at,
+      products: Array.from(c.productMap.entries()).map(([product_name, quantity]) => ({
+        product_name,
+        quantity,
+      })),
+    }))
+    .sort((a, b) => b.total_spent - a.total_spent || b.orders_in_range - a.orders_in_range);
+
   res.json({
     start_date: startDateStr,
     end_date: endDateStr,
@@ -1043,6 +1105,7 @@ app.get('/api/admin/revenue', requireAdmin, (req, res) => {
     },
     timeline,
     top_products: topProducts,
+    customers,
     by_payment: byPayment,
     by_status: byStatus,
   });

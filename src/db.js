@@ -108,6 +108,11 @@ db.exec(`
     is_auto INTEGER NOT NULL DEFAULT 0,
     text TEXT NOT NULL,
     rolls_json TEXT NOT NULL DEFAULT '[]',
+    msg_type TEXT NOT NULL DEFAULT 'text',
+    media_url TEXT NOT NULL DEFAULT '',
+    media_name TEXT NOT NULL DEFAULT '',
+    media_mime TEXT NOT NULL DEFAULT '',
+    media_size INTEGER NOT NULL DEFAULT 0,
     created_at TEXT NOT NULL,
     FOREIGN KEY (thread_id) REFERENCES chat_threads(thread_id) ON DELETE CASCADE
   );
@@ -118,6 +123,20 @@ const userCols = db.prepare('PRAGMA table_info(users)').all().map((c) => c.name)
 for (const col of ['city', 'district', 'ward']) {
   if (!userCols.includes(col)) {
     db.exec(`ALTER TABLE users ADD COLUMN ${col} TEXT NOT NULL DEFAULT ''`);
+  }
+}
+
+// Safe migration for existing databases missing media columns on chat_messages
+const chatCols = db.prepare('PRAGMA table_info(chat_messages)').all().map((c) => c.name);
+for (const [col, defSql] of [
+  ['msg_type', "TEXT NOT NULL DEFAULT 'text'"],
+  ['media_url', "TEXT NOT NULL DEFAULT ''"],
+  ['media_name', "TEXT NOT NULL DEFAULT ''"],
+  ['media_mime', "TEXT NOT NULL DEFAULT ''"],
+  ['media_size', 'INTEGER NOT NULL DEFAULT 0'],
+]) {
+  if (!chatCols.includes(col)) {
+    db.exec(`ALTER TABLE chat_messages ADD COLUMN ${col} ${defSql}`);
   }
 }
 
@@ -449,6 +468,7 @@ function updateSettings(entries) {
 
 module.exports = {
   db,
+  dataDir,
   getSettings,
   updateSettings,
 };

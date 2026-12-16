@@ -281,13 +281,53 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <span>Shin đang soạn gợi ý film cho bạn...</span>
           </div>
 
+          <!-- Cu Shin Sticker Drawer -->
+          <div id="chat-sticker-panel" hidden class="p-3 border-t border-light-outline-variant bg-light-surface-container-low/70">
+            <div class="flex items-center justify-between mb-2">
+              <span class="font-label text-label-sm text-light-primary">Nhãn dán Cu Shin</span>
+              <button type="button" id="close-sticker-panel" aria-label="Đóng nhãn dán" class="text-xs font-label text-light-on-surface-variant hover:text-light-primary">Đóng</button>
+            </div>
+            <div id="chat-sticker-grid" class="grid grid-cols-3 sm:grid-cols-6 gap-2"></div>
+          </div>
+
+          <!-- Voice Recording Bar -->
+          <div id="chat-voice-bar" hidden class="px-gutter-md py-2.5 border-t border-light-outline-variant bg-card-blush flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 text-light-primary font-label text-label-sm">
+              <span class="w-2.5 h-2.5 rounded-full bg-light-error animate-pulse"></span>
+              <span>Đang ghi âm: <strong id="chat-voice-timer" class="tabular-nums">00:00</strong></span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" id="chat-voice-cancel" class="px-3 py-1.5 rounded-full bg-light-surface-container-lowest border border-light-outline-variant font-label text-label-sm text-light-on-surface hover:bg-light-primary-container">Hủy</button>
+              <button type="button" id="chat-voice-send" class="inline-flex items-center gap-1 px-4 py-1.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm hover:opacity-90">
+                <span class="material-symbols-outlined text-body-md" aria-hidden="true">send</span>
+                <span>Gửi ghi âm</span>
+              </button>
+            </div>
+          </div>
+
           <!-- Chat Input Form -->
-          <form id="chat-form" class="p-gutter-md border-t border-light-outline-variant bg-light-surface-container-lowest flex items-center gap-gutter-sm">
-            <input id="chat-input" type="text" required autocomplete="off" placeholder="Nhắn Shin hỏi về cuộn film, ISO, giá hoặc giao hàng..." aria-label="Nhập tin nhắn tư vấn" class="flex-1 min-w-0 px-gutter-md py-3 rounded-full bg-light-surface border border-light-outline-variant font-body text-body-md text-light-on-surface focus:outline-none focus:border-light-primary focus-visible:ring-2 focus-visible:ring-light-primary">
-            <button type="submit" class="inline-flex items-center justify-center gap-1.5 px-gutter-lg py-3 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg whitespace-nowrap shrink-0 hover:opacity-90 active:scale-95 transition-transform duration-state-change ease-state-change">
-              <span>Gửi</span>
-              <span class="material-symbols-outlined text-title-md" aria-hidden="true">send</span>
-            </button>
+          <form id="chat-form" class="p-3 sm:p-gutter-md border-t border-light-outline-variant bg-light-surface-container-lowest flex flex-col gap-2">
+            <input id="chat-image-input" type="file" accept="image/*" hidden>
+            <input id="chat-file-input" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.txt,.csv,.zip,.rar,image/*,audio/*" hidden>
+            <div class="flex items-center gap-1.5 sm:gap-2">
+              <button type="button" id="toggle-sticker-btn" title="Gửi nhãn dán Cu Shin" aria-label="Gửi nhãn dán Cu Shin" class="w-10 h-10 rounded-full border border-light-outline-variant bg-light-surface text-light-primary hover:bg-light-primary-container flex items-center justify-center shrink-0 transition-colors">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">sentiment_satisfied</span>
+              </button>
+              <button type="button" id="pick-image-btn" title="Gửi ảnh" aria-label="Gửi ảnh" class="w-10 h-10 rounded-full border border-light-outline-variant bg-light-surface text-light-on-surface hover:bg-light-primary-container hover:text-light-primary flex items-center justify-center shrink-0 transition-colors">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">image</span>
+              </button>
+              <button type="button" id="pick-file-btn" title="Đính kèm tệp" aria-label="Đính kèm tệp" class="w-10 h-10 rounded-full border border-light-outline-variant bg-light-surface text-light-on-surface hover:bg-light-primary-container hover:text-light-primary flex items-center justify-center shrink-0 transition-colors">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">attach_file</span>
+              </button>
+              <button type="button" id="record-voice-btn" title="Ghi âm giọng nói" aria-label="Ghi âm giọng nói" class="w-10 h-10 rounded-full border border-light-outline-variant bg-light-surface text-light-on-surface hover:bg-light-primary-container hover:text-light-primary flex items-center justify-center shrink-0 transition-colors">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">mic</span>
+              </button>
+              <input id="chat-input" type="text" autocomplete="off" placeholder="Nhắn Shin hỏi về film hoặc gửi ảnh, ghi âm..." aria-label="Nhập tin nhắn tư vấn" class="flex-1 min-w-0 px-gutter-md py-2.5 rounded-full bg-light-surface border border-light-outline-variant font-body text-body-md text-light-on-surface focus:outline-none focus:border-light-primary focus-visible:ring-2 focus-visible:ring-light-primary">
+              <button type="submit" class="inline-flex items-center justify-center gap-1.5 px-4 sm:px-gutter-lg py-2.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg whitespace-nowrap shrink-0 hover:opacity-90 active:scale-95 transition-transform duration-state-change ease-state-change">
+                <span class="hidden sm:inline">Gửi</span>
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">send</span>
+              </button>
+            </div>
           </form>
         </section>
       </div>
@@ -304,6 +344,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     </footer>
   </div>
 
+  <script src="/assets/chat-media.js"></script>
   <script>
     (function () {
       const STORAGE_CHAT_KEY = 'shinbanfilm_consult_chat';
@@ -642,6 +683,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         feedEl.innerHTML = '';
         messages.forEach((msg) => {
           const isShin = msg.sender === 'shin';
+          const isSticker = msg.msg_type === 'sticker' && msg.media_url;
+          const attachmentHtml = window.ShinChatMedia
+            ? window.ShinChatMedia.renderAttachmentHtml(msg, !isShin)
+            : '';
+          const hasText = Boolean(msg.text && msg.text.trim());
           const wrapper = document.createElement('div');
           wrapper.className = isShin ? 'flex items-start gap-gutter-sm max-w-[90%]' : 'flex items-end justify-end self-end max-w-[85%]';
 
@@ -668,33 +714,60 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                 }).join('')}</div>`
               : '';
 
+            const contentHtml = isSticker
+              ? `${attachmentHtml}${hasText ? `<div class="p-gutter-md rounded-lg rounded-tl-sm bg-light-surface-container-lowest border border-light-outline-variant shadow-sm mt-1"><p class="msg-text font-body text-body-md text-light-on-surface whitespace-pre-line"></p></div>` : ''}${rollsHtml}`
+              : `<div class="p-gutter-md rounded-lg rounded-tl-sm bg-light-surface-container-lowest border border-light-outline-variant shadow-sm flex flex-col gap-2">
+                  ${attachmentHtml}
+                  ${hasText ? '<p class="msg-text font-body text-body-md text-light-on-surface whitespace-pre-line"></p>' : ''}
+                  ${rollsHtml}
+                </div>`;
+
             wrapper.innerHTML = `
               <div class="w-8 h-8 rounded-full overflow-hidden border border-light-outline-variant shrink-0 mt-1 bg-light-surface-container-lowest">
                 <img src="images/logo_shin.jpg" alt="Shin" class="w-full h-full object-cover">
               </div>
               <div class="flex flex-col gap-1">
-                <div class="p-gutter-md rounded-lg rounded-tl-sm bg-light-surface-container-lowest border border-light-outline-variant shadow-sm">
-                  <p class="msg-text font-body text-body-md text-light-on-surface whitespace-pre-line"></p>
-                  ${rollsHtml}
-                </div>
+                ${contentHtml}
                 <span class="font-label text-label-sm text-light-on-surface-variant ml-1">${msg.time || ''}</span>
               </div>
             `;
-            wrapper.querySelector('.msg-text').textContent = msg.text;
+            const txtEl = wrapper.querySelector('.msg-text');
+            if (txtEl) txtEl.textContent = msg.text;
           } else {
+            const contentHtml = isSticker
+              ? `${attachmentHtml}${hasText ? '<div class="p-gutter-md rounded-lg rounded-tr-sm bg-light-primary text-light-on-primary shadow-sm mt-1"><p class="msg-text font-body text-body-md whitespace-pre-line"></p></div>' : ''}`
+              : `<div class="p-gutter-md rounded-lg rounded-tr-sm bg-light-primary text-light-on-primary shadow-sm flex flex-col gap-2">
+                  ${attachmentHtml}
+                  ${hasText ? '<p class="msg-text font-body text-body-md whitespace-pre-line"></p>' : ''}
+                </div>`;
+
             wrapper.innerHTML = `
               <div class="flex flex-col items-end gap-1">
-                <div class="p-gutter-md rounded-lg rounded-tr-sm bg-light-primary text-light-on-primary shadow-sm">
-                  <p class="msg-text font-body text-body-md whitespace-pre-line"></p>
-                </div>
+                ${contentHtml}
                 <span class="font-label text-label-sm text-light-on-surface-variant mr-1">${msg.time || ''}</span>
               </div>
             `;
-            wrapper.querySelector('.msg-text').textContent = msg.text;
+            const txtEl = wrapper.querySelector('.msg-text');
+            if (txtEl) txtEl.textContent = msg.text;
           }
           feedEl.appendChild(wrapper);
         });
         feedEl.scrollTop = feedEl.scrollHeight;
+      }
+
+      function mapServerMessages(list) {
+        return list.map((m) => ({
+          id: m.id,
+          sender: m.sender,
+          text: m.text || '',
+          rolls: Array.isArray(m.rolls) ? m.rolls : [],
+          msg_type: m.msg_type || 'text',
+          media_url: m.media_url || '',
+          media_name: m.media_name || '',
+          media_mime: m.media_mime || '',
+          media_size: Number(m.media_size || 0),
+          time: formatIsoTime(m.created_at),
+        }));
       }
 
       async function syncMessagesFromServer() {
@@ -703,14 +776,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           if (!res.ok) return;
           const data = await res.json();
           if (data && Array.isArray(data.messages) && data.messages.length > 0) {
-            const serverMsgs = data.messages.map((m) => ({
-              id: m.id,
-              sender: m.sender,
-              text: m.text,
-              rolls: Array.isArray(m.rolls) ? m.rolls : [],
-              time: formatIsoTime(m.created_at),
-            }));
-            const nextList = [...getDefaultMessages(), ...serverMsgs];
+            const nextList = [...getDefaultMessages(), ...mapServerMessages(data.messages)];
             if (nextList.length !== messages.length) {
               messages = nextList;
               saveMessages(messages);
@@ -722,20 +788,30 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         }
       }
 
-      async function sendUserMessage(text, isQuickAsk) {
-        const clean = text.trim();
-        if (!clean) return;
+      async function sendUserMessage(text, isQuickAsk, mediaPayload) {
+        const clean = String(text || '').trim();
+        const media = mediaPayload || null;
+        if (!clean && (!media || !media.mediaUrl)) return;
 
         const user = getCurrentUser();
         const customerName = (user && user.name) ? user.name : 'Khách hàng';
         const customerContact = (user && (user.phone || user.email)) ? [user.phone, user.email].filter(Boolean).join(' • ') : '';
 
-        messages.push({ sender: 'user', text: clean, time: getTimeLabel() });
+        messages.push({
+          sender: 'user',
+          text: clean,
+          msg_type: media ? media.msgType : 'text',
+          media_url: media ? media.mediaUrl : '',
+          media_name: media ? media.mediaName : '',
+          media_mime: media ? media.mediaMime : '',
+          media_size: media ? media.mediaSize : 0,
+          time: getTimeLabel(),
+        });
         saveMessages(messages);
         renderMessages();
 
-        const autoReply = isQuickAsk ? buildReply(clean) : null;
-        if (isQuickAsk) {
+        const autoReply = (isQuickAsk && !media) ? buildReply(clean) : null;
+        if (autoReply) {
           typingEl.hidden = false;
           feedEl.scrollTop = feedEl.scrollHeight;
         } else if (statusTextEl) {
@@ -751,20 +827,18 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               customerName,
               customerContact,
               text: clean,
+              msgType: media ? media.msgType : 'text',
+              mediaUrl: media ? media.mediaUrl : '',
+              mediaName: media ? media.mediaName : '',
+              mediaMime: media ? media.mediaMime : '',
+              mediaSize: media ? media.mediaSize : 0,
               autoReply,
             }),
           });
           const data = await res.json().catch(() => null);
           if (res.ok && data && Array.isArray(data.messages)) {
             typingEl.hidden = true;
-            const serverMsgs = data.messages.map((m) => ({
-              id: m.id,
-              sender: m.sender,
-              text: m.text,
-              rolls: Array.isArray(m.rolls) ? m.rolls : [],
-              time: formatIsoTime(m.created_at),
-            }));
-            messages = [...getDefaultMessages(), ...serverMsgs];
+            messages = [...getDefaultMessages(), ...mapServerMessages(data.messages)];
             saveMessages(messages);
             renderMessages();
             return;
@@ -791,8 +865,123 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       formEl.addEventListener('submit', (e) => {
         e.preventDefault();
         const val = inputEl.value;
+        if (!val.trim()) return;
         inputEl.value = '';
-        sendUserMessage(val, false);
+        sendUserMessage(val, false, null);
+      });
+
+      // Sticker drawer, image/file upload, voice recorder
+      const stickerPanel = document.getElementById('chat-sticker-panel');
+      const stickerGrid = document.getElementById('chat-sticker-grid');
+      if (window.ShinChatMedia && stickerGrid) {
+        stickerGrid.innerHTML = window.ShinChatMedia.buildStickerPickerHtml();
+        stickerGrid.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-pick-sticker]');
+          if (!btn) return;
+          const sticker = window.ShinChatMedia.STICKERS.find((s) => s.id === btn.dataset.pickSticker);
+          if (!sticker) return;
+          stickerPanel.hidden = true;
+          sendUserMessage('', false, {
+            msgType: 'sticker',
+            mediaUrl: sticker.url,
+            mediaName: sticker.label,
+            mediaMime: 'image/jpeg',
+            mediaSize: 0,
+          });
+        });
+      }
+
+      document.getElementById('toggle-sticker-btn').addEventListener('click', () => {
+        stickerPanel.hidden = !stickerPanel.hidden;
+      });
+      document.getElementById('close-sticker-panel').addEventListener('click', () => {
+        stickerPanel.hidden = true;
+      });
+
+      const imageInput = document.getElementById('chat-image-input');
+      const fileInput = document.getElementById('chat-file-input');
+      document.getElementById('pick-image-btn').addEventListener('click', () => imageInput.click());
+      document.getElementById('pick-file-btn').addEventListener('click', () => fileInput.click());
+
+      async function handleUploadAndSend(file) {
+        if (!file || !window.ShinChatMedia) return;
+        const caption = inputEl.value.trim();
+        if (statusTextEl) statusTextEl.textContent = 'Đang tải tệp lên...';
+        try {
+          const uploaded = await window.ShinChatMedia.uploadFile(file);
+          inputEl.value = '';
+          await sendUserMessage(caption, false, {
+            msgType: uploaded.mediaType,
+            mediaUrl: uploaded.url,
+            mediaName: uploaded.mediaName,
+            mediaMime: uploaded.mediaMime,
+            mediaSize: uploaded.mediaSize,
+          });
+        } catch (err) {
+          alert(err.message || 'Không gửi được tệp.');
+        }
+      }
+
+      imageInput.addEventListener('change', () => {
+        const file = imageInput.files && imageInput.files[0];
+        imageInput.value = '';
+        if (file) handleUploadAndSend(file);
+      });
+      fileInput.addEventListener('change', () => {
+        const file = fileInput.files && fileInput.files[0];
+        fileInput.value = '';
+        if (file) handleUploadAndSend(file);
+      });
+
+      const voiceBar = document.getElementById('chat-voice-bar');
+      const voiceTimerEl = document.getElementById('chat-voice-timer');
+      const recorder = window.ShinChatMedia
+        ? window.ShinChatMedia.createVoiceRecorder({
+            onTick: (sec) => {
+              const mm = String(Math.floor(sec / 60)).padStart(2, '0');
+              const ss = String(sec % 60).padStart(2, '0');
+              voiceTimerEl.textContent = `${mm}:${ss}`;
+            },
+            onFinish: async (blob, fname) => {
+              voiceBar.hidden = true;
+              try {
+                if (statusTextEl) statusTextEl.textContent = 'Đang gửi ghi âm...';
+                const uploaded = await window.ShinChatMedia.uploadFile(blob, fname);
+                await sendUserMessage('', false, {
+                  msgType: 'audio',
+                  mediaUrl: uploaded.url,
+                  mediaName: uploaded.mediaName,
+                  mediaMime: uploaded.mediaMime,
+                  mediaSize: uploaded.mediaSize,
+                });
+              } catch (err) {
+                alert(err.message || 'Không gửi được ghi âm.');
+              }
+            },
+            onError: (err) => {
+              voiceBar.hidden = true;
+              alert(err.message || 'Lỗi ghi âm.');
+            },
+          })
+        : null;
+
+      document.getElementById('record-voice-btn').addEventListener('click', async () => {
+        if (!recorder) return;
+        try {
+          voiceBar.hidden = false;
+          stickerPanel.hidden = true;
+          await recorder.start();
+        } catch (err) {
+          voiceBar.hidden = true;
+          alert(err.message || 'Không thể truy cập micro.');
+        }
+      });
+      document.getElementById('chat-voice-cancel').addEventListener('click', () => {
+        if (recorder) recorder.cancel();
+        voiceBar.hidden = true;
+      });
+      document.getElementById('chat-voice-send').addEventListener('click', () => {
+        if (recorder) recorder.stopAndSend();
       });
 
       document.querySelectorAll('.quick-ask-btn').forEach((btn) => {

@@ -49,7 +49,33 @@
               <p class="text-center text-body-md text-light-on-surface-variant py-12">Chọn khách hàng ở danh sách bên trái để xem tin nhắn và trả lời.</p>
             </div>
 
+            <!-- Cu Shin Sticker Drawer -->
+            <div id="admin-sticker-panel" hidden class="p-3 border-t border-light-outline-variant bg-light-surface-container-low/70">
+              <div class="flex items-center justify-between mb-2">
+                <span class="font-label text-label-sm text-light-primary">Nhãn dán Cu Shin</span>
+                <button type="button" id="admin-close-sticker" class="text-xs font-label text-light-on-surface-variant hover:text-light-primary">Đóng</button>
+              </div>
+              <div id="admin-sticker-grid" class="grid grid-cols-3 sm:grid-cols-6 gap-2"></div>
+            </div>
+
+            <!-- Voice Recording Bar -->
+            <div id="admin-voice-bar" hidden class="px-gutter-md py-2.5 border-t border-light-outline-variant bg-card-blush flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 text-light-primary font-label text-label-sm">
+                <span class="w-2.5 h-2.5 rounded-full bg-light-error animate-pulse"></span>
+                <span>Đang ghi âm: <strong id="admin-voice-timer" class="tabular-nums">00:00</strong></span>
+              </div>
+              <div class="flex items-center gap-2">
+                <button type="button" id="admin-voice-cancel" class="px-3 py-1.5 rounded-full bg-light-surface-container-lowest border border-light-outline-variant font-label text-label-sm hover:bg-light-primary-container">Hủy</button>
+                <button type="button" id="admin-voice-send" class="inline-flex items-center gap-1 px-4 py-1.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm hover:opacity-90">
+                  <span class="material-symbols-outlined text-body-md" aria-hidden="true">send</span>
+                  <span>Gửi ghi âm</span>
+                </button>
+              </div>
+            </div>
+
             <form id="admin-reply-form" hidden class="p-gutter-md border-t border-light-outline-variant bg-light-surface-container-lowest flex flex-col gap-2">
+              <input id="admin-image-input" type="file" accept="image/*" hidden>
+              <input id="admin-file-input" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.txt,.csv,.zip,.rar,image/*,audio/*" hidden>
               <div class="flex flex-wrap items-center gap-2">
                 <span class="font-label text-xs text-light-on-surface-variant">Đính kèm gợi ý film (tuỳ chọn):</span>
                 <select id="reply-roll-picker" multiple class="flex-1 min-w-[200px] max-h-20 text-xs rounded-md bg-light-surface border border-light-outline-variant p-1">
@@ -65,10 +91,22 @@
                   <option value="instax-mini-rainbow">Instax Mini Rainbow (280k)</option>
                 </select>
               </div>
-              <div class="flex items-center gap-2">
-                <input id="admin-reply-input" type="text" required placeholder="Nhập tin nhắn tư vấn trả lời khách..." class="flex-1 min-w-0 px-4 py-2.5 rounded-full bg-light-surface border border-light-outline-variant text-body-md">
-                <button type="submit" class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm hover:opacity-90 shrink-0">
-                  <span>Gửi trả lời</span>
+              <div class="flex items-center gap-1.5 sm:gap-2">
+                <button type="button" id="admin-toggle-sticker" title="Gửi nhãn dán Cu Shin" aria-label="Gửi nhãn dán Cu Shin" class="w-10 h-10 rounded-full border border-light-outline-variant bg-light-surface text-light-primary hover:bg-light-primary-container flex items-center justify-center shrink-0 transition-colors">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">sentiment_satisfied</span>
+                </button>
+                <button type="button" id="admin-pick-image" title="Gửi ảnh" aria-label="Gửi ảnh" class="w-10 h-10 rounded-full border border-light-outline-variant bg-light-surface text-light-on-surface hover:bg-light-primary-container hover:text-light-primary flex items-center justify-center shrink-0 transition-colors">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">image</span>
+                </button>
+                <button type="button" id="admin-pick-file" title="Đính kèm tệp" aria-label="Đính kèm tệp" class="w-10 h-10 rounded-full border border-light-outline-variant bg-light-surface text-light-on-surface hover:bg-light-primary-container hover:text-light-primary flex items-center justify-center shrink-0 transition-colors">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">attach_file</span>
+                </button>
+                <button type="button" id="admin-record-voice" title="Ghi âm giọng nói" aria-label="Ghi âm giọng nói" class="w-10 h-10 rounded-full border border-light-outline-variant bg-light-surface text-light-on-surface hover:bg-light-primary-container hover:text-light-primary flex items-center justify-center shrink-0 transition-colors">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">mic</span>
+                </button>
+                <input id="admin-reply-input" type="text" placeholder="Nhập tin nhắn tư vấn hoặc gửi ảnh, ghi âm, nhãn dán..." class="flex-1 min-w-0 px-4 py-2.5 rounded-full bg-light-surface border border-light-outline-variant text-body-md">
+                <button type="submit" class="inline-flex items-center gap-1.5 px-4 sm:px-5 py-2.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm hover:opacity-90 shrink-0">
+                  <span class="hidden sm:inline">Gửi trả lời</span>
                   <span class="material-symbols-outlined text-body-md" aria-hidden="true">send</span>
                 </button>
               </div>
@@ -80,6 +118,7 @@
   </div>
 
   <script src="/assets/admin-common.js"></script>
+  <script src="/assets/chat-media.js"></script>
   <script>
     (function () {
       let threads = [];
@@ -120,25 +159,38 @@
           .map((m) => {
             const isShin = m.sender === 'shin';
             const timeStr = m.created_at ? new Date(m.created_at).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) : '';
+            const isSticker = m.msg_type === 'sticker' && m.media_url;
+            const mediaHtml = window.ShinChatMedia
+              ? window.ShinChatMedia.renderAttachmentHtml(m, isShin)
+              : '';
+            const hasText = Boolean(m.text && m.text.trim());
             const rollsTag = (m.rolls && m.rolls.length)
               ? `<p class="text-[11px] mt-1 opacity-80">Đính kèm gợi ý: ${m.rolls.map(ShinAdmin.escapeHtml).join(', ')}</p>`
               : '';
             if (isShin) {
+              const inner = isSticker
+                ? `${mediaHtml}${hasText ? `<div class="p-3 rounded-lg rounded-tr-sm bg-light-primary text-light-on-primary text-body-md mt-1"><p class="whitespace-pre-line">${ShinAdmin.escapeHtml(m.text)}</p>${rollsTag}</div>` : rollsTag}`
+                : `<div class="p-3 rounded-lg rounded-tr-sm bg-light-primary text-light-on-primary text-body-md flex flex-col gap-2">
+                    ${mediaHtml}
+                    ${hasText ? `<p class="whitespace-pre-line">${ShinAdmin.escapeHtml(m.text)}</p>` : ''}
+                    ${rollsTag}
+                  </div>`;
               return `
                 <div class="self-end max-w-[80%] flex flex-col items-end gap-1">
-                  <div class="p-3 rounded-lg rounded-tr-sm bg-light-primary text-light-on-primary text-body-md">
-                    <p class="whitespace-pre-line">${ShinAdmin.escapeHtml(m.text)}</p>
-                    ${rollsTag}
-                  </div>
+                  ${inner}
                   <span class="text-[11px] text-light-on-surface-variant">${m.is_auto ? 'Gợi ý tự động • ' : 'Shin • '}${timeStr}</span>
                 </div>
               `;
             }
+            const innerUser = isSticker
+              ? `${mediaHtml}${hasText ? `<div class="p-3 rounded-lg rounded-tl-sm bg-light-surface-container-lowest border border-light-outline-variant text-body-md mt-1"><p class="whitespace-pre-line">${ShinAdmin.escapeHtml(m.text)}</p></div>` : ''}`
+              : `<div class="p-3 rounded-lg rounded-tl-sm bg-light-surface-container-lowest border border-light-outline-variant text-body-md flex flex-col gap-2">
+                  ${mediaHtml}
+                  ${hasText ? `<p class="whitespace-pre-line">${ShinAdmin.escapeHtml(m.text)}</p>` : ''}
+                </div>`;
             return `
               <div class="self-start max-w-[80%] flex flex-col items-start gap-1">
-                <div class="p-3 rounded-lg rounded-tl-sm bg-light-surface-container-lowest border border-light-outline-variant text-body-md">
-                  <p class="whitespace-pre-line">${ShinAdmin.escapeHtml(m.text)}</p>
-                </div>
+                ${innerUser}
                 <span class="text-[11px] text-light-on-surface-variant">Khách • ${timeStr}</span>
               </div>
             `;
@@ -180,27 +232,153 @@
 
       document.getElementById('refresh-chats-btn').addEventListener('click', () => loadThreads(false));
 
-      document.getElementById('admin-reply-form').addEventListener('submit', async (e) => {
-        e.preventDefault();
+      async function sendAdminReply(textOverride, mediaPayload) {
         if (!activeThreadId) return;
         const input = document.getElementById('admin-reply-input');
         const picker = document.getElementById('reply-roll-picker');
-        const text = input.value.trim();
-        if (!text) return;
+        const text = (textOverride !== undefined ? textOverride : input.value).trim();
+        const media = mediaPayload || null;
         const rolls = Array.from(picker.selectedOptions).map((opt) => opt.value);
+        if (!text && (!media || !media.mediaUrl)) return;
 
         try {
           await ShinAdmin.apiJson(`/api/admin/chats/${encodeURIComponent(activeThreadId)}/reply`, {
             method: 'POST',
-            body: JSON.stringify({ text, rolls }),
+            body: JSON.stringify({
+              text,
+              rolls,
+              msgType: media ? media.msgType : 'text',
+              mediaUrl: media ? media.mediaUrl : '',
+              mediaName: media ? media.mediaName : '',
+              mediaMime: media ? media.mediaMime : '',
+              mediaSize: media ? media.mediaSize : 0,
+            }),
           });
-          input.value = '';
+          if (textOverride === undefined) input.value = '';
           Array.from(picker.options).forEach((o) => { o.selected = false; });
           await openThread(activeThreadId, true);
           await loadThreads(false);
         } catch (err) {
           alert(err.message);
         }
+      }
+
+      document.getElementById('admin-reply-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        await sendAdminReply(undefined, null);
+      });
+
+      const stickerPanel = document.getElementById('admin-sticker-panel');
+      const stickerGrid = document.getElementById('admin-sticker-grid');
+      if (window.ShinChatMedia && stickerGrid) {
+        stickerGrid.innerHTML = window.ShinChatMedia.buildStickerPickerHtml();
+        stickerGrid.addEventListener('click', async (e) => {
+          const btn = e.target.closest('[data-pick-sticker]');
+          if (!btn || !activeThreadId) return;
+          const sticker = window.ShinChatMedia.STICKERS.find((s) => s.id === btn.dataset.pickSticker);
+          if (!sticker) return;
+          stickerPanel.hidden = true;
+          await sendAdminReply('', {
+            msgType: 'sticker',
+            mediaUrl: sticker.url,
+            mediaName: sticker.label,
+            mediaMime: 'image/jpeg',
+            mediaSize: 0,
+          });
+        });
+      }
+
+      document.getElementById('admin-toggle-sticker').addEventListener('click', () => {
+        stickerPanel.hidden = !stickerPanel.hidden;
+      });
+      document.getElementById('admin-close-sticker').addEventListener('click', () => {
+        stickerPanel.hidden = true;
+      });
+
+      const imgInput = document.getElementById('admin-image-input');
+      const fileInput = document.getElementById('admin-file-input');
+      document.getElementById('admin-pick-image').addEventListener('click', () => imgInput.click());
+      document.getElementById('admin-pick-file').addEventListener('click', () => fileInput.click());
+
+      async function handleAdminUpload(file) {
+        if (!file || !activeThreadId || !window.ShinChatMedia) return;
+        const input = document.getElementById('admin-reply-input');
+        const caption = input.value.trim();
+        try {
+          const uploaded = await window.ShinChatMedia.uploadFile(file);
+          input.value = '';
+          await sendAdminReply(caption, {
+            msgType: uploaded.mediaType,
+            mediaUrl: uploaded.url,
+            mediaName: uploaded.mediaName,
+            mediaMime: uploaded.mediaMime,
+            mediaSize: uploaded.mediaSize,
+          });
+        } catch (err) {
+          alert(err.message || 'Không gửi được tệp.');
+        }
+      }
+
+      imgInput.addEventListener('change', () => {
+        const f = imgInput.files && imgInput.files[0];
+        imgInput.value = '';
+        if (f) handleAdminUpload(f);
+      });
+      fileInput.addEventListener('change', () => {
+        const f = fileInput.files && fileInput.files[0];
+        fileInput.value = '';
+        if (f) handleAdminUpload(f);
+      });
+
+      const voiceBar = document.getElementById('admin-voice-bar');
+      const voiceTimer = document.getElementById('admin-voice-timer');
+      const adminRecorder = window.ShinChatMedia
+        ? window.ShinChatMedia.createVoiceRecorder({
+            onTick: (sec) => {
+              const mm = String(Math.floor(sec / 60)).padStart(2, '0');
+              const ss = String(sec % 60).padStart(2, '0');
+              voiceTimer.textContent = `${mm}:${ss}`;
+            },
+            onFinish: async (blob, fname) => {
+              voiceBar.hidden = true;
+              if (!activeThreadId) return;
+              try {
+                const uploaded = await window.ShinChatMedia.uploadFile(blob, fname);
+                await sendAdminReply('', {
+                  msgType: 'audio',
+                  mediaUrl: uploaded.url,
+                  mediaName: uploaded.mediaName,
+                  mediaMime: uploaded.mediaMime,
+                  mediaSize: uploaded.mediaSize,
+                });
+              } catch (err) {
+                alert(err.message || 'Không gửi được ghi âm.');
+              }
+            },
+            onError: (err) => {
+              voiceBar.hidden = true;
+              alert(err.message || 'Lỗi ghi âm.');
+            },
+          })
+        : null;
+
+      document.getElementById('admin-record-voice').addEventListener('click', async () => {
+        if (!adminRecorder || !activeThreadId) return;
+        try {
+          voiceBar.hidden = false;
+          stickerPanel.hidden = true;
+          await adminRecorder.start();
+        } catch (err) {
+          voiceBar.hidden = true;
+          alert(err.message || 'Không thể truy cập micro.');
+        }
+      });
+      document.getElementById('admin-voice-cancel').addEventListener('click', () => {
+        if (adminRecorder) adminRecorder.cancel();
+        voiceBar.hidden = true;
+      });
+      document.getElementById('admin-voice-send').addEventListener('click', () => {
+        if (adminRecorder) adminRecorder.stopAndSend();
       });
 
       ShinAdmin.init('messages', () => {

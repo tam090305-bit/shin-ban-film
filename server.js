@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const crypto = require('node:crypto');
 const path = require('node:path');
 const express = require('express');
-const { db, getSettings, updateSettings } = require('./src/db');
+const { db, dataDir, getSettings, updateSettings } = require('./src/db');
 const {
   hashPassword,
   verifyPassword,
@@ -27,6 +27,11 @@ app.set('trust proxy', 1);
 
 app.use(express.json({ limit: '1mb' }));
 app.use(express.static(path.join(__dirname, 'public')));
+
+const chatUploadsDir = path.join(dataDir, 'chat-uploads');
+if (!fs.existsSync(chatUploadsDir)) {
+  fs.mkdirSync(chatUploadsDir, { recursive: true });
+}
 
 // Clean URL routes without .html suffix for all HTML pages in public/
 app.use((req, res, next) => {
@@ -634,7 +639,152 @@ app.post('/api/newsletter', (req, res) => {
   res.json({ ok: true, message: 'Cảm ơn bạn đã đăng ký nhận tin từ Shin Bán Film!' });
 });
 
-// Customer 2-way consultation chat
+// Customer & Admin 2-way consultation chat
+const BLOCKED_UPLOAD_EXTS = new Set([
+  '.html', '.htm', '.xhtml', '.svg', '.js', '.mjs', '.cjs', '.ts',
+  '.exe', '.bat', '.cmd', '.com', '.msi', '.ps1', '.vbs', '.sh', '.php', '.py', '.rb',
+]);
+
+const MIME_TO_EXT = {
+  'image/jpeg': '.jpg',
+  'image/jpg': '.jpg',
+  'image/png': '.png',
+  'image/webp': '.webp',
+  'image/gif': '.gif',
+  'audio/webm': '.webm',
+  'audio/ogg': '.ogg',
+  'audio/mpeg': '.mp3',
+  'audio/mp3': '.mp3',
+  'audio/mp4': '.m4a',
+  'audio/x-m4a': '.m4a',
+  'audio/wav': '.wav',
+  'audio/wave': '.wav',
+  'application/pdf': '.pdf',
+  'text/plain': '.txt',
+};
+
+const EXT_TO_MIME = {
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.png': 'image/png',
+  '.webp': 'image/webp',
+  '.gif': 'image/gif',
+  '.webm': 'audio/webm',
+  '.ogg': 'audio/ogg',
+  '.mp3': 'audio/mpeg',
+  '.m4a': 'audio/mp4',
+  '.wav': 'audio/wav',
+  '.pdf': 'application/pdf',
+  '.txt': 'text/plain',
+};
+
+function formatChatMessageRow(m) {
+  return {
+    id: m.id,
+    sender: m.sender,
+    is_auto: Boolean(m.is_auto),
+    text: m.text,
+    rolls: JSON.parse(m.rolls_json || '[]'),
+    msg_type: m.msg_type || 'text',
+    media_url: m.media_url || '',
+    media_name: m.media_name || '',
+    media_mime: m.media_mime || '',
+    media_size: Number(m.media_size || 0),
+    created_at: m.created_at,
+  };
+}
+
+function buildChatPreviewText(msgType, text, mediaName) {
+  const cleanText = String(text || '').trim();
+  if (msgType === 'sticker') return `[Nhãn dán: ${mediaName || 'Cu Shin'}]`;
+  if (msgType === 'image') return cleanText ? `[Hình ảnh] ${cleanText}` : '[Hình ảnh]';
+  if (msgType === 'audio') return cleanText ? `[Ghi âm] ${cleanText}` : '[Tin nhắn thoại]';
+  if (msgType === 'file') return `[Tệp: ${mediaName || 'Tài liệu'}]${cleanText ? ` ${cleanText}` : ''}`;
+  return cleanText;
+}
+
+function normalizeChatMediaPayload(body) {
+  const rawType = String(body?.msgType || 'text').trim();
+  const msgType = ['text', 'image', 'file', 'audio', 'sticker'].includes(rawType) ? rawType : 'text';
+  const rawUrl = String(body?.mediaUrl || '').trim();
+  const safeUrl = (rawUrl.startsWith('/api/chat/uploads/') || rawUrl.startsWith('/images/stickers/')) ? rawUrl : '';
+  const mediaName = String(body?.mediaName || '').trim().slice(0, 140);
+  const mediaMime = String(body?.mediaMime || '').trim().slice(0, 100);
+  const mediaSize = Math.max(0, Number(body?.mediaSize || 0));
+  return { msgType, mediaUrl: safeUrl, mediaName, mediaMime, mediaSize };
+}
+
+app.post('/api/chat/upload', express.json({ limit: '16mb' }), (req, res) => {
+  try {
+    const body = req.body || {};
+    const origName = String(body.fileName || 'tep-dinh-kem').trim().slice(0, 140);
+    const mimeRaw = String(body.mimeType || 'application/octet-stream').split(';')[0].trim().toLowerCase();
+    let base64Str = String(body.dataBase64 || '').trim();
+    const commaIdx = base64Str.indexOf(',');
+    if (commaIdx !== -1 && base64Str.slice(0, commaIdx).includes(';base64')) {
+      base64Str = base64Str.slice(commaIdx + 1);
+    }
+    if (!base64Str) {
+      return res.status(400).json({ ok: false, error: 'Tệp tải lên bị trống.' });
+    }
+
+    const buf = Buffer.from(base64Str, 'base64');
+    if (!buf.length) {
+      return res.status(400).json({ ok: false, error: 'Không đọc được nội dung tệp.' });
+    }
+    if (buf.length > 10 * 1024 * 1024) {
+      return res.status(400).json({ ok: false, error: 'Tệp quá lớn (tối đa 10 MB).' });
+    }
+
+    let ext = path.extname(origName).toLowerCase().replace(/[^a-z0-9.]/g, '');
+    if (!ext && MIME_TO_EXT[mimeRaw]) ext = MIME_TO_EXT[mimeRaw];
+    if (!ext) ext = '.bin';
+    if (BLOCKED_UPLOAD_EXTS.has(ext)) {
+      return res.status(400).json({ ok: false, error: 'Định dạng tệp này không được hỗ trợ để bảo mật.' });
+    }
+
+    let mediaType = 'file';
+    if (mimeRaw.startsWith('image/') || ['.jpg', '.jpeg', '.png', '.webp', '.gif'].includes(ext)) {
+      mediaType = 'image';
+    } else if (mimeRaw.startsWith('audio/') || ['.webm', '.ogg', '.mp3', '.m4a', '.wav'].includes(ext)) {
+      mediaType = 'audio';
+    }
+
+    const storedName = `chat-${Date.now()}-${crypto.randomBytes(4).toString('hex')}${ext}`;
+    fs.writeFileSync(path.join(chatUploadsDir, storedName), buf);
+
+    res.status(201).json({
+      ok: true,
+      url: `/api/chat/uploads/${storedName}`,
+      mediaType,
+      mediaName: origName || storedName,
+      mediaMime: mimeRaw,
+      mediaSize: buf.length,
+    });
+  } catch (err) {
+    console.error('[CHAT UPLOAD]', err);
+    res.status(500).json({ ok: false, error: 'Không thể tải tệp lên lúc này.' });
+  }
+});
+
+app.get('/api/chat/uploads/:filename', (req, res) => {
+  const filename = String(req.params.filename || '').trim();
+  if (!/^[A-Za-z0-9._-]+$/.test(filename)) {
+    return res.status(400).send('Invalid filename');
+  }
+  const fullPath = path.join(chatUploadsDir, filename);
+  if (!fs.existsSync(fullPath) || !fs.statSync(fullPath).isFile()) {
+    return res.status(404).send('Not found');
+  }
+  const ext = path.extname(filename).toLowerCase();
+  const mime = EXT_TO_MIME[ext] || 'application/octet-stream';
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Content-Type', mime);
+  const isInlineSafe = mime.startsWith('image/') || mime.startsWith('audio/') || mime === 'application/pdf';
+  res.setHeader('Content-Disposition', `${isInlineSafe ? 'inline' : 'attachment'}; filename="${filename}"`);
+  res.sendFile(fullPath);
+});
+
 app.get('/api/chat/messages', (req, res) => {
   const threadId = String(req.query.threadId || '').trim();
   if (!threadId || !/^[A-Za-z0-9_-]{4,64}$/.test(threadId)) {
@@ -648,14 +798,7 @@ app.get('/api/chat/messages', (req, res) => {
   res.json({
     ok: true,
     thread,
-    messages: rows.map((m) => ({
-      id: m.id,
-      sender: m.sender,
-      is_auto: Boolean(m.is_auto),
-      text: m.text,
-      rolls: JSON.parse(m.rolls_json || '[]'),
-      created_at: m.created_at,
-    })),
+    messages: rows.map(formatChatMessageRow),
   });
 });
 
@@ -667,14 +810,16 @@ app.post('/api/chat/messages', async (req, res) => {
     const customerName = String(body.customerName || 'Khách hàng').trim().slice(0, 80);
     const customerContact = String(body.customerContact || '').trim().slice(0, 120);
     const autoReply = body.autoReply && typeof body.autoReply === 'object' ? body.autoReply : null;
+    const media = normalizeChatMediaPayload(body);
 
     if (!threadId || !/^[A-Za-z0-9_-]{4,64}$/.test(threadId)) {
       return res.status(400).json({ ok: false, error: 'Mã phiên trò chuyện không hợp lệ.' });
     }
-    if (!text) {
-      return res.status(400).json({ ok: false, error: 'Vui lòng nhập nội dung tin nhắn.' });
+    if (!text && !media.mediaUrl) {
+      return res.status(400).json({ ok: false, error: 'Vui lòng nhập tin nhắn hoặc chọn tệp đính kèm.' });
     }
 
+    const previewText = buildChatPreviewText(media.msgType, text, media.mediaName);
     const now = new Date().toISOString();
     const existingThread = db.prepare('SELECT * FROM chat_threads WHERE thread_id = ?').get(threadId);
     const isNewThread = !existingThread;
@@ -683,7 +828,7 @@ app.post('/api/chat/messages', async (req, res) => {
       db.prepare(`
         INSERT INTO chat_threads (thread_id, customer_name, customer_contact, unread_admin, last_message, created_at, updated_at)
         VALUES (?, ?, ?, 1, ?, ?, ?)
-      `).run(threadId, customerName || 'Khách hàng', customerContact, text.slice(0, 140), now, now);
+      `).run(threadId, customerName || 'Khách hàng', customerContact, previewText.slice(0, 140), now, now);
     } else {
       db.prepare(`
         UPDATE chat_threads
@@ -693,13 +838,13 @@ app.post('/api/chat/messages', async (req, res) => {
             last_message = ?,
             updated_at = ?
         WHERE thread_id = ?
-      `).run(customerName, customerName, customerContact, customerContact, text.slice(0, 140), now, threadId);
+      `).run(customerName, customerName, customerContact, customerContact, previewText.slice(0, 140), now, threadId);
     }
 
     db.prepare(`
-      INSERT INTO chat_messages (thread_id, sender, is_auto, text, rolls_json, created_at)
-      VALUES (?, 'user', 0, ?, '[]', ?)
-    `).run(threadId, text, now);
+      INSERT INTO chat_messages (thread_id, sender, is_auto, text, rolls_json, msg_type, media_url, media_name, media_mime, media_size, created_at)
+      VALUES (?, 'user', 0, ?, '[]', ?, ?, ?, ?, ?, ?)
+    `).run(threadId, text, media.msgType, media.mediaUrl, media.mediaName, media.mediaMime, media.mediaSize, now);
 
     if (autoReply && autoReply.text) {
       const replyRolls = Array.isArray(autoReply.rolls) ? autoReply.rolls : [];
@@ -712,23 +857,16 @@ app.post('/api/chat/messages', async (req, res) => {
     const updatedThread = db.prepare('SELECT * FROM chat_threads WHERE thread_id = ?').get(threadId);
     const rows = db.prepare('SELECT * FROM chat_messages WHERE thread_id = ? ORDER BY id ASC').all(threadId);
 
-    // Send Gmail alert on real customer messages (skip spam for instant FAQ clicks unless first message)
+    // Send Gmail & Telegram alert on real customer messages (skip spam for instant FAQ clicks unless first message)
     if (!autoReply || isNewThread) {
       const settings = getSettings();
-      sendChatNotification(updatedThread, text, settings.notify_email).catch(() => {});
+      sendChatNotification(updatedThread, previewText, settings.notify_email).catch(() => {});
     }
 
     res.status(201).json({
       ok: true,
       thread: updatedThread,
-      messages: rows.map((m) => ({
-        id: m.id,
-        sender: m.sender,
-        is_auto: Boolean(m.is_auto),
-        text: m.text,
-        rolls: JSON.parse(m.rolls_json || '[]'),
-        created_at: m.created_at,
-      })),
+      messages: rows.map(formatChatMessageRow),
     });
   } catch (err) {
     console.error('[CHAT POST]', err);
@@ -799,14 +937,7 @@ app.get('/api/admin/chats/:threadId', requireAdmin, (req, res) => {
   res.json({
     ok: true,
     thread: { ...thread, unread_admin: 0 },
-    messages: rows.map((m) => ({
-      id: m.id,
-      sender: m.sender,
-      is_auto: Boolean(m.is_auto),
-      text: m.text,
-      rolls: JSON.parse(m.rolls_json || '[]'),
-      created_at: m.created_at,
-    })),
+    messages: rows.map(formatChatMessageRow),
   });
 });
 
@@ -814,36 +945,31 @@ app.post('/api/admin/chats/:threadId/reply', requireAdmin, (req, res) => {
   const threadId = String(req.params.threadId || '').trim();
   const text = String(req.body?.text || '').trim();
   const rolls = Array.isArray(req.body?.rolls) ? req.body.rolls : [];
+  const media = normalizeChatMediaPayload(req.body);
 
   const thread = db.prepare('SELECT * FROM chat_threads WHERE thread_id = ?').get(threadId);
   if (!thread) {
     return res.status(404).json({ ok: false, error: 'Không tìm thấy cuộc trò chuyện.' });
   }
-  if (!text) {
-    return res.status(400).json({ ok: false, error: 'Vui lòng nhập nội dung trả lời.' });
+  if (!text && !media.mediaUrl) {
+    return res.status(400).json({ ok: false, error: 'Vui lòng nhập tin nhắn hoặc đính kèm tệp.' });
   }
 
+  const previewText = buildChatPreviewText(media.msgType, text, media.mediaName);
   const now = new Date().toISOString();
   const info = db.prepare(`
-    INSERT INTO chat_messages (thread_id, sender, is_auto, text, rolls_json, created_at)
-    VALUES (?, 'shin', 0, ?, ?, ?)
-  `).run(threadId, text, JSON.stringify(rolls), now);
+    INSERT INTO chat_messages (thread_id, sender, is_auto, text, rolls_json, msg_type, media_url, media_name, media_mime, media_size, created_at)
+    VALUES (?, 'shin', 0, ?, ?, ?, ?, ?, ?, ?, ?)
+  `).run(threadId, text, JSON.stringify(rolls), media.msgType, media.mediaUrl, media.mediaName, media.mediaMime, media.mediaSize, now);
 
   db.prepare(`
     UPDATE chat_threads SET unread_admin = 0, last_message = ?, updated_at = ? WHERE thread_id = ?
-  `).run(`Shin: ${text.slice(0, 120)}`, now, threadId);
+  `).run(`Shin: ${previewText.slice(0, 120)}`, now, threadId);
 
   const created = db.prepare('SELECT * FROM chat_messages WHERE id = ?').get(Number(info.lastInsertRowid));
   res.status(201).json({
     ok: true,
-    message: {
-      id: created.id,
-      sender: created.sender,
-      is_auto: false,
-      text: created.text,
-      rolls: JSON.parse(created.rolls_json || '[]'),
-      created_at: created.created_at,
-    },
+    message: formatChatMessageRow(created),
   });
 });
 

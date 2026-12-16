@@ -290,17 +290,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           return;
         }
 
-        if (nextUrl) {
-          const noticeLink = regNotice.querySelector('a');
-          if (noticeLink) {
-            noticeLink.href = nextUrl;
-            noticeLink.textContent = 'Tiếp tục mua hàng ngay →';
-          }
-        }
-        regNotice.hidden = false;
-        if (nextUrl) {
-          setTimeout(() => { window.location.href = nextUrl; }, 700);
-        }
+        window.location.replace(nextUrl || 'index.html');
       });
     })();
   </script>

@@ -32,6 +32,10 @@ const chatUploadsDir = path.join(dataDir, 'chat-uploads');
 if (!fs.existsSync(chatUploadsDir)) {
   fs.mkdirSync(chatUploadsDir, { recursive: true });
 }
+const productUploadsDir = path.join(dataDir, 'product-uploads');
+if (!fs.existsSync(productUploadsDir)) {
+  fs.mkdirSync(productUploadsDir, { recursive: true });
+}
 
 // Clean URL routes without .html suffix for all HTML pages in public/
 app.use((req, res, next) => {
@@ -618,7 +622,12 @@ app.get('/api/my-orders', requireAuth, (req, res) => {
     return res.json({ orders: [] });
   }
   const orders = db.prepare('SELECT * FROM orders WHERE user_id = ? ORDER BY created_at DESC').all(req.session.userId);
-  const getItems = db.prepare('SELECT * FROM order_items WHERE order_id = ?');
+  const getItems = db.prepare(`
+    SELECT oi.*, COALESCE(p.sku, oi.product_id) AS sku, COALESCE(p.image_url, '/images/kodak_gold_200.jpg') AS image_url
+    FROM order_items oi
+    LEFT JOIN products p ON p.id = oi.product_id
+    WHERE oi.order_id = ?
+  `);
   const enriched = orders.map((o) => ({
     ...o,
     items: getItems.all(o.id),
@@ -1287,7 +1296,12 @@ app.get('/api/admin/orders', requireAdmin, (req, res) => {
 
   sql += ' ORDER BY created_at DESC';
   const orders = db.prepare(sql).all(...params);
-  const getItems = db.prepare('SELECT * FROM order_items WHERE order_id = ?');
+  const getItems = db.prepare(`
+    SELECT oi.*, COALESCE(p.sku, oi.product_id) AS sku, COALESCE(p.image_url, '/images/kodak_gold_200.jpg') AS image_url
+    FROM order_items oi
+    LEFT JOIN products p ON p.id = oi.product_id
+    WHERE oi.order_id = ?
+  `);
   res.json({
     counts: {
       all_orders: countsRow?.all_orders || 0,
@@ -1619,6 +1633,60 @@ function generateNextSku() {
   } while (existingSkus.has(candidate));
   return candidate;
 }
+
+const IMAGE_EXT_SET = new Set(['.jpg', '.jpeg', '.png', '.webp', '.gif']);
+
+app.post('/api/admin/products/upload', requireAdmin, express.json({ limit: '16mb' }), (req, res) => {
+  try {
+    const body = req.body || {};
+    const origName = String(body.fileName || 'product.jpg').trim().slice(0, 140);
+    const mimeRaw = String(body.mimeType || 'image/jpeg').split(';')[0].trim().toLowerCase();
+    let base64Str = String(body.dataBase64 || '').trim();
+    const commaIdx = base64Str.indexOf(',');
+    if (commaIdx !== -1 && base64Str.slice(0, commaIdx).includes(';base64')) {
+      base64Str = base64Str.slice(commaIdx + 1);
+    }
+    if (!base64Str) {
+      return res.status(400).json({ ok: false, error: 'Chưa có dữ liệu ảnh tải lên.' });
+    }
+    const buf = Buffer.from(base64Str, 'base64');
+    if (!buf.length) {
+      return res.status(400).json({ ok: false, error: 'Không đọc được tệp ảnh.' });
+    }
+    if (buf.length > 10 * 1024 * 1024) {
+      return res.status(400).json({ ok: false, error: 'Ảnh quá lớn (tối đa 10 MB).' });
+    }
+    let ext = path.extname(origName).toLowerCase().replace(/[^a-z0-9.]/g, '');
+    if (!IMAGE_EXT_SET.has(ext) && MIME_TO_EXT[mimeRaw] && IMAGE_EXT_SET.has(MIME_TO_EXT[mimeRaw])) {
+      ext = MIME_TO_EXT[mimeRaw];
+    }
+    if (!IMAGE_EXT_SET.has(ext)) {
+      return res.status(400).json({ ok: false, error: 'Chỉ hỗ trợ ảnh JPG, PNG, WEBP hoặc GIF.' });
+    }
+    const storedName = `prod-${Date.now()}-${crypto.randomBytes(4).toString('hex')}${ext}`;
+    fs.writeFileSync(path.join(productUploadsDir, storedName), buf);
+    res.status(201).json({ ok: true, url: `/api/product-uploads/${storedName}` });
+  } catch (err) {
+    console.error('[PRODUCT UPLOAD]', err);
+    res.status(500).json({ ok: false, error: 'Không thể tải ảnh sản phẩm lên.' });
+  }
+});
+
+app.get('/api/product-uploads/:filename', (req, res) => {
+  const filename = String(req.params.filename || '').trim();
+  if (!/^[A-Za-z0-9._-]+$/.test(filename)) {
+    return res.status(400).send('Invalid filename');
+  }
+  const fullPath = path.join(productUploadsDir, filename);
+  if (!fs.existsSync(fullPath) || !fs.statSync(fullPath).isFile()) {
+    return res.status(404).send('Not found');
+  }
+  const ext = path.extname(filename).toLowerCase();
+  const mime = EXT_TO_MIME[ext] || 'image/jpeg';
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Content-Type', mime);
+  res.sendFile(fullPath);
+});
 
 app.get('/api/admin/products', requireAdmin, (_req, res) => {
   const products = db.prepare('SELECT * FROM products ORDER BY sort_order ASC, created_at ASC').all();

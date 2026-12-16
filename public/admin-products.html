@@ -83,10 +83,19 @@
                   <option value="bg-card-blush">Nền Hồng Phấn</option>
                 </select>
               </label>
-              <label class="flex flex-col gap-1 md:col-span-2">
-                <span class="font-label text-label-sm">Đường dẫn ảnh (VD: /images/kodak_gold_200.jpg)</span>
-                <input name="image_url" type="text" placeholder="/images/kodak_gold_200.jpg" class="px-gutter-md py-2.5 rounded-md bg-light-surface border border-light-outline-variant">
-              </label>
+              <div class="flex flex-col gap-1.5 md:col-span-2">
+                <span class="font-label text-label-sm">Ảnh sản phẩm</span>
+                <div class="flex items-center gap-3">
+                  <img id="add-img-preview" src="/images/kodak_gold_200.jpg" alt="Xem trước" class="w-11 h-11 rounded-md object-contain bg-white p-0.5 border border-light-outline-variant shrink-0">
+                  <input id="add-image-url" name="image_url" type="hidden" value="">
+                  <input id="add-image-file" type="file" accept="image/*" hidden>
+                  <button id="add-upload-img-btn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-light-outline-variant bg-light-surface hover:bg-light-primary-container font-label text-label-sm">
+                    <span class="material-symbols-outlined text-body-md" aria-hidden="true">upload</span>
+                    <span>Tải ảnh lên</span>
+                  </button>
+                  <span id="add-upload-status" class="text-xs text-light-on-surface-variant"></span>
+                </div>
+              </div>
               <label class="flex flex-col gap-1 md:col-span-2">
                 <span class="font-label text-label-sm">Mô tả ngắn *</span>
                 <input name="description" type="text" required placeholder="Mô tả tông màu film, phù hợp chụp khi nào..." class="px-gutter-md py-2.5 rounded-md bg-light-surface border border-light-outline-variant">
@@ -219,13 +228,16 @@
             <div class="lg:col-span-4 flex flex-col gap-gutter-lg">
               <div class="rounded-xl bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg shadow-sm flex flex-col gap-4">
                 <h2 class="font-headline text-title-md pb-2 border-b border-light-outline-variant">Ảnh &amp; Hiển thị</h2>
-                <div class="rounded-lg bg-card-cream border border-light-outline-variant p-3 flex items-center justify-center">
+                <div class="rounded-lg bg-card-cream border border-light-outline-variant p-3 flex flex-col items-center justify-center gap-3">
                   <img id="edit-img-preview" src="/images/kodak_gold_200.jpg" alt="Ảnh sản phẩm" class="w-40 h-40 object-contain rounded-md bg-white p-1 border border-light-outline-variant">
+                  <input id="edit-image-url" name="image_url" type="hidden">
+                  <input id="edit-image-file" type="file" accept="image/*" hidden>
+                  <button id="edit-upload-img-btn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-light-surface-container-lowest border border-light-outline-variant hover:bg-light-primary-container font-label text-label-sm">
+                    <span class="material-symbols-outlined text-body-md" aria-hidden="true">upload</span>
+                    <span>Đổi ảnh (Tải từ máy)</span>
+                  </button>
+                  <span id="edit-upload-status" hidden class="text-xs font-label text-light-tertiary"></span>
                 </div>
-                <label class="flex flex-col gap-1">
-                  <span class="font-label text-label-sm">Đường dẫn ảnh</span>
-                  <input id="edit-image-url" name="image_url" type="text" class="px-3.5 py-2 rounded-md bg-light-surface border border-light-outline-variant text-sm">
-                </label>
                 <label class="flex flex-col gap-1">
                   <span class="font-label text-label-sm">Màu nền thẻ</span>
                   <select id="edit-bg-class" name="bg_class" class="px-3.5 py-2 rounded-md bg-light-surface border border-light-outline-variant text-sm">
@@ -379,6 +391,7 @@
         document.getElementById('edit-bg-class').value = p.bg_class || 'bg-card-cream';
         document.getElementById('edit-is-active').checked = Boolean(p.is_active);
         document.getElementById('edit-img-preview').src = p.image_url || '/images/kodak_gold_200.jpg';
+        document.getElementById('edit-upload-status').hidden = true;
         document.getElementById('edit-quick-import-link').href = `/admin-imports.html?sku=${encodeURIComponent(p.sku || p.id)}`;
 
         document.getElementById('products-list-view').hidden = true;
@@ -435,10 +448,69 @@
         openEditView(btn.dataset.openEdit);
       });
 
+      async function uploadProductImageFile(file) {
+        if (!file) return '';
+        if (file.size > 10 * 1024 * 1024) {
+          throw new Error('Ảnh vượt quá giới hạn 10 MB.');
+        }
+        const dataBase64 = await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(String(reader.result || ''));
+          reader.onerror = () => reject(new Error('Không đọc được tệp ảnh.'));
+          reader.readAsDataURL(file);
+        });
+        const res = await ShinAdmin.apiJson('/api/admin/products/upload', {
+          method: 'POST',
+          body: JSON.stringify({
+            fileName: file.name,
+            mimeType: file.type,
+            dataBase64,
+          }),
+        });
+        return res.url;
+      }
+
       document.getElementById('edit-back-btn').addEventListener('click', closeEditView);
-      document.getElementById('edit-image-url').addEventListener('input', (e) => {
-        const val = e.target.value.trim();
-        if (val) document.getElementById('edit-img-preview').src = val;
+
+      document.getElementById('edit-upload-img-btn').addEventListener('click', () => {
+        document.getElementById('edit-image-file').click();
+      });
+      document.getElementById('edit-image-file').addEventListener('change', async (e) => {
+        const file = e.target.files && e.target.files[0];
+        e.target.value = '';
+        if (!file) return;
+        const statusEl = document.getElementById('edit-upload-status');
+        statusEl.hidden = false;
+        statusEl.textContent = 'Đang tải ảnh lên...';
+        try {
+          const url = await uploadProductImageFile(file);
+          document.getElementById('edit-image-url').value = url;
+          document.getElementById('edit-img-preview').src = url;
+          statusEl.textContent = 'Đã tải ảnh lên! Bấm "Lưu thay đổi" để lưu.';
+        } catch (err) {
+          statusEl.hidden = true;
+          alert(err.message);
+        }
+      });
+
+      document.getElementById('add-upload-img-btn').addEventListener('click', () => {
+        document.getElementById('add-image-file').click();
+      });
+      document.getElementById('add-image-file').addEventListener('change', async (e) => {
+        const file = e.target.files && e.target.files[0];
+        e.target.value = '';
+        if (!file) return;
+        const statusEl = document.getElementById('add-upload-status');
+        statusEl.textContent = 'Đang tải...';
+        try {
+          const url = await uploadProductImageFile(file);
+          document.getElementById('add-image-url').value = url;
+          document.getElementById('add-img-preview').src = url;
+          statusEl.textContent = 'Đã chọn ảnh!';
+        } catch (err) {
+          statusEl.textContent = '';
+          alert(err.message);
+        }
       });
 
       document.getElementById('add-product-form').addEventListener('submit', async (e) => {
@@ -460,6 +532,9 @@
             }),
           });
           e.target.reset();
+          document.getElementById('add-image-url').value = '';
+          document.getElementById('add-img-preview').src = '/images/kodak_gold_200.jpg';
+          document.getElementById('add-upload-status').textContent = '';
           document.getElementById('add-product-panel').hidden = true;
           await loadProducts();
         } catch (err) {

@@ -18,6 +18,8 @@
       <section id="admin-login-section" hidden></section>
 
       <section id="admin-page-content" hidden class="flex flex-col gap-gutter-lg">
+        <!-- LIST VIEW -->
+        <div id="orders-list-view" class="flex flex-col gap-gutter-lg">
         <!-- Top Header (Sapo-style) -->
         <div class="flex flex-wrap items-center justify-between gap-gutter-md">
           <div>
@@ -113,6 +115,10 @@
             </div>
           </div>
         </div>
+        </div>
+
+        <!-- COMPACT SAPO-STYLE ORDER DETAIL VIEW -->
+        <div id="order-detail-view" hidden class="flex flex-col gap-gutter-lg"></div>
       </section>
     </main>
   </div>
@@ -195,11 +201,6 @@
     </form>
   </dialog>
 
-  <!-- Order Detail Modal -->
-  <dialog id="order-detail-modal" class="m-auto w-[min(640px,95vw)] rounded-2xl bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant shadow-2xl p-0 backdrop:bg-black/50">
-    <div id="order-detail-body" class="p-gutter-lg flex flex-col gap-4"></div>
-  </dialog>
-
   <script src="/assets/admin-common.js"></script>
   <script>
     (function () {
@@ -209,6 +210,7 @@
       let currentView = 'all_orders';
       let currentSubStatus = 'all';
       let currentPage = 1;
+      let activeDetailOrderId = null;
 
       const VIEW_TITLES = {
         all_orders: 'Danh sách đơn hàng',
@@ -320,9 +322,9 @@
           const itemSummary = (o.items || []).map((i) => `${ShinAdmin.escapeHtml(i.product_name)} × ${i.quantity}`).join(', ');
 
           return `
-            <tr class="border-b border-light-outline-variant/60 odd:bg-light-surface-container-lowest even:bg-light-surface-container-low/30 hover:bg-light-primary-container/20 transition-colors">
+            <tr data-row-order="${o.id}" class="cursor-pointer border-b border-light-outline-variant/60 odd:bg-light-surface-container-lowest even:bg-light-surface-container-low/30 hover:bg-light-primary-container/25 transition-colors">
               <td class="py-3 px-3 whitespace-nowrap">
-                <button type="button" data-view-detail="${o.id}" class="font-headline text-label-lg text-light-primary hover:underline">#${ShinAdmin.escapeHtml(o.order_code)}</button>
+                <span class="font-headline text-label-lg text-light-primary hover:underline">#${ShinAdmin.escapeHtml(o.order_code)}</span>
                 <p class="text-[11px] text-light-on-surface-variant max-w-[200px] truncate" title="${itemSummary}">${itemSummary || '—'}</p>
               </td>
               <td class="py-3 px-3 text-xs text-light-on-surface-variant whitespace-nowrap tabular-nums">${new Date(o.created_at).toLocaleString('vi-VN')}</td>
@@ -377,46 +379,246 @@
         }
       }
 
-      function openOrderDetail(orderId) {
-        const o = allOrders.find((x) => Number(x.id) === Number(orderId));
-        if (!o) return;
-        const modal = document.getElementById('order-detail-modal');
-        const body = document.getElementById('order-detail-body');
-        const itemsHtml = (o.items || []).map((i) => `
-          <li class="flex items-center justify-between py-2 text-sm">
-            <span>${ShinAdmin.escapeHtml(i.product_name)} × <strong>${i.quantity}</strong></span>
-            <span class="font-label tabular-nums">${ShinAdmin.formatVND(i.line_total)}</span>
-          </li>
-        `).join('');
+      function closeOrderDetail() {
+        activeDetailOrderId = null;
+        document.getElementById('order-detail-view').hidden = true;
+        document.getElementById('orders-list-view').hidden = false;
+      }
 
-        body.innerHTML = `
-          <div class="flex items-center justify-between pb-3 border-b border-light-outline-variant">
-            <div>
-              <h2 class="font-headline text-headline-sm text-light-primary">#${ShinAdmin.escapeHtml(o.order_code)}</h2>
-              <p class="text-xs text-light-on-surface-variant">${new Date(o.created_at).toLocaleString('vi-VN')} • Nguồn: ${ShinAdmin.escapeHtml(o.order_source || 'Website')}</p>
+      function renderDetailStepper(status) {
+        if (status === 'draft' || status === 'cancelled' || status === 'returned') {
+          const msgMap = {
+            draft: 'Đơn hàng đang ở trạng thái Nháp (chưa trừ tồn kho).',
+            returned: 'Đơn hàng đã được đánh dấu Trả hàng và hoàn tồn kho.',
+            cancelled: 'Đơn hàng đã bị hủy và hoàn lại tồn kho.',
+          };
+          return `
+            <div class="rounded-xl bg-card-blush border border-light-outline-variant px-4 py-3 flex items-center gap-2 text-sm font-label text-light-primary">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">info</span>
+              <span>${msgMap[status]}</span>
             </div>
-            <button type="button" id="close-detail-modal" class="w-9 h-9 rounded-full bg-light-surface border border-light-outline-variant flex items-center justify-center">
-              <span class="material-symbols-outlined text-title-md">close</span>
-            </button>
-          </div>
-          <div class="flex flex-col gap-1 text-body-md">
-            <p><strong>Khách hàng:</strong> ${ShinAdmin.escapeHtml(o.customer_name)} ${o.customer_phone ? `• ${ShinAdmin.escapeHtml(o.customer_phone)}` : ''}</p>
-            <p><strong>Địa chỉ:</strong> ${ShinAdmin.escapeHtml(o.shipping_address)}</p>
-            <p><strong>Thanh toán:</strong> ${o.payment_method === 'vietqr' ? 'Chuyển khoản VietQR' : 'COD'} (${o.payment_status === 'paid' ? 'Đã thanh toán' : 'Chưa thanh toán'})</p>
-            ${o.note ? `<p><strong>Ghi chú:</strong> ${ShinAdmin.escapeHtml(o.note)}</p>` : ''}
-          </div>
-          <div class="rounded-xl bg-card-cream border border-light-outline-variant p-3">
-            <ul class="divide-y divide-light-outline-variant/50">${itemsHtml}</ul>
-            <div class="pt-2 mt-2 border-t border-light-outline-variant flex justify-between text-sm">
-              <span>Phí vận chuyển</span><span class="tabular-nums">${ShinAdmin.formatVND(o.shipping_fee)}</span>
-            </div>
-            <div class="pt-1 flex justify-between font-headline text-title-md text-light-primary">
-              <span>Tổng thanh toán</span><span class="tabular-nums">${ShinAdmin.formatVND(o.total)}</span>
+          `;
+        }
+
+        const steps = [
+          { key: 'pending', label: 'Đặt hàng' },
+          { key: 'confirmed', label: 'Xác nhận' },
+          { key: 'shipping', label: 'Giao hàng' },
+          { key: 'completed', label: 'Hoàn thành' },
+        ];
+        const idxMap = { pending: 0, confirmed: 1, shipping: 2, completed: 3 };
+        const activeIdx = idxMap[status] ?? 0;
+
+        return `
+          <div class="rounded-xl bg-light-surface-container-lowest border border-light-outline-variant p-4 shadow-sm">
+            <div class="grid grid-cols-4 gap-2">
+              ${steps.map((st, idx) => {
+                const reached = idx <= activeIdx;
+                return `
+                  <div class="flex flex-col items-center text-center gap-1.5 relative">
+                    <div class="w-8 h-8 rounded-full flex items-center justify-center font-label text-xs border ${reached ? 'bg-light-tertiary text-white border-light-tertiary' : 'bg-light-surface text-light-on-surface-variant border-light-outline-variant'}">
+                      ${reached ? '<span class="material-symbols-outlined text-sm">check</span>' : (idx + 1)}
+                    </div>
+                    <span class="font-label text-xs ${reached ? 'text-light-on-surface font-bold' : 'text-light-on-surface-variant'}">${st.label}</span>
+                  </div>
+                `;
+              }).join('')}
             </div>
           </div>
         `;
-        body.querySelector('#close-detail-modal').addEventListener('click', () => modal.close());
-        modal.showModal();
+      }
+
+      function openOrderDetail(orderId) {
+        const o = allOrders.find((x) => Number(x.id) === Number(orderId));
+        if (!o) return;
+        activeDetailOrderId = o.id;
+        const container = document.getElementById('order-detail-view');
+        const isPaid = o.payment_status === 'paid';
+
+        const nextStepBtnMap = {
+          draft: { next: 'confirmed', label: 'Xác nhận lên đơn' },
+          pending: { next: 'confirmed', label: 'Xác nhận đơn hàng' },
+          confirmed: { next: 'shipping', label: 'Bắt đầu giao hàng' },
+          shipping: { next: 'completed', label: 'Đánh dấu hoàn thành' },
+        };
+        const nextAction = nextStepBtnMap[o.order_status];
+
+        const itemsRows = (o.items || []).map((i) => `
+          <tr class="border-b border-light-outline-variant/50 last:border-b-0">
+            <td class="py-3 pr-3">
+              <div class="flex items-center gap-3">
+                <img src="${ShinAdmin.escapeHtml(i.image_url || '/images/kodak_gold_200.jpg')}" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src='/images/kodak_gold_200.jpg';}" alt="" class="w-11 h-11 rounded-md object-contain bg-white p-0.5 border border-light-outline-variant shrink-0">
+                <div class="min-w-0">
+                  <p class="font-title text-sm text-light-on-surface truncate">${ShinAdmin.escapeHtml(i.product_name)}</p>
+                  <span class="text-xs font-label text-light-primary">${ShinAdmin.escapeHtml(i.sku || i.product_id)}</span>
+                </div>
+              </div>
+            </td>
+            <td class="py-3 px-2 text-center font-label tabular-nums">${i.quantity}</td>
+            <td class="py-3 px-2 text-right tabular-nums whitespace-nowrap">${ShinAdmin.formatVND(i.unit_price)}</td>
+            <td class="py-3 pl-2 text-right font-headline text-light-primary tabular-nums whitespace-nowrap">${ShinAdmin.formatVND(i.line_total)}</td>
+          </tr>
+        `).join('');
+
+        container.innerHTML = `
+          <!-- Detail Header (Sapo-style compact) -->
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2.5 min-w-0">
+              <button type="button" id="detail-back-btn" aria-label="Quay lại danh sách" class="w-10 h-10 rounded-full border border-light-outline-variant bg-light-surface-container-lowest hover:bg-light-primary-container flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-title-md">arrow_back</span>
+              </button>
+              <h1 class="font-headline text-headline-sm md:text-headline-lg text-light-on-surface">#${ShinAdmin.escapeHtml(o.order_code)}</h1>
+              <span class="px-3 py-1 rounded-full text-xs font-label ${isPaid ? 'bg-light-tertiary-container text-light-on-tertiary-container' : 'bg-card-cream border border-light-outline-variant text-border-cocoa'}">
+                ${isPaid ? 'Đã thanh toán' : 'Chưa thanh toán'}
+              </span>
+              <span class="px-3 py-1 rounded-full text-xs font-label ${STATUS_BADGES[o.order_status] || ''}">
+                ${STATUS_TEXT[o.order_status] || o.order_status}
+              </span>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="detail-status-select" class="rounded-full bg-light-surface-container-lowest border border-light-outline-variant px-4 py-2 text-sm font-label">
+                <option value="draft" ${o.order_status === 'draft' ? 'selected' : ''}>Đơn nháp</option>
+                <option value="pending" ${o.order_status === 'pending' ? 'selected' : ''}>Chờ xử lý</option>
+                <option value="confirmed" ${o.order_status === 'confirmed' ? 'selected' : ''}>Đã xác nhận</option>
+                <option value="shipping" ${o.order_status === 'shipping' ? 'selected' : ''}>Đang giao</option>
+                <option value="completed" ${o.order_status === 'completed' ? 'selected' : ''}>Đã hoàn thành</option>
+                <option value="returned" ${o.order_status === 'returned' ? 'selected' : ''}>Trả hàng (hoàn kho)</option>
+                <option value="cancelled" ${o.order_status === 'cancelled' ? 'selected' : ''}>Đã hủy (hoàn kho)</option>
+              </select>
+              <button type="button" id="detail-print-btn" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-light-outline-variant bg-light-surface-container-lowest hover:bg-light-primary-container font-label text-label-sm">
+                <span class="material-symbols-outlined text-body-md">print</span>
+                <span>In đơn</span>
+              </button>
+            </div>
+          </div>
+
+          ${renderDetailStepper(o.order_status)}
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+            <!-- Left 8 cols: Products + Payment -->
+            <div class="lg:col-span-8 flex flex-col gap-gutter-lg">
+              <div class="rounded-xl bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg shadow-sm flex flex-col gap-4">
+                <div class="flex items-center justify-between pb-2 border-b border-light-outline-variant">
+                  <h2 class="font-headline text-title-md">Sản phẩm trong đơn</h2>
+                  <span class="font-label text-xs text-light-on-surface-variant">${(o.items || []).length} mặt hàng</span>
+                </div>
+                <div class="overflow-x-auto">
+                  <table class="w-full text-left border-collapse text-body-md">
+                    <thead>
+                      <tr class="border-b border-light-outline-variant text-label-sm text-light-on-surface-variant">
+                        <th class="py-2 pr-3">Sản phẩm</th>
+                        <th class="py-2 px-2 text-center">Số lượng</th>
+                        <th class="py-2 px-2 text-right">Đơn giá</th>
+                        <th class="py-2 pl-2 text-right">Thành tiền</th>
+                      </tr>
+                    </thead>
+                    <tbody>${itemsRows}</tbody>
+                  </table>
+                </div>
+                ${nextAction ? `
+                  <div class="pt-2 flex justify-end">
+                    <button type="button" id="detail-next-step-btn" data-next-status="${nextAction.next}" class="px-5 py-2.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:opacity-90 shadow-sm">
+                      ${nextAction.label}
+                    </button>
+                  </div>
+                ` : ''}
+              </div>
+
+              <div class="rounded-xl bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg shadow-sm flex flex-col gap-3">
+                <div class="flex items-center justify-between pb-2 border-b border-light-outline-variant">
+                  <h2 class="font-headline text-title-md">Thanh toán</h2>
+                  <button type="button" id="detail-toggle-paid-btn" data-next-paid="${isPaid ? 'unpaid' : 'paid'}" class="px-4 py-1.5 rounded-full border border-light-outline-variant bg-light-surface hover:bg-light-primary-container font-label text-xs">
+                    ${isPaid ? 'Đánh dấu chưa thu' : 'Xác nhận đã thu tiền'}
+                  </button>
+                </div>
+                <div class="flex justify-between text-body-md">
+                  <span class="text-light-on-surface-variant">Tổng tiền hàng</span>
+                  <span class="tabular-nums">${ShinAdmin.formatVND(o.subtotal)}</span>
+                </div>
+                <div class="flex justify-between text-body-md">
+                  <span class="text-light-on-surface-variant">Phí giao hàng</span>
+                  <span class="tabular-nums">${ShinAdmin.formatVND(o.shipping_fee)}</span>
+                </div>
+                <div class="flex justify-between text-body-md">
+                  <span class="text-light-on-surface-variant">Hình thức thanh toán</span>
+                  <span class="font-label">${o.payment_method === 'vietqr' ? 'Chuyển khoản VietQR' : 'Thanh toán khi nhận (COD)'}</span>
+                </div>
+                <div class="pt-2 border-t border-light-outline-variant flex justify-between font-headline text-title-md text-light-primary">
+                  <span>Thành tiền</span>
+                  <span class="tabular-nums">${ShinAdmin.formatVND(o.total)}</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right 4 cols: Source & Customer -->
+            <div class="lg:col-span-4 flex flex-col gap-gutter-lg">
+              <div class="rounded-xl bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg shadow-sm flex flex-col gap-2.5">
+                <h2 class="font-headline text-title-md pb-2 border-b border-light-outline-variant">Nguồn đơn &amp; Ghi chú</h2>
+                <p class="text-body-md"><strong>Nguồn đơn:</strong> <span class="px-2.5 py-0.5 rounded-full bg-card-cream border border-light-outline-variant text-xs font-label">${ShinAdmin.escapeHtml(o.order_source || 'Website')}</span></p>
+                <p class="text-body-md"><strong>Ngày đặt:</strong> ${new Date(o.created_at).toLocaleString('vi-VN')}</p>
+                <p class="text-body-md"><strong>Ghi chú:</strong> ${ShinAdmin.escapeHtml(o.note || 'Không có ghi chú')}</p>
+              </div>
+
+              <div class="rounded-xl bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg shadow-sm flex flex-col gap-2.5">
+                <h2 class="font-headline text-title-md pb-2 border-b border-light-outline-variant">Khách hàng</h2>
+                <p class="font-title text-light-primary">${ShinAdmin.escapeHtml(o.customer_name)}</p>
+                ${o.customer_phone ? `<p class="text-body-md"><strong>SĐT:</strong> <a href="tel:${ShinAdmin.escapeHtml(o.customer_phone)}" class="text-light-primary hover:underline tabular-nums">${ShinAdmin.escapeHtml(o.customer_phone)}</a></p>` : ''}
+                ${o.customer_email ? `<p class="text-body-md break-all"><strong>Email:</strong> ${ShinAdmin.escapeHtml(o.customer_email)}</p>` : ''}
+                <p class="text-body-md"><strong>Địa chỉ giao hàng:</strong> ${ShinAdmin.escapeHtml(o.shipping_address)}</p>
+              </div>
+            </div>
+          </div>
+        `;
+
+        container.querySelector('#detail-back-btn').addEventListener('click', closeOrderDetail);
+        container.querySelector('#detail-print-btn').addEventListener('click', () => window.print());
+
+        container.querySelector('#detail-status-select').addEventListener('change', async (e) => {
+          try {
+            await ShinAdmin.apiJson(`/api/admin/orders/${o.id}`, {
+              method: 'PATCH',
+              body: JSON.stringify({ order_status: e.target.value }),
+            });
+            await loadOrders(false);
+            openOrderDetail(o.id);
+          } catch (err) {
+            alert(err.message);
+          }
+        });
+
+        const nextBtn = container.querySelector('#detail-next-step-btn');
+        if (nextBtn) {
+          nextBtn.addEventListener('click', async () => {
+            try {
+              await ShinAdmin.apiJson(`/api/admin/orders/${o.id}`, {
+                method: 'PATCH',
+                body: JSON.stringify({ order_status: nextBtn.dataset.nextStatus }),
+              });
+              await loadOrders(false);
+              openOrderDetail(o.id);
+            } catch (err) {
+              alert(err.message);
+            }
+          });
+        }
+
+        container.querySelector('#detail-toggle-paid-btn').addEventListener('click', async (e) => {
+          try {
+            await ShinAdmin.apiJson(`/api/admin/orders/${o.id}`, {
+              method: 'PATCH',
+              body: JSON.stringify({ payment_status: e.currentTarget.dataset.nextPaid }),
+            });
+            await loadOrders(false);
+            openOrderDetail(o.id);
+          } catch (err) {
+            alert(err.message);
+          }
+        });
+
+        document.getElementById('orders-list-view').hidden = true;
+        container.hidden = false;
+        window.scrollTo({ top: 0, behavior: 'smooth' });
       }
 
       async function loadOrders(resetPage) {
@@ -552,14 +754,9 @@
         submitCreateOrder('draft');
       });
 
-      // Table row actions
+      // Table row actions (click anywhere on row except buttons/selects/links opens Order Detail)
       const tableWrap = document.getElementById('admin-orders-table-wrap');
       tableWrap.addEventListener('click', async (e) => {
-        const detailBtn = e.target.closest('[data-view-detail]');
-        if (detailBtn) {
-          openOrderDetail(detailBtn.dataset.viewDetail);
-          return;
-        }
         const paidBtn = e.target.closest('[data-toggle-paid]');
         if (paidBtn) {
           try {
@@ -589,6 +786,12 @@
             await ShinAdmin.apiJson(`/api/admin/orders/${delDraftBtn.dataset.deleteDraft}`, { method: 'DELETE' });
             await loadOrders(false);
           } catch (err) { alert(err.message); }
+          return;
+        }
+        if (e.target.closest('select, option, a, button')) return;
+        const row = e.target.closest('[data-row-order]');
+        if (row) {
+          openOrderDetail(row.dataset.rowOrder);
         }
       });
 

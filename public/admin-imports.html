@@ -257,7 +257,7 @@
         const sel = document.getElementById('imp-product-select');
         const prevSelected = sel.value;
         sel.innerHTML = productsList.map((p) => (
-          `<option value="${ShinAdmin.escapeHtml(p.id)}">${ShinAdmin.escapeHtml(p.name)} (Tồn: ${p.stock})</option>`
+          `<option value="${ShinAdmin.escapeHtml(p.id)}">${ShinAdmin.escapeHtml(p.name)}</option>`
         )).join('');
 
         const urlSku = new URLSearchParams(window.location.search).get('sku');

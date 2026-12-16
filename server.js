@@ -67,8 +67,27 @@ function normalizePhone(phone) {
   return String(phone || '').replace(/[\s.-]/g, '').trim();
 }
 
+function normalizeVietQrBankId(rawBankId) {
+  const clean = String(rawBankId || '').trim().toUpperCase();
+  const aliasMap = {
+    VIETIN: 'ICB',
+    VIETINBANK: 'ICB',
+    CTG: 'ICB',
+    VIETCOM: 'VCB',
+    VIETCOMBANK: 'VCB',
+    TECHCOM: 'TCB',
+    TECHCOMBANK: 'TCB',
+    VPBANK: 'VPB',
+    TPBANK: 'TPB',
+    SACOMBANK: 'STB',
+    AGRIBANK: 'VBA',
+    HDBANK: 'HDB',
+  };
+  return aliasMap[clean] || clean;
+}
+
 function buildVietQrUrl(settings, amount, orderCode) {
-  const bankId = String(settings.bank_id || '').trim();
+  const bankId = normalizeVietQrBankId(settings.bank_id);
   const accountNo = String(settings.bank_account_no || '').trim();
   const accountName = String(settings.bank_account_name || '').trim();
   if (!bankId || !accountNo) return '';
@@ -332,13 +351,6 @@ app.post('/api/orders', async (req, res) => {
       return res.status(409).json({ ok: false, error: txErr.message || 'Không thể tạo đơn hàng.' });
     }
 
-    const mailResult = await sendOrderNotifications(createdOrder, orderItems, settings.notify_email);
-    db.prepare('UPDATE orders SET email_sent = ?, email_error = ? WHERE id = ?').run(
-      mailResult.sent ? 1 : 0,
-      mailResult.error || '',
-      createdOrder.id
-    );
-
     const vietqrUrl =
       paymentMethod === 'vietqr'
         ? buildVietQrUrl(settings, createdOrder.total, createdOrder.order_code)
@@ -350,17 +362,28 @@ app.post('/api/orders', async (req, res) => {
         ...createdOrder,
         subtotal_vnd: createdOrder.subtotal,
         total_vnd: createdOrder.total,
-        email_sent: mailResult.sent ? 1 : 0,
-        email_error: mailResult.error || '',
       },
       items: orderItems,
       vietqr_url: vietqrUrl,
       bank_info: paymentMethod === 'vietqr' ? {
-        bank_id: settings.bank_id,
+        bank_id: normalizeVietQrBankId(settings.bank_id),
         bank_account_no: settings.bank_account_no,
         bank_account_name: settings.bank_account_name,
       } : null,
     });
+
+    // Dispatch Gmail & Telegram alerts asynchronously so checkout never hangs waiting on SMTP
+    sendOrderNotifications(createdOrder, orderItems, settings.notify_email)
+      .then((mailResult) => {
+        try {
+          db.prepare('UPDATE orders SET email_sent = ?, email_error = ? WHERE id = ?').run(
+            mailResult.sent ? 1 : 0,
+            mailResult.error || '',
+            createdOrder.id
+          );
+        } catch {}
+      })
+      .catch(() => {});
   } catch (err) {
     console.error('[ORDER ERROR]', err);
     res.status(500).json({ ok: false, error: 'Có lỗi xảy ra khi đặt hàng. Vui lòng thử lại.' });

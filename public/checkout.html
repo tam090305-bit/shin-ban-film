@@ -508,11 +508,16 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         }
 
         let serverOrderData = null;
+        const origBtnHtml = submitBtn.innerHTML;
         submitBtn.disabled = true;
+        submitBtn.innerHTML = '<span class="material-symbols-outlined text-title-md animate-spin" aria-hidden="true">sync</span><span>Đang tạo đơn hàng...</span>';
+        const abortCtrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        const reqTimeout = abortCtrl ? setTimeout(() => abortCtrl.abort(), 12000) : null;
         try {
           const apiRes = await fetch('/api/orders', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
+            signal: abortCtrl ? abortCtrl.signal : undefined,
             body: JSON.stringify({
               orderCode,
               customerName,
@@ -527,6 +532,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               items
             })
           });
+          if (reqTimeout) clearTimeout(reqTimeout);
           const apiData = await apiRes.json().catch(() => null);
           if (apiRes.status === 404 && !apiData) {
             // Đang chạy server tĩnh (npx serve) chưa bật node server.js -> xử lý chế độ local
@@ -535,6 +541,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             if (window.ShinStock && window.ShinStock.refreshFromServer) {
               await window.ShinStock.refreshFromServer();
             }
+            submitBtn.innerHTML = origBtnHtml;
             renderSummary();
             if (window.ShinStock && window.ShinStock.showNotice) {
               window.ShinStock.showNotice((apiData && apiData.error) || 'Sản phẩm đã hết hàng hoặc không đủ số lượng trong kho!');
@@ -547,9 +554,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             }
           }
         } catch {
-          // Ngoại tuyến hoặc không chạy server SQL -> dùng chế độ local
+          if (reqTimeout) clearTimeout(reqTimeout);
+          // Ngoại tuyến hoặc timeout -> chuyển sang chế độ local để vẫn hiện mã QR thanh toán
           if (window.ShinStock) window.ShinStock.deductOrder(items);
         } finally {
+          submitBtn.innerHTML = origBtnHtml;
           renderSummary();
         }
 

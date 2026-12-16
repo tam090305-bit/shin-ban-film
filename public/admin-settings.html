@@ -29,7 +29,19 @@
               <input name="notify_email" type="email" required placeholder="tam090305@gmail.com" class="px-gutter-md py-2.5 rounded-md bg-light-surface border border-light-outline-variant">
             </label>
             <label class="flex flex-col gap-1">
-              <span class="font-label text-label-sm">Ngân hàng</span>
+              <span class="font-label text-label-sm">Tên cửa hàng</span>
+              <input name="store_name" type="text" required class="px-gutter-md py-2.5 rounded-md bg-light-surface border border-light-outline-variant">
+            </label>
+            <label class="flex flex-col gap-1">
+              <span class="font-label text-label-sm">Phí giao hàng mặc định (VNĐ)</span>
+              <input name="shipping_fee" type="number" required class="px-gutter-md py-2.5 rounded-md bg-light-surface border border-light-outline-variant">
+            </label>
+            <label class="flex flex-col gap-1">
+              <span class="font-label text-label-sm">Đơn tối thiểu được miễn phí ship (VNĐ)</span>
+              <input name="free_ship_min" type="number" required class="px-gutter-md py-2.5 rounded-md bg-light-surface border border-light-outline-variant">
+            </label>
+            <label class="flex flex-col gap-1">
+              <span class="font-label text-label-sm">Ngân hàng (MB, VietinBank,...)</span>
               <input name="bank_id" type="text" list="bank-suggestions" placeholder="VD: MB, VietinBank, VCB..." class="px-gutter-md py-2.5 rounded-md bg-light-surface border border-light-outline-variant">
               <datalist id="bank-suggestions">
                 <option value="MB">MB Bank</option>
@@ -53,7 +65,7 @@
               <span class="font-label text-label-sm">Số tài khoản</span>
               <input name="bank_account_no" type="text" placeholder="VD: 0932511086" class="px-gutter-md py-2.5 rounded-md bg-light-surface border border-light-outline-variant">
             </label>
-            <label class="flex flex-col gap-1">
+            <label class="flex flex-col gap-1 md:col-span-2">
               <span class="font-label text-label-sm">Tên tài khoản</span>
               <input name="bank_account_name" type="text" placeholder="NGUYEN THANH TAM" class="px-gutter-md py-2.5 rounded-md bg-light-surface border border-light-outline-variant">
             </label>

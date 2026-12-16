@@ -2018,6 +2018,151 @@ app.delete('/api/admin/imports/:id', requireAdmin, (req, res) => {
   res.json({ ok: true });
 });
 
+// Admin manager profile (Chủ cửa hàng / Quản lý / Nhân viên)
+const VALID_MANAGER_ROLES = new Set([
+  'Chủ cửa hàng',
+  'Quản lý',
+  'Nhân viên bán hàng',
+  'Nhân viên kho',
+  'Thu ngân',
+]);
+
+function validateManagerProfileInput(body) {
+  const fullName = String(body?.full_name || '').trim().replace(/\s+/g, ' ');
+  const phone = normalizePhone(body?.phone || '');
+  const email = String(body?.email || '').trim().toLowerCase();
+  const cccd = String(body?.cccd || '').replace(/\s+/g, '').trim();
+  const birthDate = String(body?.birth_date || '').trim();
+  const hometown = String(body?.hometown || '').trim();
+  const currentAddress = String(body?.current_address || '').trim();
+  const roleTitle = String(body?.role_title || '').trim();
+
+  if (!/^[\p{L}\s.'-]{2,80}$/u.test(fullName)) {
+    return { error: 'Họ và tên phải từ 2–80 ký tự và không chứa chữ số hoặc ký tự đặc biệt.' };
+  }
+  if (!/^0\d{9}$/.test(phone)) {
+    return { error: 'Số điện thoại phải gồm đúng 10 chữ số và bắt đầu bằng số 0.' };
+  }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+    return { error: 'Email không đúng định dạng.' };
+  }
+  if (!/^\d{12}$/.test(cccd)) {
+    return { error: 'Số CCCD phải gồm đúng 12 chữ số.' };
+  }
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(birthDate)) {
+    return { error: 'Vui lòng chọn ngày sinh hợp lệ.' };
+  }
+  const [by, bm, bd] = birthDate.split('-').map(Number);
+  const bDate = new Date(Date.UTC(by, bm - 1, bd));
+  if (bDate.toISOString().slice(0, 10) !== birthDate) {
+    return { error: 'Ngày sinh không tồn tại trên lịch.' };
+  }
+  const nowDt = new Date();
+  let age = nowDt.getUTCFullYear() - by;
+  const mDiff = (nowDt.getUTCMonth() + 1) - bm;
+  if (mDiff < 0 || (mDiff === 0 && nowDt.getUTCDate() < bd)) age -= 1;
+  if (bDate > nowDt || age < 16 || age > 100) {
+    return { error: 'Ngày sinh không hợp lệ (tuổi người quản lý phải từ 16 đến 100).' };
+  }
+  if (hometown.length < 3 || hometown.length > 160) {
+    return { error: 'Quê quán phải từ 3 đến 160 ký tự.' };
+  }
+  if (currentAddress.length < 5 || currentAddress.length > 220) {
+    return { error: 'Nơi ở hiện tại phải từ 5 đến 220 ký tự.' };
+  }
+  if (!VALID_MANAGER_ROLES.has(roleTitle)) {
+    return { error: 'Chức vụ không hợp lệ.' };
+  }
+
+  return {
+    data: {
+      full_name: fullName,
+      phone,
+      email,
+      cccd,
+      birth_date: birthDate,
+      hometown,
+      current_address: currentAddress,
+      role_title: roleTitle,
+    },
+  };
+}
+
+app.get('/api/admin/manager-profile', requireAdmin, (_req, res) => {
+  const profile = db.prepare('SELECT * FROM admin_profile WHERE id = 1').get();
+  res.json({ ok: true, profile });
+});
+
+app.put('/api/admin/manager-profile', requireAdmin, (req, res) => {
+  const { error, data } = validateManagerProfileInput(req.body);
+  if (error) {
+    return res.status(400).json({ ok: false, error });
+  }
+  const now = new Date().toISOString();
+  db.prepare(`
+    UPDATE admin_profile
+    SET full_name = ?, phone = ?, email = ?, cccd = ?, birth_date = ?,
+        hometown = ?, current_address = ?, role_title = ?, updated_at = ?
+    WHERE id = 1
+  `).run(
+    data.full_name,
+    data.phone,
+    data.email,
+    data.cccd,
+    data.birth_date,
+    data.hometown,
+    data.current_address,
+    data.role_title,
+    now
+  );
+  const profile = db.prepare('SELECT * FROM admin_profile WHERE id = 1').get();
+  res.json({ ok: true, profile });
+});
+
+app.post('/api/admin/manager-profile/avatar', requireAdmin, express.json({ limit: '12mb' }), (req, res) => {
+  try {
+    const body = req.body || {};
+    const origName = String(body.fileName || 'manager.jpg').trim().slice(0, 140);
+    const mimeRaw = String(body.mimeType || 'image/jpeg').split(';')[0].trim().toLowerCase();
+    let base64Str = String(body.dataBase64 || '').trim();
+    const commaIdx = base64Str.indexOf(',');
+    if (commaIdx !== -1 && base64Str.slice(0, commaIdx).includes(';base64')) {
+      base64Str = base64Str.slice(commaIdx + 1);
+    }
+    if (!base64Str) {
+      return res.status(400).json({ ok: false, error: 'Chưa có dữ liệu ảnh đại diện.' });
+    }
+    const buf = Buffer.from(base64Str, 'base64');
+    if (!buf.length) {
+      return res.status(400).json({ ok: false, error: 'Không đọc được tệp ảnh.' });
+    }
+    if (buf.length > 8 * 1024 * 1024) {
+      return res.status(400).json({ ok: false, error: 'Ảnh đại diện tối đa 8 MB.' });
+    }
+    let ext = path.extname(origName).toLowerCase().replace(/[^a-z0-9.]/g, '');
+    if (!IMAGE_EXT_SET.has(ext) && MIME_TO_EXT[mimeRaw] && IMAGE_EXT_SET.has(MIME_TO_EXT[mimeRaw])) {
+      ext = MIME_TO_EXT[mimeRaw];
+    }
+    if (!IMAGE_EXT_SET.has(ext)) {
+      return res.status(400).json({ ok: false, error: 'Chỉ hỗ trợ ảnh JPG, PNG, WEBP hoặc GIF.' });
+    }
+
+    const storedName = `admin-avatar-${Date.now()}-${crypto.randomBytes(3).toString('hex')}${ext}`;
+    fs.writeFileSync(path.join(avatarUploadsDir, storedName), buf);
+    const avatarUrl = `/api/avatar-uploads/${storedName}`;
+    db.prepare('UPDATE admin_profile SET avatar_url = ?, updated_at = ? WHERE id = 1').run(avatarUrl, new Date().toISOString());
+    res.status(201).json({ ok: true, avatar_url: avatarUrl });
+  } catch (err) {
+    console.error('[MANAGER AVATAR]', err);
+    res.status(500).json({ ok: false, error: 'Không thể tải ảnh đại diện lên.' });
+  }
+});
+
+app.delete('/api/admin/manager-profile/avatar', requireAdmin, (_req, res) => {
+  db.prepare("UPDATE admin_profile SET avatar_url = '', updated_at = ? WHERE id = 1").run(new Date().toISOString());
+  res.json({ ok: true, avatar_url: '' });
+});
+
 // Admin settings & test email
 app.get('/api/admin/settings', requireAdmin, (_req, res) => {
   const settings = getSettings();

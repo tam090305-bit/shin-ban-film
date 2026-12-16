@@ -133,6 +133,20 @@ db.exec(`
     created_at TEXT NOT NULL,
     FOREIGN KEY (thread_id) REFERENCES chat_threads(thread_id) ON DELETE CASCADE
   );
+
+  CREATE TABLE IF NOT EXISTS admin_profile (
+    id INTEGER PRIMARY KEY CHECK (id = 1),
+    full_name TEXT NOT NULL DEFAULT 'Nguyễn Thanh Tâm',
+    phone TEXT NOT NULL DEFAULT '0932511086',
+    email TEXT NOT NULL DEFAULT 'tam090305@gmail.com',
+    cccd TEXT NOT NULL DEFAULT '',
+    birth_date TEXT NOT NULL DEFAULT '',
+    hometown TEXT NOT NULL DEFAULT '',
+    current_address TEXT NOT NULL DEFAULT '88/3 Phan Kế Bính, Phường Thuận Phước, Quận Hải Châu, Đà Nẵng',
+    role_title TEXT NOT NULL DEFAULT 'Chủ cửa hàng',
+    avatar_url TEXT NOT NULL DEFAULT '',
+    updated_at TEXT NOT NULL
+  );
 `);
 
 // Safe migration for existing databases missing city/district/ward on users
@@ -517,6 +531,24 @@ function seedInitialData() {
   db.prepare(`UPDATE store_settings SET value = '0932511086' WHERE key = 'bank_account_no' AND value = ''`).run();
   db.prepare(`UPDATE store_settings SET value = 'NGUYEN THANH TAM' WHERE key = 'bank_account_name' AND value = 'SHIN BAN FILM'`).run();
   db.prepare(`UPDATE store_settings SET value = '15000' WHERE key = 'shipping_fee' AND value = '25000'`).run();
+
+  db.prepare(`
+    INSERT OR IGNORE INTO admin_profile (
+      id, full_name, phone, email, cccd, birth_date, hometown, current_address, role_title, avatar_url, updated_at
+    ) VALUES (
+      1,
+      'Nguyễn Thanh Tâm',
+      '0932511086',
+      'tam090305@gmail.com',
+      '',
+      '',
+      '',
+      '88/3 Phan Kế Bính, Phường Thuận Phước, Quận Hải Châu, Đà Nẵng',
+      'Chủ cửa hàng',
+      '',
+      ?
+    )
+  `).run(now);
 }
 
 seedInitialData();

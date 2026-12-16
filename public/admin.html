@@ -34,6 +34,12 @@
             </button>
 
             <div id="calendar-popover" hidden class="absolute left-0 sm:left-auto sm:right-0 mt-2 w-[min(340px,calc(100vw-32px))] z-40 rounded-xl bg-light-surface-container-lowest border border-light-outline-variant shadow-xl p-gutter-md flex flex-col gap-3">
+              <!-- Mode Switch: Single Day vs Date Range -->
+              <div class="grid grid-cols-2 p-1 rounded-full bg-light-surface border border-light-outline-variant">
+                <button type="button" data-cal-mode="single" class="cal-mode-btn py-1.5 rounded-full font-label text-xs text-light-on-surface-variant">Chọn 1 ngày</button>
+                <button type="button" data-cal-mode="range" class="cal-mode-btn py-1.5 rounded-full bg-light-primary text-light-on-primary font-label text-xs">Chọn khoảng ngày</button>
+              </div>
+
               <!-- Quick Presets inside Calendar -->
               <div class="flex flex-wrap gap-1.5 pb-2 border-b border-light-outline-variant">
                 <button type="button" data-preset="1d" class="cal-preset px-2.5 py-1 rounded-full bg-light-surface border border-light-outline-variant font-label text-xs hover:bg-light-primary-container">Hôm nay</button>
@@ -175,6 +181,7 @@
       let draftStart = '';
       let draftEnd = '';
       let pickPhase = 0; // 0 = next click starts new selection, 1 = next click completes range
+      let calMode = 'range'; // 'single' | 'range'
       let viewYear = 2026;
       let viewMonth = 11; // 0-indexed
 
@@ -544,10 +551,40 @@
         renderCalendar();
       });
 
+      function updateModeButtons() {
+        document.querySelectorAll('.cal-mode-btn').forEach((btn) => {
+          const active = btn.dataset.calMode === calMode;
+          btn.className = active
+            ? 'cal-mode-btn py-1.5 rounded-full bg-light-primary text-light-on-primary font-label text-xs'
+            : 'cal-mode-btn py-1.5 rounded-full font-label text-xs text-light-on-surface-variant hover:text-light-primary';
+        });
+      }
+
+      document.querySelectorAll('.cal-mode-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          calMode = btn.dataset.calMode;
+          pickPhase = 0;
+          if (calMode === 'single' && draftStart) {
+            draftEnd = draftStart;
+          }
+          updateModeButtons();
+          renderCalendar();
+        });
+      });
+
       daysGrid.addEventListener('click', (e) => {
         const btn = e.target.closest('[data-cal-day]');
         if (!btn || btn.disabled) return;
         const clicked = btn.dataset.calDay;
+        if (calMode === 'single') {
+          draftStart = clicked;
+          draftEnd = clicked;
+          pickPhase = 0;
+          renderCalendar();
+          togglePopover(false);
+          loadRevenue(`start=${encodeURIComponent(clicked)}&end=${encodeURIComponent(clicked)}`);
+          return;
+        }
         if (pickPhase === 0) {
           draftStart = clicked;
           draftEnd = clicked;

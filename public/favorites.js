@@ -625,6 +625,7 @@
   function ensureHeaderAndDrawer() {
     ensureMobileNav();
     const loginBtn = document.getElementById('nav-login-btn');
+    const logoutBtn = document.getElementById('nav-logout-btn');
     const headerActions = (loginBtn && loginBtn.parentElement) || document.querySelector('header div.flex.items-center.shrink-0');
     if (headerActions && !document.getElementById('open-fav-btn')) {
       const btn = document.createElement('button');
@@ -637,17 +638,7 @@
         <span class="hidden sm:inline">Yêu thích</span>
         <span id="fav-count-badge" class="inline-flex items-center justify-center min-w-5 h-5 px-1 rounded-full bg-light-primary-container text-light-on-primary-container font-label text-label-sm tabular-nums shrink-0">0</span>
       `;
-      const logoutBtn = document.getElementById('nav-logout-btn');
-      const afterEl = (logoutBtn && logoutBtn.parentElement === headerActions)
-        ? logoutBtn
-        : ((loginBtn && loginBtn.parentElement === headerActions) ? loginBtn : null);
-      if (afterEl && afterEl.nextSibling) {
-        headerActions.insertBefore(btn, afterEl.nextSibling);
-      } else if (afterEl) {
-        headerActions.appendChild(btn);
-      } else {
-        headerActions.prepend(btn);
-      }
+      headerActions.prepend(btn);
       favBadgeEl = btn.querySelector('#fav-count-badge');
       btn.addEventListener('click', () => {
         renderDrawer();
@@ -655,6 +646,15 @@
       });
     } else {
       favBadgeEl = document.getElementById('fav-count-badge');
+    }
+
+    if (headerActions) {
+      const favBtn = document.getElementById('open-fav-btn');
+      const cartBtn = headerActions.querySelector('#open-cart-btn, a[href="checkout.html"]');
+      if (favBtn && favBtn.parentElement === headerActions) headerActions.appendChild(favBtn);
+      if (cartBtn && cartBtn.parentElement === headerActions) headerActions.appendChild(cartBtn);
+      if (loginBtn && loginBtn.parentElement === headerActions) headerActions.appendChild(loginBtn);
+      if (logoutBtn && logoutBtn.parentElement === headerActions) headerActions.appendChild(logoutBtn);
     }
 
     if (!document.getElementById('fav-drawer')) {

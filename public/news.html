@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tin Tức — Shin Bán Film</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-pink': '#F8567C',
+        'card-cream': '#FFF6E8',
+        'card-mint': '#E2F4EC',
+        'card-blush': '#FCE7F0',
+        'border-cocoa': '#7A5243',
+        'light-primary': '#B01D49',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#FFD9DD',
+        'light-on-primary-container': '#400013',
+        'light-secondary': '#964454',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FFECED',
+        'light-on-secondary-container': '#5B1727',
+        'light-tertiary': '#006B32',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#C4FFCC',
+        'light-on-tertiary-container': '#00210B',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FFF8F7',
+        'light-on-background': '#26181A',
+        'light-surface': '#FFF8F7',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#FFF0F1',
+        'light-surface-container': '#FFE9EA',
+        'light-surface-container-high': '#FCE2E4',
+        'light-surface-container-highest': '#F6DCDF',
+        'light-on-surface': '#26181A',
+        'light-on-surface-variant': '#594044',
+        'light-outline': '#8C7073',
+        'light-outline-variant': '#E0BEC2',
+        'dark-primary': '#FFB2BD',
+        'dark-on-primary': '#670024',
+        'dark-primary-container': '#900036',
+        'dark-on-primary-container': '#FFD9DD',
+        'dark-secondary': '#FFB2BD',
+        'dark-on-secondary': '#5B1727',
+        'dark-secondary-container': '#782D3D',
+        'dark-on-secondary-container': '#FFD9DD',
+        'dark-tertiary': '#64DE87',
+        'dark-on-tertiary': '#003918',
+        'dark-tertiary-container': '#005225',
+        'dark-on-tertiary-container': '#C4FFCC',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#1D1012',
+        'dark-on-background': '#F6DCDF',
+        'dark-surface': '#1D1012',
+        'dark-surface-container-lowest': '#170B0D',
+        'dark-surface-container-low': '#26181A',
+        'dark-surface-container': '#2A1C1E',
+        'dark-surface-container-high': '#352628',
+        'dark-surface-container-highest': '#413133',
+        'dark-on-surface': '#F6DCDF',
+        'dark-on-surface-variant': '#E0BEC2',
+        'dark-outline': '#A8898D',
+        'dark-outline-variant': '#594044',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '56px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Be Vietnam Pro"', 'sans-serif'],
+        'body': ['"Be Vietnam Pro"', 'sans-serif'],
+        'label': ['"Be Vietnam Pro"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '54px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '800' }],
+        'headline-lg': ['34px', { lineHeight: '42px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-sm': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'card-hover': '150ms',
+        'surface-enter': '250ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'card-hover': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'card-hover': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Be+Vietnam+Pro:wght@400;500;600;700&amp;family=Spline+Sans+Mono:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col bg-light-surface-container-low">
+
+    <!-- Shared Header -->
+    <header class="sticky top-0 z-30 bg-light-surface-container-lowest border-b border-light-outline-variant">
+      <div class="max-w-7xl mx-auto px-page-margin py-3 flex items-center justify-between gap-4">
+        <a href="index.html" class="flex items-center gap-3 shrink-0 group focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary rounded-full pr-2">
+          <div class="w-11 h-11 rounded-full overflow-hidden bg-light-surface-container-lowest border border-light-outline-variant shrink-0 flex items-center justify-center">
+            <img src="images/logo_shin.jpg" alt="Logo Shin Bán Film" class="w-full h-full object-cover">
+          </div>
+          <div class="flex flex-col">
+            <span class="font-headline text-title-md sm:text-headline-sm text-light-primary leading-tight whitespace-nowrap">SHIN BÁN FILM</span>
+            <span class="font-label text-label-sm text-light-on-surface-variant whitespace-nowrap">@Shinchan.filmm</span>
+          </div>
+        </a>
+
+        <nav aria-label="Điều hướng chính" class="hidden lg:flex items-center gap-6 shrink-0">
+          <a href="index.html" class="font-label text-label-lg text-light-on-surface hover:text-light-primary whitespace-nowrap transition-colors duration-state-change ease-state-change">Trang chủ</a>
+          <a href="products.html" class="font-label text-label-lg text-light-on-surface hover:text-light-primary whitespace-nowrap transition-colors duration-state-change ease-state-change">Sản phẩm</a>
+          <a href="news.html" aria-current="page" class="font-label text-label-lg text-light-primary whitespace-nowrap transition-colors duration-state-change ease-state-change">Tin tức</a>
+          <a href="contact.html" class="font-label text-label-lg text-light-on-surface hover:text-light-primary whitespace-nowrap transition-colors duration-state-change ease-state-change">Liên hệ</a>
+        </nav>
+
+        <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
+          <a id="nav-login-btn" href="login.html" class="inline-flex items-center justify-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-full bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant font-label text-label-sm sm:text-label-lg whitespace-nowrap shrink-0 hover:bg-light-primary-container transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-body-md sm:text-title-md shrink-0" aria-hidden="true">person</span>
+            <span id="nav-login-label">Đăng nhập</span>
+          </a>
+          <button id="nav-logout-btn" type="button" hidden aria-label="Đăng xuất" title="Đăng xuất" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-container-lowest text-light-on-surface-variant border border-light-outline-variant shrink-0 hover:bg-light-primary-container hover:text-light-primary transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-body-md sm:text-title-md" aria-hidden="true">logout</span>
+          </button>
+          <a href="products.html" class="inline-flex items-center justify-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-full bg-light-primary text-light-on-primary border-2 border-light-primary font-label text-label-sm sm:text-label-lg whitespace-nowrap shrink-0 hover:opacity-90 active:scale-95 transition-transform duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-body-md sm:text-title-md shrink-0" aria-hidden="true">shopping_bag</span>
+            <span>Mua film ngay</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-6xl w-full mx-auto px-page-margin py-gutter-xl flex flex-col gap-section">
+      <section class="flex flex-col gap-gutter-xs">
+        <h1 class="font-display text-display-lg-mobile md:text-display-lg text-light-on-surface">
+          Góc Chơi Film &amp; Tin Tức
+        </h1>
+        <p class="font-body text-body-lg text-light-on-surface-variant max-w-prose">
+          Kinh nghiệm chọn ISO, cách bảo quản cuộn film và những câu chuyện nhỏ quanh máy ảnh analog từ nhà Shin.
+        </p>
+      </section>
+
+      <!-- Featured Story -->
+      <article class="rounded-xl bg-light-surface-container-lowest border border-light-outline-variant shadow-sm p-gutter-lg md:p-gutter-xl grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+        <a href="cam-hung-chup-film.html" class="lg:col-span-6 block rounded-lg overflow-hidden border border-light-outline-variant group">
+          <img src="images/story_film_moment.jpg" alt="Khoảnh khắc đời thường chụp bằng máy film" class="w-full h-72 md:h-80 object-cover group-hover:scale-105 transition-transform duration-card-hover">
+        </a>
+        <div class="lg:col-span-6 flex flex-col gap-gutter-md">
+          <span class="inline-flex self-start px-gutter-md py-gutter-xs rounded-full bg-card-cream border border-light-outline-variant font-label text-label-sm text-light-primary">CÂU CHUYỆN • CẢM HỨNG CHỤP FILM</span>
+          <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-light-on-surface text-balance">
+            <a href="cam-hung-chup-film.html" class="hover:text-light-primary transition-colors">
+              Vì sao người ta vẫn mê chụp ảnh film giữa thời đại điện thoại chụp nét căng?
+            </a>
+          </h2>
+          <p class="font-body text-body-lg text-light-on-surface-variant text-pretty">
+            Chỉ có 36 kiểu cho một cuộn film và chẳng thể xem lại ngay sau khi bấm - nhưng chính những khoảnh khắc cùng cảm giác hồi hộp chờ ngày nhận ảnh tráng mới khiến chụp film gây thương nhớ đến vậy.
+          </p>
+          <a href="cam-hung-chup-film.html" class="inline-flex self-start items-center gap-gutter-xs font-label text-label-lg text-light-primary hover:underline">
+            <span>Đọc câu chuyện</span>
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+          </a>
+        </div>
+      </article>
+
+      <!-- Article Grid -->
+      <section class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg items-stretch">
+        <article class="h-full flex flex-col justify-between gap-gutter-md p-gutter-lg rounded-lg bg-light-surface-container-lowest border border-light-outline-variant shadow-sm hover:shadow-md transition-shadow duration-card-hover">
+          <div class="flex flex-col gap-gutter-md">
+            <span class="inline-flex self-start px-gutter-md py-gutter-xs rounded-full bg-card-cream border border-light-outline-variant font-label text-label-sm text-light-primary">MẸO HAY</span>
+            <h3 class="font-headline text-headline-sm text-light-on-surface">
+              <a href="meo-bao-quan-film.html" class="hover:text-light-primary transition-colors">Mẹo bảo quản film đúng cách</a>
+            </h3>
+            <p class="font-body text-body-md text-light-on-surface-variant text-balance">
+              Cẩm nang gọn nhẹ giúp giữ film trước khi chụp, chờ tráng và cất âm bản không bị lệch màu hay ẩm mốc.
+            </p>
+          </div>
+          <a href="meo-bao-quan-film.html" class="inline-flex items-center gap-gutter-xs font-label text-label-sm text-light-primary hover:underline">
+            <span>Đọc chi tiết</span>
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">arrow_forward</span>
+          </a>
+        </article>
+
+        <article class="h-full flex flex-col justify-between gap-gutter-md p-gutter-lg rounded-lg bg-light-surface-container-lowest border border-light-outline-variant shadow-sm hover:shadow-md transition-shadow duration-card-hover">
+          <div class="flex flex-col gap-gutter-md">
+            <span class="inline-flex self-start px-gutter-md py-gutter-xs rounded-full bg-card-mint border border-light-outline-variant font-label text-label-sm text-light-tertiary">KỸ THUẬT</span>
+            <h3 class="font-headline text-headline-sm text-light-on-surface">
+              <a href="phan-biet-iso-200-400.html" class="hover:text-light-primary transition-colors">Phân biệt film ISO 200 và ISO 400</a>
+            </h3>
+            <p class="font-body text-body-md text-light-on-surface-variant">
+              Đứng trước kệ film mà phân vân chưa biết cầm cuộn 200 hay 400? Đọc nhanh mẹo chọn đúng cuộn hợp nắng hôm nay nhé!
+            </p>
+          </div>
+          <a href="phan-biet-iso-200-400.html" class="inline-flex items-center gap-gutter-xs font-label text-label-sm text-light-primary hover:underline">
+            <span>Đọc chi tiết</span>
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">arrow_forward</span>
+          </a>
+        </article>
+
+        <article class="h-full flex flex-col justify-between gap-gutter-md p-gutter-lg rounded-lg bg-light-surface-container-lowest border border-light-outline-variant shadow-sm hover:shadow-md transition-shadow duration-card-hover">
+          <div class="flex flex-col gap-gutter-md">
+            <span class="inline-flex self-start px-gutter-md py-gutter-xs rounded-full bg-card-blush border border-light-outline-variant font-label text-label-sm text-light-primary">NHẬT KÝ SHIN</span>
+            <h3 class="font-headline text-headline-sm text-light-on-surface">
+              <a href="moi-goi-hang-deu-co-thiep-cam-on.html" class="hover:text-light-primary transition-colors">Mỗi gói hàng đều có thiệp cảm ơn</a>
+            </h3>
+            <p class="font-body text-body-md text-light-on-surface-variant">
+              Shin luôn bọc chống sốc 2 lớp và gửi kèm chiếc thiệp nhỏ chúc bạn có những khung hình ưng ý.
+            </p>
+          </div>
+          <a href="moi-goi-hang-deu-co-thiep-cam-on.html" class="inline-flex items-center gap-gutter-xs font-label text-label-sm text-light-primary hover:underline">
+            <span>Đọc chi tiết</span>
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">arrow_forward</span>
+          </a>
+        </article>
+      </section>
+    </main>
+
+    <!-- Shared Footer -->
+    <footer class="bg-light-surface-container-lowest border-t border-light-outline-variant py-gutter-lg">
+      <div class="max-w-6xl mx-auto px-page-margin flex flex-col sm:flex-row items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="font-headline text-title-md text-light-primary">SHIN BÁN FILM</span>
+          <span class="font-body text-body-md text-light-on-surface-variant">• @Shinchan.filmm</span>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const navLoginBtn = document.getElementById('nav-login-btn');
+      const navLoginLabel = document.getElementById('nav-login-label');
+      const navLogoutBtn = document.getElementById('nav-logout-btn');
+
+      function renderAuthState() {
+        try {
+          const raw = localStorage.getItem('shinbanfilm_current_user');
+          const user = raw ? JSON.parse(raw) : null;
+          if (user && user.name) {
+            navLoginLabel.textContent = user.name;
+            navLoginLabel.classList.add('max-w-[110px]', 'truncate');
+            navLoginBtn.title = 'Tài khoản: ' + user.name;
+            navLogoutBtn.hidden = false;
+          } else {
+            navLoginLabel.textContent = 'Đăng nhập';
+            navLoginLabel.classList.remove('max-w-[110px]', 'truncate');
+            navLoginBtn.removeAttribute('title');
+            navLogoutBtn.hidden = true;
+          }
+        } catch {
+          // Ignore storage errors
+        }
+      }
+
+      navLogoutBtn.addEventListener('click', () => {
+        try {
+          localStorage.removeItem('shinbanfilm_current_user');
+        } catch {
+          // Ignore storage errors
+        }
+        renderAuthState();
+      });
+
+      renderAuthState();
+    })();
+  </script>
+  <script src="favorites.js"></script>
+</body>
+</html>

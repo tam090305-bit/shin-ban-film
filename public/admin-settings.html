@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cài Đặt Gmail & VietQR — Shin Bán Film Admin</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="/assets/tailwind-config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Be+Vietnam+Pro:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>[hidden] { display: none !important; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col bg-light-surface-container-low">
+    <div id="admin-header-host"></div>
+
+    <main class="flex-1 max-w-5xl w-full mx-auto px-page-margin py-gutter-xl">
+      <section id="admin-login-section" hidden></section>
+
+      <section id="admin-page-content" hidden class="flex flex-col gap-gutter-xl">
+        <div>
+          <h1 class="font-headline text-headline-lg-mobile md:text-headline-lg text-light-on-surface">Cài đặt Gmail &amp; VietQR</h1>
+          <p class="font-body text-body-md text-light-on-surface-variant">Cấu hình thông báo đơn hàng qua Gmail, phí vận chuyển và tài khoản ngân hàng.</p>
+        </div>
+
+        <div class="rounded-xl bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-lg">
+          <div id="mailer-status-banner" class="p-gutter-md rounded-lg border border-light-outline-variant bg-card-cream font-label text-label-sm"></div>
+
+          <form id="settings-form" class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
+            <label class="flex flex-col gap-1">
+              <span class="font-label text-label-sm">Gmail nhận thông báo đơn hàng</span>
+              <input name="notify_email" type="email" required class="px-gutter-md py-2.5 rounded-md bg-light-surface border border-light-outline-variant">
+            </label>
+            <label class="flex flex-col gap-1">
+              <span class="font-label text-label-sm">Tên cửa hàng</span>
+              <input name="store_name" type="text" required class="px-gutter-md py-2.5 rounded-md bg-light-surface border border-light-outline-variant">
+            </label>
+            <label class="flex flex-col gap-1">
+              <span class="font-label text-label-sm">Phí giao hàng mặc định (VNĐ)</span>
+              <input name="shipping_fee" type="number" required class="px-gutter-md py-2.5 rounded-md bg-light-surface border border-light-outline-variant">
+            </label>
+            <label class="flex flex-col gap-1">
+              <span class="font-label text-label-sm">Đơn tối thiểu được miễn phí ship (VNĐ)</span>
+              <input name="free_ship_min" type="number" required class="px-gutter-md py-2.5 rounded-md bg-light-surface border border-light-outline-variant">
+            </label>
+            <label class="flex flex-col gap-1">
+              <span class="font-label text-label-sm">Mã ngân hàng VietQR (VD: MB, VCB, TCB, ACB)</span>
+              <input name="bank_id" type="text" class="px-gutter-md py-2.5 rounded-md bg-light-surface border border-light-outline-variant">
+            </label>
+            <label class="flex flex-col gap-1">
+              <span class="font-label text-label-sm">Số tài khoản nhận tiền</span>
+              <input name="bank_account_no" type="text" placeholder="VD: 0932511086" class="px-gutter-md py-2.5 rounded-md bg-light-surface border border-light-outline-variant">
+            </label>
+            <label class="flex flex-col gap-1 md:col-span-2">
+              <span class="font-label text-label-sm">Tên chủ tài khoản (không dấu)</span>
+              <input name="bank_account_name" type="text" placeholder="NGUYEN THANH TAM" class="px-gutter-md py-2.5 rounded-md bg-light-surface border border-light-outline-variant">
+            </label>
+
+            <div class="md:col-span-2 flex flex-wrap gap-gutter-md items-center pt-2">
+              <button type="submit" class="px-gutter-lg py-3 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:opacity-90">
+                Lưu cài đặt
+              </button>
+              <button id="test-email-btn" type="button" class="px-gutter-lg py-3 rounded-full border border-light-outline-variant bg-light-surface-container-lowest font-label text-label-lg hover:bg-light-primary-container">
+                Gửi Email kiểm tra ngay
+              </button>
+              <span id="settings-feedback" class="font-label text-label-sm"></span>
+            </div>
+          </form>
+        </div>
+
+        <div class="rounded-xl bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+          <h2 class="font-headline text-headline-sm">Danh sách Email đăng ký nhận tin</h2>
+          <div id="subscribers-list" class="flex flex-wrap gap-2"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/assets/admin-common.js"></script>
+  <script>
+    (function () {
+      async function loadSettingsAndSubs() {
+        const [{ settings, mailer_configured, gmail_user }, { subscribers }] = await Promise.all([
+          ShinAdmin.apiJson('/api/admin/settings'),
+          ShinAdmin.apiJson('/api/admin/subscribers'),
+        ]);
+
+        const banner = document.getElementById('mailer-status-banner');
+        if (mailer_configured) {
+          banner.textContent = `Gmail đã sẵn sàng gửi thông báo từ ${gmail_user} tới ${settings.notify_email}.`;
+          banner.className = 'p-gutter-md rounded-lg border border-light-outline-variant bg-card-mint text-light-tertiary font-label text-label-sm';
+        } else {
+          banner.textContent = 'Chưa cấu hình GMAIL_APP_PASSWORD trong file .env nên chưa thể gửi email.';
+          banner.className = 'p-gutter-md rounded-lg border border-light-outline-variant bg-light-error-container text-light-on-error-container font-label text-label-sm';
+        }
+
+        const form = document.getElementById('settings-form');
+        for (const [k, v] of Object.entries(settings)) {
+          const input = form.querySelector(`[name="${k}"]`);
+          if (input) input.value = v;
+        }
+
+        const subBox = document.getElementById('subscribers-list');
+        if (!subscribers || subscribers.length === 0) {
+          subBox.innerHTML = '<p class="text-body-md text-light-on-surface-variant">Chưa có email nào đăng ký nhận tin.</p>';
+        } else {
+          subBox.innerHTML = subscribers
+            .map((s) => `<span class="px-3 py-1 rounded-full bg-light-surface border border-light-outline-variant text-sm">${ShinAdmin.escapeHtml(s.email)}</span>`)
+            .join('');
+        }
+      }
+
+      document.getElementById('settings-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const fb = document.getElementById('settings-feedback');
+        try {
+          await ShinAdmin.apiJson('/api/admin/settings', {
+            method: 'PUT',
+            body: JSON.stringify(Object.fromEntries(fd.entries())),
+          });
+          fb.textContent = 'Đã lưu cài đặt!';
+          fb.className = 'font-label text-label-sm text-light-tertiary';
+          await loadSettingsAndSubs();
+        } catch (err) {
+          fb.textContent = err.message;
+          fb.className = 'font-label text-label-sm text-light-error';
+        }
+      });
+
+      document.getElementById('test-email-btn').addEventListener('click', async () => {
+        const fb = document.getElementById('settings-feedback');
+        fb.textContent = 'Đang gửi email kiểm tra...';
+        fb.className = 'font-label text-label-sm text-light-on-surface-variant';
+        try {
+          const res = await ShinAdmin.apiJson('/api/admin/test-email', { method: 'POST' });
+          fb.textContent = res.message;
+          fb.className = 'font-label text-label-sm text-light-tertiary';
+        } catch (err) {
+          fb.textContent = err.message;
+          fb.className = 'font-label text-label-sm text-light-error';
+        }
+      });
+
+      ShinAdmin.init('settings', loadSettingsAndSubs);
+    })();
+  </script>
+</body>
+</html>

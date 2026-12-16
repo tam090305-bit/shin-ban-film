@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nhắn Tin Tư Vấn — Shin Bán Film</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-pink': '#F8567C',
+        'card-cream': '#FFF6E8',
+        'card-mint': '#E2F4EC',
+        'card-blush': '#FCE7F0',
+        'border-cocoa': '#7A5243',
+        'light-primary': '#B01D49',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#FFD9DD',
+        'light-on-primary-container': '#400013',
+        'light-secondary': '#964454',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FFECED',
+        'light-on-secondary-container': '#5B1727',
+        'light-tertiary': '#006B32',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#C4FFCC',
+        'light-on-tertiary-container': '#00210B',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FFF8F7',
+        'light-on-background': '#26181A',
+        'light-surface': '#FFF8F7',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#FFF0F1',
+        'light-surface-container': '#FFE9EA',
+        'light-surface-container-high': '#FCE2E4',
+        'light-surface-container-highest': '#F6DCDF',
+        'light-on-surface': '#26181A',
+        'light-on-surface-variant': '#594044',
+        'light-outline': '#8C7073',
+        'light-outline-variant': '#E0BEC2',
+        'dark-primary': '#FFB2BD',
+        'dark-on-primary': '#670024',
+        'dark-primary-container': '#900036',
+        'dark-on-primary-container': '#FFD9DD',
+        'dark-secondary': '#FFB2BD',
+        'dark-on-secondary': '#5B1727',
+        'dark-secondary-container': '#782D3D',
+        'dark-on-secondary-container': '#FFD9DD',
+        'dark-tertiary': '#64DE87',
+        'dark-on-tertiary': '#003918',
+        'dark-tertiary-container': '#005225',
+        'dark-on-tertiary-container': '#C4FFCC',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#1D1012',
+        'dark-on-background': '#F6DCDF',
+        'dark-surface': '#1D1012',
+        'dark-surface-container-lowest': '#170B0D',
+        'dark-surface-container-low': '#26181A',
+        'dark-surface-container': '#2A1C1E',
+        'dark-surface-container-high': '#352628',
+        'dark-surface-container-highest': '#413133',
+        'dark-on-surface': '#F6DCDF',
+        'dark-on-surface-variant': '#E0BEC2',
+        'dark-outline': '#A8898D',
+        'dark-outline-variant': '#594044',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '56px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Be Vietnam Pro"', 'sans-serif'],
+        'body': ['"Be Vietnam Pro"', 'sans-serif'],
+        'label': ['"Be Vietnam Pro"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '54px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '800' }],
+        'headline-lg': ['34px', { lineHeight: '42px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-sm': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'card-hover': '150ms',
+        'surface-enter': '250ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'card-hover': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'card-hover': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Be+Vietnam+Pro:wght@400;500;600;700&amp;family=Spline+Sans+Mono:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col bg-light-surface-container-low">
+
+    <!-- Shared Header -->
+    <header class="sticky top-0 z-30 bg-light-surface-container-lowest border-b border-light-outline-variant">
+      <div class="max-w-7xl mx-auto px-page-margin py-3 flex items-center justify-between gap-4">
+        <a href="index.html" class="flex items-center gap-3 shrink-0 group focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary rounded-full pr-2">
+          <div class="w-11 h-11 rounded-full overflow-hidden bg-light-surface-container-lowest border border-light-outline-variant shrink-0 flex items-center justify-center">
+            <img src="images/logo_shin.jpg" alt="Logo Shin Bán Film" class="w-full h-full object-cover">
+          </div>
+          <div class="flex flex-col">
+            <span class="font-headline text-title-md sm:text-headline-sm text-light-primary leading-tight whitespace-nowrap">SHIN BÁN FILM</span>
+            <span class="font-label text-label-sm text-light-on-surface-variant whitespace-nowrap">@Shinchan.filmm</span>
+          </div>
+        </a>
+
+        <nav aria-label="Điều hướng chính" class="hidden lg:flex items-center gap-6 shrink-0">
+          <a href="index.html" class="font-label text-label-lg text-light-on-surface hover:text-light-primary whitespace-nowrap transition-colors duration-state-change ease-state-change">Trang chủ</a>
+          <a href="products.html" class="font-label text-label-lg text-light-on-surface hover:text-light-primary whitespace-nowrap transition-colors duration-state-change ease-state-change">Sản phẩm</a>
+          <a href="news.html" class="font-label text-label-lg text-light-on-surface hover:text-light-primary whitespace-nowrap transition-colors duration-state-change ease-state-change">Tin tức</a>
+          <a href="contact.html" class="font-label text-label-lg text-light-on-surface hover:text-light-primary whitespace-nowrap transition-colors duration-state-change ease-state-change">Liên hệ</a>
+        </nav>
+
+        <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
+          <a id="nav-login-btn" href="login.html" class="inline-flex items-center justify-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-full bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant font-label text-label-sm sm:text-label-lg whitespace-nowrap shrink-0 hover:bg-light-primary-container transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-body-md sm:text-title-md shrink-0" aria-hidden="true">person</span>
+            <span id="nav-login-label">Đăng nhập</span>
+          </a>
+          <button id="nav-logout-btn" type="button" hidden aria-label="Đăng xuất" title="Đăng xuất" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-container-lowest text-light-on-surface-variant border border-light-outline-variant shrink-0 hover:bg-light-primary-container hover:text-light-primary transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-body-md sm:text-title-md" aria-hidden="true">logout</span>
+          </button>
+          <a href="checkout.html" class="inline-flex items-center justify-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-full bg-light-primary text-light-on-primary border-2 border-light-primary font-label text-label-sm sm:text-label-lg whitespace-nowrap shrink-0 hover:opacity-90 active:scale-95 transition-transform duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-body-md sm:text-title-md shrink-0" aria-hidden="true">shopping_bag</span>
+            <span>Giỏ hàng</span>
+            <span id="cart-count-badge" class="inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full bg-light-surface-container-lowest text-light-primary font-label text-label-sm tabular-nums shrink-0">0</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-6xl w-full mx-auto px-page-margin py-gutter-lg flex flex-col gap-gutter-lg">
+      <!-- Page Header -->
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md">
+        <div class="flex flex-col gap-gutter-xs">
+          <div class="inline-flex self-start items-center gap-gutter-xs px-gutter-md py-1 rounded-full bg-light-primary-container text-light-on-primary-container">
+            <span class="w-2 h-2 rounded-full bg-light-tertiary"></span>
+            <span class="font-label text-label-sm">SHIN ĐANG TRỰC TUYẾN • TƯ VẤN CHỌN FILM</span>
+          </div>
+          <h1 class="font-display text-headline-lg-mobile md:text-headline-lg text-light-on-surface">
+            Nhắn Shin Tư Vấn Chọn Film
+          </h1>
+          <p class="font-body text-body-md text-light-on-surface-variant max-w-prose">
+            Cho Shin biết máy ảnh, bối cảnh chụp hoặc tông màu bạn thích, mình gợi ý cuộn film hợp nhất và thêm giỏ ngay nhé!
+          </p>
+        </div>
+
+        <a href="products.html" class="inline-flex self-start md:self-auto items-center gap-gutter-xs px-gutter-md py-2 rounded-full bg-light-surface-container-lowest border border-light-outline-variant font-label text-label-sm text-light-on-surface hover:bg-light-primary-container whitespace-nowrap">
+          <span class="material-symbols-outlined text-body-md" aria-hidden="true">photo_library</span>
+          <span>Xem tất cả 5 cuộn film</span>
+        </a>
+      </div>
+
+      <!-- Consultation Layout -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-stretch">
+        <!-- Left Sidebar: Quick Prompts & Mood Selector -->
+        <aside class="lg:col-span-4 flex flex-col gap-gutter-md">
+          <!-- Quick Need Selector -->
+          <div class="p-gutter-lg rounded-xl bg-light-surface-container-lowest border border-light-outline-variant shadow-sm flex flex-col gap-gutter-sm">
+            <h2 class="font-headline text-title-md text-light-primary">Chọn nhanh câu hỏi</h2>
+            <p class="font-body text-body-md text-light-on-surface-variant">Bấm vào câu hỏi để Shin trả lời ngay:</p>
+            <div class="flex flex-col gap-gutter-xs">
+              <button type="button" data-quick-ask="Mình mới tập chụp film 35mm, nên chọn cuộn nào dễ chụp?" class="quick-ask-btn text-left px-gutter-md py-2.5 rounded-md bg-card-cream border border-light-outline-variant font-body text-body-md text-light-on-surface hover:bg-light-primary-container transition-colors">
+                “Mới tập chụp nên chọn cuộn nào?”
+              </button>
+              <button type="button" data-quick-ask="Mình thích màu nắng vàng ấm áp để đi biển, ngoài trời thì dùng film gì?" class="quick-ask-btn text-left px-gutter-md py-2.5 rounded-md bg-card-cream border border-light-outline-variant font-body text-body-md text-light-on-surface hover:bg-light-primary-container transition-colors">
+                “Thích tông vàng ấm chụp nắng đẹp”
+              </button>
+              <button type="button" data-quick-ask="Mình hay chụp chân dung, cây cỏ màu xanh dịu nhẹ thì chọn loại nào?" class="quick-ask-btn text-left px-gutter-md py-2.5 rounded-md bg-card-mint border border-light-outline-variant font-body text-body-md text-light-on-surface hover:bg-light-primary-container transition-colors">
+                “Chụp chân dung, cây cỏ xanh trong trẻo”
+              </button>
+              <button type="button" data-quick-ask="Chụp trong quán cà phê, chiều tối hay trời âm u dùng film ISO mấy?" class="quick-ask-btn text-left px-gutter-md py-2.5 rounded-md bg-card-blush border border-light-outline-variant font-body text-body-md text-light-on-surface hover:bg-light-primary-container transition-colors">
+                “Chụp quán cà phê / thiếu sáng dùng loại nào?”
+              </button>
+              <button type="button" data-quick-ask="Phí vận chuyển, cách bảo quản film và thời gian giao hàng như thế nào?" class="quick-ask-btn text-left px-gutter-md py-2.5 rounded-md bg-light-surface border border-light-outline-variant font-body text-body-md text-light-on-surface hover:bg-light-primary-container transition-colors">
+                “Phí ship và bảo quản film thế nào?”
+              </button>
+            </div>
+          </div>
+
+          <!-- Direct Contact Shortcut -->
+          <div class="p-gutter-lg rounded-xl bg-card-blush border border-light-outline-variant shadow-sm flex flex-col gap-gutter-sm">
+            <div class="flex items-center gap-gutter-sm">
+              <div class="w-11 h-11 rounded-full overflow-hidden bg-light-surface-container-lowest border border-light-outline-variant shrink-0">
+                <img src="images/logo_shin.jpg" alt="Shin Bán Film" class="w-full h-full object-cover">
+              </div>
+              <div>
+                <p class="font-title text-title-md text-light-on-surface leading-tight">Tiệm Shin Bán Film</p>
+                <p class="font-label text-label-sm text-light-on-surface-variant">09:00 – 22:00 • Đà Nẵng</p>
+              </div>
+            </div>
+            <p class="font-body text-body-md text-light-on-surface-variant">
+              Cần gọi gấp hoặc đặt sỉ nhiều cuộn? Gọi <a href="tel:0932511086" class="font-label text-light-primary hover:underline">0932511086</a> hoặc xem <a href="contact.html" class="font-label text-light-primary hover:underline">trang Liên hệ</a>.
+            </p>
+          </div>
+        </aside>
+
+        <!-- Right Chat Box -->
+        <section class="lg:col-span-8 rounded-xl bg-light-surface-container-lowest border border-light-outline-variant shadow-sm flex flex-col h-[600px] overflow-hidden">
+          <!-- Chat Header -->
+          <header class="px-gutter-lg py-gutter-md border-b border-light-outline-variant bg-light-surface-container-lowest flex items-center justify-between gap-gutter-sm">
+            <div class="flex items-center gap-gutter-sm min-w-0">
+              <div class="relative shrink-0">
+                <div class="w-10 h-10 rounded-full overflow-hidden border border-light-outline-variant bg-light-surface">
+                  <img src="images/logo_shin.jpg" alt="Shin" class="w-full h-full object-cover">
+                </div>
+                <span class="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-light-tertiary border-2 border-light-surface-container-lowest"></span>
+              </div>
+              <div class="min-w-0">
+                <h2 class="font-title text-title-md text-light-on-surface truncate leading-tight">Shin Tư Vấn Film</h2>
+                <p id="chat-status-text" class="font-label text-label-sm text-light-tertiary truncate">Đang hoạt động • Trả lời tức thì</p>
+              </div>
+            </div>
+
+            <button id="clear-chat-btn" type="button" class="inline-flex items-center gap-1 px-gutter-md py-1.5 rounded-full bg-light-surface border border-light-outline-variant font-label text-label-sm text-light-on-surface-variant hover:bg-light-primary-container hover:text-light-primary whitespace-nowrap shrink-0 transition-colors">
+              <span class="material-symbols-outlined text-body-md" aria-hidden="true">refresh</span>
+              <span>Cuộc trò chuyện mới</span>
+            </button>
+          </header>
+
+          <!-- Messages Feed -->
+          <div id="chat-messages" class="flex-1 overflow-y-auto p-gutter-lg flex flex-col gap-gutter-md bg-light-surface/60" aria-live="polite">
+            <!-- Populated dynamically -->
+          </div>
+
+          <!-- Typing Indicator -->
+          <div id="typing-indicator" hidden class="px-gutter-lg py-2 bg-light-surface/60 border-t border-light-outline-variant/50 flex items-center gap-gutter-xs text-light-on-surface-variant font-label text-label-sm">
+            <span class="material-symbols-outlined text-body-md text-light-primary animate-pulse" aria-hidden="true">more_horiz</span>
+            <span>Shin đang soạn gợi ý film cho bạn...</span>
+          </div>
+
+          <!-- Chat Input Form -->
+          <form id="chat-form" class="p-gutter-md border-t border-light-outline-variant bg-light-surface-container-lowest flex items-center gap-gutter-sm">
+            <input id="chat-input" type="text" required autocomplete="off" placeholder="Nhắn Shin hỏi về cuộn film, ISO, giá hoặc giao hàng..." aria-label="Nhập tin nhắn tư vấn" class="flex-1 min-w-0 px-gutter-md py-3 rounded-full bg-light-surface border border-light-outline-variant font-body text-body-md text-light-on-surface focus:outline-none focus:border-light-primary focus-visible:ring-2 focus-visible:ring-light-primary">
+            <button type="submit" class="inline-flex items-center justify-center gap-1.5 px-gutter-lg py-3 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg whitespace-nowrap shrink-0 hover:opacity-90 active:scale-95 transition-transform duration-state-change ease-state-change">
+              <span>Gửi</span>
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">send</span>
+            </button>
+          </form>
+        </section>
+      </div>
+    </main>
+
+    <!-- Shared Footer -->
+    <footer class="bg-light-surface-container-lowest border-t border-light-outline-variant py-gutter-lg">
+      <div class="max-w-7xl mx-auto px-page-margin flex flex-col sm:flex-row items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="font-headline text-title-md text-light-primary">SHIN BÁN FILM</span>
+          <span class="font-body text-body-md text-light-on-surface-variant">• @Shinchan.filmm</span>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_CHAT_KEY = 'shinbanfilm_consult_chat';
+      const STORAGE_CART_KEY = 'shinbanfilm_cart';
+      const STORAGE_USER_KEY = 'shinbanfilm_current_user';
+
+      const FILMS = {
+        'kodak-gold-200': {
+          id: 'kodak-gold-200',
+          name: 'Kodak Gold 200',
+          price: 255000,
+          spec: 'ISO 200 • Vàng ấm rực rỡ',
+          img: 'images/kodak_gold_200.jpg',
+          detailPage: 'detail-kodak-gold.html'
+        },
+        'fuji-c200': {
+          id: 'fuji-c200',
+          name: 'Fuji C200',
+          price: 265000,
+          spec: 'ISO 200 • Xanh dịu trong trẻo',
+          img: 'images/fuji_c200.jpg',
+          detailPage: 'detail-fuji-c200.html'
+        },
+        'kodak-colorplus': {
+          id: 'kodak-colorplus',
+          name: 'Kodak ColorPlus',
+          price: 255000,
+          spec: 'ISO 200 • Vintage hoài niệm',
+          img: 'images/kodak_colorplus.jpg',
+          detailPage: 'detail-colorplus.html'
+        },
+        'fuji-c400': {
+          id: 'fuji-c400',
+          name: 'Fuji C400',
+          price: 285000,
+          spec: 'ISO 400 • Cà phê, thiếu sáng',
+          img: 'images/fuji_c400.jpg',
+          detailPage: 'detail-fuji-c400.html'
+        },
+        'kodak-ultramax': {
+          id: 'kodak-ultramax',
+          name: 'UltraMax 400',
+          price: 275000,
+          spec: 'ISO 400 • Đa dụng mọi lúc',
+          img: 'images/kodak_ultramax.jpg',
+          detailPage: 'detail-ultramax.html'
+        },
+        'rosfilm-400': {
+          id: 'rosfilm-400',
+          name: 'Rosfilm 400',
+          price: 205000,
+          spec: 'ISO 400 • Tự nhiên, hoài niệm nhẹ',
+          img: 'images/rosfilm_400.jpg',
+          detailPage: 'detail-rosfilm.html'
+        },
+        'yesstar-400': {
+          id: 'yesstar-400',
+          name: 'Yes!Star 400',
+          price: 275000,
+          spec: 'ISO 400 • Ấm hoài cổ, hạt rõ',
+          img: 'images/yesstar_400.jpg',
+          detailPage: 'detail-yesstar.html'
+        },
+        'instax-mini-rainbow': {
+          id: 'instax-mini-rainbow',
+          name: 'Instax Mini Rainbow',
+          price: 280000,
+          spec: 'Instax Mini • 10 tấm viền cầu vồng',
+          img: 'images/instax_mini_rainbow.jpg',
+          detailPage: 'detail-instax-rainbow.html'
+        },
+        'instax-mini-white': {
+          id: 'instax-mini-white',
+          name: 'Instax Mini Trắng (10 tấm)',
+          price: 225000,
+          spec: 'Instax Mini • 10 tấm viền trắng',
+          img: 'images/instax_mini_white.jpg',
+          detailPage: 'detail-instax-white.html'
+        },
+        'instax-mini-pink-lemonade': {
+          id: 'instax-mini-pink-lemonade',
+          name: 'Instax Mini Pink Lemonade',
+          price: 280000,
+          spec: 'Instax Mini • 10 tấm viền hồng',
+          img: 'images/instax_mini_pink_lemonade.jpg',
+          detailPage: 'detail-instax-pink.html'
+        },
+        'instax-mini-soft-lavender': {
+          id: 'instax-mini-soft-lavender',
+          name: 'Instax Mini Soft Lavender',
+          price: 280000,
+          spec: 'Instax Mini • 10 tấm viền tím',
+          img: 'images/instax_mini_soft_lavender.jpg',
+          detailPage: 'detail-instax-lavender.html'
+        },
+        'instax-mini-sprinkles': {
+          id: 'instax-mini-sprinkles',
+          name: 'Instax Mini Sprinkles',
+          price: 280000,
+          spec: 'Instax Mini • 10 tấm viền kẹo rắc',
+          img: 'images/instax_mini_sprinkles.jpg',
+          detailPage: 'detail-instax-sprinkles.html'
+        },
+        'instax-mini-mermaid-tail': {
+          id: 'instax-mini-mermaid-tail',
+          name: 'Instax Mini Mermaid Tail',
+          price: 280000,
+          spec: 'Instax Mini • 10 tấm viền đuôi cá',
+          img: 'images/instax_mini_mermaid_tail.jpg',
+          detailPage: 'detail-instax-mermaid.html'
+        },
+        'instax-mini-macaron': {
+          id: 'instax-mini-macaron',
+          name: 'Instax Mini Macaron',
+          price: 280000,
+          spec: 'Instax Mini • 10 tấm viền macaron',
+          img: 'images/instax_mini_macaron.jpg',
+          detailPage: 'detail-instax-macaron.html'
+        },
+        'instax-mini-white-20': {
+          id: 'instax-mini-white-20',
+          name: 'Instax Mini Trắng (20 tấm)',
+          price: 450000,
+          spec: 'Instax Mini • 20 tấm viền trắng',
+          img: 'images/instax_mini_white_20.jpg',
+          detailPage: 'detail-instax-white-20.html'
+        },
+        'instax-mini-photo-slide': {
+          id: 'instax-mini-photo-slide',
+          name: 'Instax Mini Photo Slide',
+          price: 275000,
+          spec: 'Instax Mini • 10 tấm viền slide',
+          img: 'images/instax_mini_photo_slide.jpg',
+          detailPage: 'detail-instax-photo-slide.html'
+        },
+        'yesstar-200': {
+          id: 'yesstar-200',
+          name: 'Yes!Star 200',
+          price: 265000,
+          spec: 'ISO 200 • Ấm nhẹ, hơi ngả vàng/đỏ',
+          img: 'images/yesstar_200.jpg',
+          detailPage: 'detail-yesstar-200.html'
+        },
+        'instax-mini-black': {
+          id: 'instax-mini-black',
+          name: 'Instax Mini Black Frame',
+          price: 275000,
+          spec: 'Instax Mini • 10 tấm viền đen',
+          img: 'images/instax_mini_black.jpg',
+          detailPage: 'detail-instax-black.html'
+        }
+      };
+
+      function formatVND(n) { return n.toLocaleString('vi-VN') + ' đ'; }
+
+      function getCurrentUser() {
+        try {
+          const raw = localStorage.getItem(STORAGE_USER_KEY);
+          return raw ? JSON.parse(raw) : null;
+        } catch {
+          return null;
+        }
+      }
+
+      function syncCartBadge() {
+        const badge = document.getElementById('cart-count-badge');
+        if (!badge) return;
+        try {
+          const saved = JSON.parse(localStorage.getItem(STORAGE_CART_KEY) || '[]');
+          const total = Array.isArray(saved) ? saved.reduce((s, i) => s + (i.qty || 0), 0) : 0;
+          badge.textContent = String(total);
+        } catch {
+          badge.textContent = '0';
+        }
+      }
+
+      function addFilmToCart(filmId) {
+        const film = FILMS[filmId];
+        if (!film) return false;
+        let items = [];
+        try {
+          const raw = JSON.parse(localStorage.getItem(STORAGE_CART_KEY) || '[]');
+          if (Array.isArray(raw)) {
+            items = raw.map((x) => ({ ...x, price: x.price < 1000 ? x.price * 1000 : x.price }));
+          }
+        } catch {
+          items = [];
+        }
+        const existing = items.find((i) => i.id === film.id);
+        const desiredQty = existing ? existing.qty + 1 : 1;
+        if (window.ShinStock && !window.ShinStock.canAdd(film.id, desiredQty)) return false;
+        if (existing) existing.qty += 1;
+        else items.push({ id: film.id, name: film.name, price: film.price, img: film.img, qty: 1 });
+        try {
+          localStorage.setItem(STORAGE_CART_KEY, JSON.stringify(items));
+        } catch {
+          // Ignore storage errors
+        }
+        syncCartBadge();
+        return true;
+      }
+
+      function getDefaultMessages() {
+        const user = getCurrentUser();
+        const greet = (user && user.name) ? `Chào ${user.name}!` : 'Chào bạn!';
+        return [
+          {
+            sender: 'shin',
+            text: `${greet} Mình là Shin đây ♡ Bạn đang dùng máy ảnh gì, hay thích chụp ở hoàn cảnh nào (nắng đẹp, quán cà phê, hay mới tập chơi)? Nhắn cho mình biết để mình chọn cuộn film chuẩn gu nha!`,
+            rolls: [],
+            time: getTimeLabel()
+          }
+        ];
+      }
+
+      function getTimeLabel() {
+        const now = new Date();
+        return now.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+      }
+
+      function readMessages() {
+        try {
+          const saved = JSON.parse(localStorage.getItem(STORAGE_CHAT_KEY) || 'null');
+          if (Array.isArray(saved) && saved.length > 0) return saved;
+        } catch {
+          // Ignore storage errors
+        }
+        return getDefaultMessages();
+      }
+
+      function saveMessages(msgs) {
+        try {
+          localStorage.setItem(STORAGE_CHAT_KEY, JSON.stringify(msgs));
+        } catch {
+          // Ignore storage errors
+        }
+      }
+
+      function buildReply(userText) {
+        const q = userText.toLowerCase();
+
+        if (q.includes('ship') || q.includes('vận chuyển') || q.includes('giao') || q.includes('phí') || q.includes('bảo quản') || q.includes('tủ')) {
+          return {
+            text: 'Phí vận chuyển toàn quốc nhà Shin là 15.000 đ/đơn nha! Đơn đặt hôm nay sẽ được gửi đi sớm từ Đà Nẵng. Khi chưa chụp tới, bạn để cuộn film trong hộp kín ở ngăn mát tủ lạnh giúp màu luôn ổn định nhé.',
+            rolls: []
+          };
+        }
+
+        if (q.includes('mới') || q.includes('tập') || q.includes('bắt đầu') || q.includes('dễ chụp')) {
+          return {
+            text: 'Nếu bạn mới tập chụp 35mm thì ISO 200 là dễ làm quen nhất! Bạn thích tông vàng nắng ấm chọn Kodak Gold 200, xanh dịu chọn Fuji C200, hoặc tươi tắn chọn Yes!Star 200 nhé:',
+            rolls: ['kodak-gold-200', 'fuji-c200', 'yesstar-200']
+          };
+        }
+
+        if (q.includes('instax') || q.includes('lấy liền') || q.includes('mini') || q.includes('rainbow') || q.includes('lavender') || q.includes('lemonade') || q.includes('sprinkle') || q.includes('mermaid') || q.includes('macaron') || q.includes('slide') || q.includes('black') || q.includes('đen') || q.includes('viền')) {
+          return {
+            text: 'Nhà Shin hiện có đủ 10 mẫu film chụp lấy liền Fujifilm Instax Mini (hộp 10 tấm và hộp đôi 20 tấm) cực xinh:',
+            rolls: ['instax-mini-white', 'instax-mini-white-20', 'instax-mini-black', 'instax-mini-rainbow', 'instax-mini-pink-lemonade', 'instax-mini-soft-lavender', 'instax-mini-sprinkles', 'instax-mini-mermaid-tail', 'instax-mini-macaron', 'instax-mini-photo-slide']
+          };
+        }
+
+        if (q.includes('cà phê') || q.includes('cafe') || q.includes('tối') || q.includes('đêm') || q.includes('trong nhà') || q.includes('thiếu sáng') || q.includes('âm u') || q.includes('400') || q.includes('rosfilm') || q.includes('yes')) {
+          return {
+            text: 'Chụp trong quán cà phê đèn vàng, chiều muộn hoặc trời âm u bạn nên dùng film ISO 400 để ảnh không bị rung nhòe. Nhà Shin có sẵn 4 dòng cực đa dụng:',
+            rolls: ['fuji-c400', 'kodak-ultramax', 'yesstar-400', 'rosfilm-400']
+          };
+        }
+
+        if (q.includes('vàng') || q.includes('nắng') || q.includes('biển') || q.includes('ấm') || q.includes('gold')) {
+          return {
+            text: 'Mê nắng vàng mật ong và chụp ngoài trời đi biển thì Kodak Gold 200 là chân ái luôn đó bạn! Lên màu da cực kỳ nịnh mắt:',
+            rolls: ['kodak-gold-200']
+          };
+        }
+
+        if (q.includes('cổ điển') || q.includes('vintage') || q.includes('hoài niệm') || q.includes('phố') || q.includes('colorplus')) {
+          return {
+            text: 'Để chụp phố xá, đời thường theo vibe vintage thập niên 90 thì Kodak ColorPlus 200 rất hợp luôn ạ:',
+            rolls: ['kodak-colorplus']
+          };
+        }
+
+        if (q.includes('xanh') || q.includes('chân dung') || q.includes('cây') || q.includes('trong trẻo') || q.includes('nhật') || q.includes('fuji') || q.includes('c200')) {
+          return {
+            text: 'Nếu bạn thích ánh xanh lá/xanh dương dịu nhẹ chuẩn Nhật để chụp chân dung ngoài trời và cây cối thì thử ngay Fuji C200 nhé:',
+            rolls: ['fuji-c200']
+          };
+        }
+
+        if (q.includes('giá') || q.includes('bao nhiêu') || q.includes('menu') || q.includes('tất cả') || q.includes('combo')) {
+          return {
+            text: 'Hiện nhà Shin có 18 dòng film 35mm & Instax Mini chính hãng giá từ 205.000 đ – 450.000 đ, phí ship đồng giá 15.000 đ. Bạn tham khảo nhanh bên dưới nhé:',
+            rolls: ['kodak-gold-200', 'fuji-c200', 'kodak-colorplus', 'fuji-c400', 'kodak-ultramax', 'rosfilm-400', 'yesstar-400', 'yesstar-200', 'instax-mini-white', 'instax-mini-white-20', 'instax-mini-black', 'instax-mini-rainbow', 'instax-mini-pink-lemonade', 'instax-mini-soft-lavender', 'instax-mini-sprinkles', 'instax-mini-mermaid-tail', 'instax-mini-macaron', 'instax-mini-photo-slide']
+          };
+        }
+
+        return {
+          text: 'Shin đã nhận được câu hỏi của bạn! Bạn có thể cho mình biết thêm bạn hay chụp ngoài trời nắng đẹp hay trong quán cà phê/buổi tối để mình chọn đúng ISO 200 hay 400, hoặc gọi nhanh 0932511086 để Shin tư vấn trực tiếp nhé ♡',
+          rolls: ['kodak-gold-200', 'fuji-c400']
+        };
+      }
+
+      let messages = readMessages();
+      const feedEl = document.getElementById('chat-messages');
+      const typingEl = document.getElementById('typing-indicator');
+      const formEl = document.getElementById('chat-form');
+      const inputEl = document.getElementById('chat-input');
+
+      function renderMessages() {
+        feedEl.innerHTML = '';
+        messages.forEach((msg) => {
+          const isShin = msg.sender === 'shin';
+          const wrapper = document.createElement('div');
+          wrapper.className = isShin ? 'flex items-start gap-gutter-sm max-w-[90%]' : 'flex items-end justify-end self-end max-w-[85%]';
+
+          if (isShin) {
+            const rollsHtml = (msg.rolls && msg.rolls.length > 0)
+              ? `<div class="mt-gutter-sm flex flex-col gap-gutter-xs">${msg.rolls.map((rid) => {
+                  const f = FILMS[rid];
+                  if (!f) return '';
+                  return `
+                    <div class="flex flex-wrap sm:flex-nowrap items-center justify-between gap-gutter-sm p-gutter-sm rounded-md bg-light-surface border border-light-outline-variant">
+                      <a href="${f.detailPage}" class="flex items-center gap-gutter-sm min-w-0 group">
+                        <img src="${f.img}" alt="${f.name}" class="w-11 h-11 rounded-sm object-cover shrink-0 border border-light-outline-variant">
+                        <div class="min-w-0">
+                          <p class="font-title text-body-md font-bold text-light-on-surface group-hover:text-light-primary truncate">${f.name}</p>
+                          <p class="font-label text-label-sm text-light-on-surface-variant">${f.spec} • <span class="text-light-primary font-bold">${formatVND(f.price)}</span></p>
+                        </div>
+                      </a>
+                      <div class="flex items-center gap-1.5 shrink-0">
+                        <a href="${f.detailPage}" class="px-2.5 py-1.5 rounded-full bg-light-surface-container-lowest border border-light-outline-variant font-label text-label-sm text-light-on-surface hover:bg-light-primary-container whitespace-nowrap">Chi tiết</a>
+                        <button type="button" data-chat-add="${f.id}" class="px-3 py-1.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm hover:opacity-90 whitespace-nowrap">Thêm giỏ</button>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}</div>`
+              : '';
+
+            wrapper.innerHTML = `
+              <div class="w-8 h-8 rounded-full overflow-hidden border border-light-outline-variant shrink-0 mt-1 bg-light-surface-container-lowest">
+                <img src="images/logo_shin.jpg" alt="Shin" class="w-full h-full object-cover">
+              </div>
+              <div class="flex flex-col gap-1">
+                <div class="p-gutter-md rounded-lg rounded-tl-sm bg-light-surface-container-lowest border border-light-outline-variant shadow-sm">
+                  <p class="msg-text font-body text-body-md text-light-on-surface"></p>
+                  ${rollsHtml}
+                </div>
+                <span class="font-label text-label-sm text-light-on-surface-variant ml-1">${msg.time || ''}</span>
+              </div>
+            `;
+            wrapper.querySelector('.msg-text').textContent = msg.text;
+          } else {
+            wrapper.innerHTML = `
+              <div class="flex flex-col items-end gap-1">
+                <div class="p-gutter-md rounded-lg rounded-tr-sm bg-light-primary text-light-on-primary shadow-sm">
+                  <p class="msg-text font-body text-body-md"></p>
+                </div>
+                <span class="font-label text-label-sm text-light-on-surface-variant mr-1">${msg.time || ''}</span>
+              </div>
+            `;
+            wrapper.querySelector('.msg-text').textContent = msg.text;
+          }
+          feedEl.appendChild(wrapper);
+        });
+        feedEl.scrollTop = feedEl.scrollHeight;
+      }
+
+      function sendUserMessage(text) {
+        const clean = text.trim();
+        if (!clean) return;
+        messages.push({ sender: 'user', text: clean, time: getTimeLabel() });
+        saveMessages(messages);
+        renderMessages();
+
+        typingEl.hidden = false;
+        feedEl.scrollTop = feedEl.scrollHeight;
+
+        setTimeout(() => {
+          typingEl.hidden = true;
+          const reply = buildReply(clean);
+          messages.push({
+            sender: 'shin',
+            text: reply.text,
+            rolls: reply.rolls,
+            time: getTimeLabel()
+          });
+          saveMessages(messages);
+          renderMessages();
+        }, 420);
+      }
+
+      formEl.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const val = inputEl.value;
+        inputEl.value = '';
+        sendUserMessage(val);
+      });
+
+      document.querySelectorAll('.quick-ask-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          sendUserMessage(btn.dataset.quickAsk);
+        });
+      });
+
+      document.getElementById('clear-chat-btn').addEventListener('click', () => {
+        messages = getDefaultMessages();
+        saveMessages(messages);
+        renderMessages();
+      });
+
+      feedEl.addEventListener('click', (e) => {
+        const addBtn = e.target.closest('[data-chat-add]');
+        if (!addBtn) return;
+        if (window.ShinAuth && !window.ShinAuth.requireAuth()) return;
+        if (!addFilmToCart(addBtn.dataset.chatAdd)) return;
+        const orig = addBtn.textContent;
+        addBtn.textContent = 'Đã thêm!';
+        setTimeout(() => { addBtn.textContent = orig; }, 1000);
+      });
+
+      window.addEventListener('shinbanfilm:cart-updated', syncCartBadge);
+
+      // Auth state sync
+      const navLoginBtn = document.getElementById('nav-login-btn');
+      const navLoginLabel = document.getElementById('nav-login-label');
+      const navLogoutBtn = document.getElementById('nav-logout-btn');
+
+      function renderAuthState() {
+        const user = getCurrentUser();
+        if (user && user.name) {
+          navLoginLabel.textContent = user.name;
+          navLoginLabel.classList.add('max-w-[110px]', 'truncate');
+          navLoginBtn.title = 'Tài khoản: ' + user.name;
+          navLogoutBtn.hidden = false;
+        } else {
+          navLoginLabel.textContent = 'Đăng nhập';
+          navLoginLabel.classList.remove('max-w-[110px]', 'truncate');
+          navLoginBtn.removeAttribute('title');
+          navLogoutBtn.hidden = true;
+        }
+      }
+
+      navLogoutBtn.addEventListener('click', () => {
+        try {
+          localStorage.removeItem(STORAGE_USER_KEY);
+        } catch {
+          // Ignore storage errors
+        }
+        renderAuthState();
+      });
+
+      renderAuthState();
+      syncCartBadge();
+      renderMessages();
+    })();
+  </script>
+  <script src="favorites.js"></script>
+</body>
+</html>

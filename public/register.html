@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Đăng Ký — Shin Bán Film</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-pink': '#F8567C',
+        'card-cream': '#FFF6E8',
+        'card-mint': '#E2F4EC',
+        'card-blush': '#FCE7F0',
+        'border-cocoa': '#7A5243',
+        'light-primary': '#B01D49',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#FFD9DD',
+        'light-on-primary-container': '#400013',
+        'light-secondary': '#964454',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FFECED',
+        'light-on-secondary-container': '#5B1727',
+        'light-tertiary': '#006B32',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#C4FFCC',
+        'light-on-tertiary-container': '#00210B',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FFF8F7',
+        'light-on-background': '#26181A',
+        'light-surface': '#FFF8F7',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#FFF0F1',
+        'light-surface-container': '#FFE9EA',
+        'light-surface-container-high': '#FCE2E4',
+        'light-surface-container-highest': '#F6DCDF',
+        'light-on-surface': '#26181A',
+        'light-on-surface-variant': '#594044',
+        'light-outline': '#8C7073',
+        'light-outline-variant': '#E0BEC2',
+        'dark-primary': '#FFB2BD',
+        'dark-on-primary': '#670024',
+        'dark-primary-container': '#900036',
+        'dark-on-primary-container': '#FFD9DD',
+        'dark-secondary': '#FFB2BD',
+        'dark-on-secondary': '#5B1727',
+        'dark-secondary-container': '#782D3D',
+        'dark-on-secondary-container': '#FFD9DD',
+        'dark-tertiary': '#64DE87',
+        'dark-on-tertiary': '#003918',
+        'dark-tertiary-container': '#005225',
+        'dark-on-tertiary-container': '#C4FFCC',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#1D1012',
+        'dark-on-background': '#F6DCDF',
+        'dark-surface': '#1D1012',
+        'dark-surface-container-lowest': '#170B0D',
+        'dark-surface-container-low': '#26181A',
+        'dark-surface-container': '#2A1C1E',
+        'dark-surface-container-high': '#352628',
+        'dark-surface-container-highest': '#413133',
+        'dark-on-surface': '#F6DCDF',
+        'dark-on-surface-variant': '#E0BEC2',
+        'dark-outline': '#A8898D',
+        'dark-outline-variant': '#594044',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '56px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Be Vietnam Pro"', 'sans-serif'],
+        'body': ['"Be Vietnam Pro"', 'sans-serif'],
+        'label': ['"Be Vietnam Pro"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '54px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '800' }],
+        'headline-lg': ['34px', { lineHeight: '42px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-sm': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'card-hover': '150ms',
+        'surface-enter': '250ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'card-hover': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'card-hover': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Be+Vietnam+Pro:wght@400;500;600;700&amp;family=Spline+Sans+Mono:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <main class="min-h-screen bg-light-surface-container-low flex flex-col items-center justify-center p-page-margin">
+    <div class="w-full max-w-md rounded-xl bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg md:p-gutter-xl flex flex-col gap-gutter-lg shadow-sm">
+      <div class="flex flex-col items-center text-center gap-gutter-sm">
+        <a href="index.html" aria-label="Về trang chủ Shin Bán Film" class="w-20 h-20 rounded-full overflow-hidden bg-light-surface-container-lowest border border-light-outline-variant focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary">
+          <img src="images/logo_shin.jpg" alt="Logo Shin Bán Film" class="w-full h-full object-cover">
+        </a>
+        <h1 class="font-display text-headline-lg-mobile md:text-headline-lg text-light-primary">
+          Đăng ký tài khoản
+        </h1>
+        <p class="font-body text-body-md text-light-on-surface-variant">
+          Tạo tài khoản để lưu thông tin giao hàng và đặt mua film nhà Shin.
+        </p>
+      </div>
+
+      <form id="register-form" class="flex flex-col gap-gutter-md">
+        <div class="flex flex-col gap-gutter-xs">
+          <label for="reg-name" class="font-label text-label-lg text-light-on-surface">Họ và tên</label>
+          <input id="reg-name" type="text" required autocomplete="name" class="px-gutter-md py-3 rounded-md bg-light-surface border border-light-outline-variant font-body text-body-md focus:outline-none focus:border-light-primary focus-visible:ring-2 focus-visible:ring-light-primary">
+        </div>
+
+        <div class="flex flex-col gap-gutter-xs">
+          <label for="reg-phone" class="font-label text-label-lg text-light-on-surface">Số điện thoại</label>
+          <input id="reg-phone" type="tel" required inputmode="numeric" maxlength="10" pattern="[0-9]{10}" title="Số điện thoại phải gồm đúng 10 chữ số" autocomplete="tel" class="px-gutter-md py-3 rounded-md bg-light-surface border border-light-outline-variant font-body text-body-md focus:outline-none focus:border-light-primary focus-visible:ring-2 focus-visible:ring-light-primary">
+          <p id="reg-phone-error" hidden class="font-body text-body-md text-light-error">Số điện thoại phải gồm đúng 10 chữ số.</p>
+        </div>
+
+        <div class="flex flex-col gap-gutter-xs">
+          <label for="reg-email" class="font-label text-label-lg text-light-on-surface">Email</label>
+          <input id="reg-email" type="email" required autocomplete="email" class="px-gutter-md py-3 rounded-md bg-light-surface border border-light-outline-variant font-body text-body-md focus:outline-none focus:border-light-primary focus-visible:ring-2 focus-visible:ring-light-primary">
+        </div>
+
+        <div class="flex flex-col gap-gutter-xs">
+          <label for="reg-pass" class="font-label text-label-lg text-light-on-surface">Mật khẩu</label>
+          <div class="relative">
+            <input id="reg-pass" type="password" required minlength="6" autocomplete="new-password" class="w-full pl-gutter-md pr-12 py-3 rounded-md bg-light-surface border border-light-outline-variant font-body text-body-md focus:outline-none focus:border-light-primary focus-visible:ring-2 focus-visible:ring-light-primary">
+            <button id="toggle-reg-pass-btn" type="button" aria-label="Hiện mật khẩu" class="absolute right-3 top-1/2 -translate-y-1/2 text-light-on-surface-variant hover:text-light-primary p-1">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">visibility</span>
+            </button>
+          </div>
+        </div>
+
+        <button type="submit" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:opacity-90 active:scale-95 transition-transform duration-state-change ease-state-change">
+          <span>Tạo tài khoản &amp; lưu thông tin</span>
+        </button>
+
+        <div id="register-notice" hidden class="p-gutter-sm rounded-md bg-card-mint border border-light-outline-variant text-center font-body text-body-md text-light-on-surface flex flex-col items-center gap-gutter-xs">
+          <span>Đăng ký thành công! Thông tin của bạn đã được lưu để mua film.</span>
+          <a href="index.html#menu" class="font-label text-label-lg text-light-primary hover:underline">Đi chọn film ngay →</a>
+        </div>
+
+        <p class="text-center font-body text-body-md text-light-on-surface-variant">
+          Đã có tài khoản?
+          <a href="login.html" class="font-label text-label-lg text-light-primary hover:underline ml-1">
+            Đăng nhập ngay
+          </a>
+        </p>
+      </form>
+
+      <div class="pt-gutter-md border-t border-light-outline-variant text-center">
+        <a href="index.html" class="font-label text-label-sm text-light-on-surface-variant hover:text-light-primary">
+          ← Quay về Trang chủ
+        </a>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      const STORAGE_ACCOUNTS_KEY = 'shinbanfilm_accounts';
+      const STORAGE_CURRENT_USER_KEY = 'shinbanfilm_current_user';
+
+      const rawNext = new URLSearchParams(window.location.search).get('next') || '';
+      const nextUrl = /^[a-z0-9_-]+\.html([?#].*)?$/i.test(rawNext) ? rawNext : '';
+      const switchLoginLink = document.querySelector('a[href="login.html"]');
+      if (switchLoginLink && nextUrl) {
+        switchLoginLink.href = 'login.html?next=' + encodeURIComponent(nextUrl);
+      }
+
+      const regPassInput = document.getElementById('reg-pass');
+      document.getElementById('toggle-reg-pass-btn').addEventListener('click', function () {
+        const isPass = regPassInput.type === 'password';
+        regPassInput.type = isPass ? 'text' : 'password';
+        this.setAttribute('aria-label', isPass ? 'Ẩn mật khẩu' : 'Hiện mật khẩu');
+        this.querySelector('.material-symbols-outlined').textContent = isPass ? 'visibility_off' : 'visibility';
+      });
+
+      function readAccounts() {
+        try {
+          return JSON.parse(localStorage.getItem(STORAGE_ACCOUNTS_KEY) || '[]');
+        } catch {
+          return [];
+        }
+      }
+
+      const regPhoneInput = document.getElementById('reg-phone');
+      const regPhoneError = document.getElementById('reg-phone-error');
+      regPhoneInput.addEventListener('input', () => {
+        regPhoneInput.value = regPhoneInput.value.replace(/\D/g, '').slice(0, 10);
+        if (regPhoneError) regPhoneError.hidden = true;
+      });
+
+      document.getElementById('register-form').addEventListener('submit', async function (e) {
+        e.preventDefault();
+        const name = document.getElementById('reg-name').value.trim();
+        const phone = regPhoneInput.value.trim();
+        if (!/^\d{10}$/.test(phone)) {
+          if (regPhoneError) regPhoneError.hidden = false;
+          regPhoneInput.focus();
+          return;
+        }
+        const email = document.getElementById('reg-email').value.trim();
+        const pass = regPassInput.value;
+
+        try {
+          await fetch('/api/auth/register', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name, phone, email, pass })
+          });
+        } catch {
+          // Ignore when running without backend
+        }
+
+        const accounts = readAccounts().filter(
+          (acc) => acc.email.toLowerCase() !== email.toLowerCase() && acc.phone !== phone
+        );
+        accounts.push({ name, phone, email, pass });
+
+        try {
+          localStorage.setItem(STORAGE_ACCOUNTS_KEY, JSON.stringify(accounts));
+          localStorage.setItem(STORAGE_CURRENT_USER_KEY, JSON.stringify({ name, email, phone }));
+        } catch {
+          // Ignore storage errors in restricted environments
+        }
+
+        const regNotice = document.getElementById('register-notice');
+        if (nextUrl) {
+          const noticeLink = regNotice.querySelector('a');
+          if (noticeLink) {
+            noticeLink.href = nextUrl;
+            noticeLink.textContent = 'Tiếp tục mua hàng ngay →';
+          }
+        }
+        regNotice.hidden = false;
+        if (nextUrl) {
+          setTimeout(() => { window.location.href = nextUrl; }, 700);
+        }
+      });
+    })();
+  </script>
+  <script src="favorites.js"></script>
+</body>
+</html>

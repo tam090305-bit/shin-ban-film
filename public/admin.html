@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Doanh Thu — Shin Bán Film Admin</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="/assets/tailwind-config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Be+Vietnam+Pro:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>[hidden] { display: none !important; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col bg-light-surface-container-low">
+    <div id="admin-header-host"></div>
+
+    <main class="flex-1 max-w-7xl w-full mx-auto px-page-margin py-gutter-xl">
+      <section id="admin-login-section" hidden></section>
+
+      <section id="admin-page-content" hidden class="flex flex-col gap-gutter-xl">
+        <!-- Title & Period Filter -->
+        <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+          <div>
+            <h1 class="font-headline text-headline-lg-mobile md:text-headline-lg text-light-on-surface">Thống kê Doanh thu</h1>
+            <p class="font-body text-body-md text-light-on-surface-variant">So sánh doanh thu theo 1 ngày, 7 ngày, 14 ngày, 30 ngày và theo dõi hiệu suất bán hàng.</p>
+          </div>
+          <div class="flex flex-wrap gap-2" role="group" aria-label="Chọn khoảng thời gian">
+            <button type="button" data-range="1d" class="range-btn px-4 py-2 rounded-full bg-light-surface-container-lowest border border-light-outline-variant font-label text-label-sm hover:bg-light-primary-container">1 ngày</button>
+            <button type="button" data-range="7d" class="range-btn px-4 py-2 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm">7 ngày</button>
+            <button type="button" data-range="14d" class="range-btn px-4 py-2 rounded-full bg-light-surface-container-lowest border border-light-outline-variant font-label text-label-sm hover:bg-light-primary-container">14 ngày</button>
+            <button type="button" data-range="30d" class="range-btn px-4 py-2 rounded-full bg-light-surface-container-lowest border border-light-outline-variant font-label text-label-sm hover:bg-light-primary-container">30 ngày</button>
+            <button type="button" data-range="all" class="range-btn px-4 py-2 rounded-full bg-light-surface-container-lowest border border-light-outline-variant font-label text-label-sm hover:bg-light-primary-container">Tất cả</button>
+          </div>
+        </div>
+
+        <!-- Error Banner -->
+        <div id="rev-error-banner" hidden class="p-gutter-md rounded-xl bg-light-error-container text-light-on-error-container font-label text-label-sm"></div>
+
+        <!-- 4 Period Comparison Cards (Click to filter) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md">
+          <button type="button" data-range="1d" class="period-card text-left p-gutter-lg rounded-xl bg-light-surface-container-lowest border border-light-outline-variant shadow-sm hover:border-light-primary transition-colors">
+            <div class="flex items-center justify-between">
+              <span class="font-label text-label-sm text-light-on-surface-variant">1 ngày (Hôm nay)</span>
+              <span class="material-symbols-outlined text-body-md text-light-primary" aria-hidden="true">today</span>
+            </div>
+            <p id="p-1d-rev" class="font-headline text-headline-sm text-light-primary mt-1 tabular-nums">0 đ</p>
+            <span id="p-1d-sub" class="font-body text-xs text-light-on-surface-variant">0 đơn • 0 cuộn</span>
+          </button>
+
+          <button type="button" data-range="7d" class="period-card text-left p-gutter-lg rounded-xl bg-card-cream border-2 border-light-primary shadow-sm transition-colors">
+            <div class="flex items-center justify-between">
+              <span class="font-label text-label-sm text-light-primary">7 ngày qua</span>
+              <span class="material-symbols-outlined text-body-md text-light-primary" aria-hidden="true">date_range</span>
+            </div>
+            <p id="p-7d-rev" class="font-headline text-headline-sm text-light-primary mt-1 tabular-nums">0 đ</p>
+            <span id="p-7d-sub" class="font-body text-xs text-light-on-surface-variant">0 đơn • 0 cuộn</span>
+          </button>
+
+          <button type="button" data-range="14d" class="period-card text-left p-gutter-lg rounded-xl bg-light-surface-container-lowest border border-light-outline-variant shadow-sm hover:border-light-primary transition-colors">
+            <div class="flex items-center justify-between">
+              <span class="font-label text-label-sm text-light-on-surface-variant">14 ngày qua</span>
+              <span class="material-symbols-outlined text-body-md text-light-primary" aria-hidden="true">calendar_month</span>
+            </div>
+            <p id="p-14d-rev" class="font-headline text-headline-sm text-light-primary mt-1 tabular-nums">0 đ</p>
+            <span id="p-14d-sub" class="font-body text-xs text-light-on-surface-variant">0 đơn • 0 cuộn</span>
+          </button>
+
+          <button type="button" data-range="30d" class="period-card text-left p-gutter-lg rounded-xl bg-light-surface-container-lowest border border-light-outline-variant shadow-sm hover:border-light-primary transition-colors">
+            <div class="flex items-center justify-between">
+              <span class="font-label text-label-sm text-light-on-surface-variant">30 ngày qua</span>
+              <span class="material-symbols-outlined text-body-md text-light-primary" aria-hidden="true">monitoring</span>
+            </div>
+            <p id="p-30d-rev" class="font-headline text-headline-sm text-light-primary mt-1 tabular-nums">0 đ</p>
+            <span id="p-30d-sub" class="font-body text-xs text-light-on-surface-variant">0 đơn • 0 cuộn</span>
+          </button>
+        </div>
+
+        <!-- Detailed KPIs for Selected Period -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md">
+          <div class="p-gutter-md rounded-xl bg-light-surface-container-lowest border border-light-outline-variant">
+            <span id="selected-period-label" class="font-label text-label-sm text-light-on-surface-variant">Tổng doanh thu (7 ngày)</span>
+            <p id="rev-total" class="font-headline text-title-md text-light-primary mt-1 tabular-nums">0 đ</p>
+            <span id="rev-orders-sub" class="font-body text-xs text-light-on-surface-variant">0 đơn hợp lệ</span>
+          </div>
+          <div class="p-gutter-md rounded-xl bg-light-surface-container-lowest border border-light-outline-variant">
+            <span class="font-label text-label-sm text-light-on-surface-variant">Đã thu tiền (Đã thanh toán)</span>
+            <p id="rev-paid" class="font-headline text-title-md text-light-tertiary mt-1 tabular-nums">0 đ</p>
+            <span id="rev-paid-pct" class="font-body text-xs text-light-on-surface-variant">0% tổng doanh thu</span>
+          </div>
+          <div class="p-gutter-md rounded-xl bg-light-surface-container-lowest border border-light-outline-variant">
+            <span class="font-label text-label-sm text-light-on-surface-variant">Chờ thu tiền / COD</span>
+            <p id="rev-unpaid" class="font-headline text-title-md text-light-on-surface mt-1 tabular-nums">0 đ</p>
+            <span class="font-body text-xs text-light-on-surface-variant">Đơn chưa xác nhận thu</span>
+          </div>
+          <div class="p-gutter-md rounded-xl bg-light-surface-container-lowest border border-light-outline-variant">
+            <span class="font-label text-label-sm text-light-on-surface-variant">Trung bình mỗi đơn</span>
+            <p id="rev-avg" class="font-headline text-title-md text-light-on-surface mt-1 tabular-nums">0 đ</p>
+            <span id="rev-items-sub" class="font-body text-xs text-light-on-surface-variant">0 sản phẩm đã bán</span>
+          </div>
+        </div>
+
+        <!-- Bar Chart + Payment & Status Breakdown -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+          <div class="lg:col-span-8 rounded-xl bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 id="chart-title" class="font-headline text-headline-sm">Biểu đồ doanh thu 7 ngày qua</h2>
+                <p id="chart-subtitle" class="font-body text-xs text-light-on-surface-variant">Rê chuột hoặc chạm vào từng cột để xem doanh thu và số đơn chi tiết.</p>
+              </div>
+              <div class="flex items-center gap-3 text-xs font-label">
+                <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded-sm bg-light-primary inline-block"></span> Tổng doanh thu</span>
+                <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded-sm bg-light-tertiary inline-block"></span> Đã thanh toán</span>
+              </div>
+            </div>
+
+            <!-- Vertical Bar Chart -->
+            <div id="vertical-chart" class="w-full overflow-x-auto pb-2"></div>
+
+            <!-- Daily Breakdown Table (only rows with orders) -->
+            <div class="border-t border-light-outline-variant pt-gutter-md">
+              <h3 id="timeline-table-title" class="font-label text-label-sm text-light-on-surface-variant mb-2">Chi tiết các mốc phát sinh đơn</h3>
+              <div id="timeline-table" class="max-h-60 overflow-y-auto"></div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-4 flex flex-col gap-gutter-lg">
+            <div class="rounded-xl bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+              <h2 class="font-headline text-headline-sm">Phương thức thanh toán</h2>
+              <div id="payment-breakdown" class="flex flex-col gap-3"></div>
+            </div>
+
+            <div class="rounded-xl bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+              <div class="flex items-center justify-between">
+                <h2 class="font-headline text-headline-sm">Trạng thái đơn</h2>
+                <a href="/admin-orders.html" class="font-label text-label-sm text-light-primary hover:underline">Quản lý đơn →</a>
+              </div>
+              <div id="status-breakdown" class="grid grid-cols-1 gap-2 text-body-md"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Top Products -->
+        <div class="rounded-xl bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between">
+            <h2 class="font-headline text-headline-sm">Top sản phẩm bán chạy</h2>
+            <a href="/admin-products.html" class="font-label text-label-sm text-light-primary hover:underline">Quản lý kho →</a>
+          </div>
+          <div id="top-products-list" class="overflow-x-auto"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/assets/admin-common.js"></script>
+  <script>
+    (function () {
+      const RANGE_TITLES = {
+        '1d': 'Hôm nay (1 ngày)',
+        '7d': '7 ngày qua',
+        '14d': '14 ngày qua',
+        '30d': '30 ngày qua',
+        'all': 'Toàn thời gian',
+      };
+
+      let currentRange = '7d';
+
+      function updatePeriodActiveUI() {
+        document.querySelectorAll('.range-btn').forEach((b) => {
+          const active = b.dataset.range === currentRange;
+          b.className = active
+            ? 'range-btn px-4 py-2 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm'
+            : 'range-btn px-4 py-2 rounded-full bg-light-surface-container-lowest border border-light-outline-variant font-label text-label-sm hover:bg-light-primary-container';
+        });
+
+        document.querySelectorAll('.period-card').forEach((card) => {
+          const active = card.dataset.range === currentRange;
+          card.className = active
+            ? 'period-card text-left p-gutter-lg rounded-xl bg-card-cream border-2 border-light-primary shadow-sm transition-colors'
+            : 'period-card text-left p-gutter-lg rounded-xl bg-light-surface-container-lowest border border-light-outline-variant shadow-sm hover:border-light-primary transition-colors';
+        });
+      }
+
+      function renderVerticalChart(timeline) {
+        const host = document.getElementById('vertical-chart');
+        if (!timeline || timeline.length === 0) {
+          host.innerHTML = '<p class="text-body-md text-light-on-surface-variant py-8 text-center">Chưa có dữ liệu biểu đồ.</p>';
+          return;
+        }
+
+        const maxRev = Math.max(...timeline.map((t) => t.revenue || 0), 1);
+        const minColW = timeline.length > 20 ? 'min-w-[26px]' : 'min-w-[38px]';
+        const showEvery = timeline.length > 16 ? 2 : 1;
+
+        const cols = timeline
+          .map((t, idx) => {
+            const totalH = t.revenue > 0 ? Math.max(8, Math.round((t.revenue / maxRev) * 140)) : 3;
+            const paidH = t.paid_revenue > 0 ? Math.max(4, Math.round((t.paid_revenue / maxRev) * 140)) : 0;
+            const labelText = idx % showEvery === 0 || idx === timeline.length - 1 ? t.label : '';
+            const tooltip = `${t.full_label}: ${ShinAdmin.formatVND(t.revenue)} (${t.orders_count} đơn, đã thu ${ShinAdmin.formatVND(t.paid_revenue)})`;
+
+            return `
+              <div class="flex-1 ${minColW} flex flex-col items-center gap-1 group" title="${ShinAdmin.escapeHtml(tooltip)}">
+                <span class="text-[10px] font-label text-light-primary opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap tabular-nums">
+                  ${t.revenue > 0 ? Math.round(t.revenue / 1000) + 'k' : '0'}
+                </span>
+                <div class="w-full max-w-[26px] h-[144px] flex items-end justify-center relative bg-light-surface-container-low rounded-t-md overflow-hidden">
+                  <div class="w-full rounded-t-md ${t.revenue > 0 ? 'bg-light-primary/80 group-hover:bg-light-primary' : 'bg-light-outline-variant/40'} transition-all" style="height:${totalH}px"></div>
+                  ${paidH > 0 ? `<div class="w-full rounded-t-md bg-light-tertiary absolute bottom-0 left-0" style="height:${paidH}px"></div>` : ''}
+                </div>
+                <span class="text-[10px] font-label text-light-on-surface-variant whitespace-nowrap h-4">${labelText}</span>
+              </div>
+            `;
+          })
+          .join('');
+
+        host.innerHTML = `<div class="flex items-end gap-1.5 pt-2 min-w-[520px]">${cols}</div>`;
+      }
+
+      function renderTimelineTable(timeline) {
+        const host = document.getElementById('timeline-table');
+        const activeRows = (timeline || []).filter((t) => t.orders_count > 0 || t.revenue > 0).reverse();
+        if (activeRows.length === 0) {
+          host.innerHTML = '<p class="text-sm text-light-on-surface-variant py-3">Chưa có đơn hàng nào trong khoảng thời gian này.</p>';
+          return;
+        }
+        const rowsHtml = activeRows
+          .map(
+            (r) => `
+            <tr class="border-b border-light-outline-variant/50 text-sm">
+              <td class="py-2 pr-3 font-label">${ShinAdmin.escapeHtml(r.full_label)}</td>
+              <td class="py-2 px-3 text-center tabular-nums">${r.orders_count}</td>
+              <td class="py-2 px-3 text-right text-light-tertiary tabular-nums">${ShinAdmin.formatVND(r.paid_revenue)}</td>
+              <td class="py-2 pl-3 text-right font-label text-light-primary tabular-nums">${ShinAdmin.formatVND(r.revenue)}</td>
+            </tr>`
+          )
+          .join('');
+        host.innerHTML = `
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-light-outline-variant text-xs text-light-on-surface-variant">
+                <th class="py-1.5 pr-3">Thời gian</th>
+                <th class="py-1.5 px-3 text-center">Số đơn</th>
+                <th class="py-1.5 px-3 text-right">Đã thu</th>
+                <th class="py-1.5 pl-3 text-right">Tổng doanh thu</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        `;
+      }
+
+      async function loadRevenue() {
+        const errBanner = document.getElementById('rev-error-banner');
+        errBanner.hidden = true;
+        updatePeriodActiveUI();
+
+        try {
+          const data = await ShinAdmin.apiJson(`/api/admin/revenue?range=${encodeURIComponent(currentRange)}`);
+
+          // Update 4 comparison cards
+          for (const key of ['1d', '7d', '14d', '30d']) {
+            const p = data.periods?.[key] || { revenue: 0, orders_count: 0, items_sold: 0 };
+            document.getElementById(`p-${key}-rev`).textContent = ShinAdmin.formatVND(p.revenue);
+            document.getElementById(`p-${key}-sub`).textContent = `${p.orders_count} đơn • ${p.items_sold} sản phẩm`;
+          }
+
+          // Update selected period KPIs
+          const s = data.summary;
+          const label = RANGE_TITLES[currentRange] || currentRange;
+          document.getElementById('selected-period-label').textContent = `Tổng doanh thu (${label})`;
+          document.getElementById('chart-title').textContent = currentRange === '1d'
+            ? 'Doanh thu hôm nay theo từng giờ'
+            : `Biểu đồ doanh thu (${label})`;
+
+          document.getElementById('rev-total').textContent = ShinAdmin.formatVND(s.total_revenue);
+          document.getElementById('rev-orders-sub').textContent = `${s.valid_orders} đơn hợp lệ (${s.cancelled_orders} đơn hủy)`;
+          document.getElementById('rev-paid').textContent = ShinAdmin.formatVND(s.paid_revenue);
+          const paidPct = s.total_revenue > 0 ? Math.round((s.paid_revenue / s.total_revenue) * 100) : 0;
+          document.getElementById('rev-paid-pct').textContent = `${paidPct}% tổng doanh thu`;
+          document.getElementById('rev-unpaid').textContent = ShinAdmin.formatVND(s.unpaid_revenue);
+          document.getElementById('rev-avg').textContent = ShinAdmin.formatVND(s.avg_order_value);
+          document.getElementById('rev-items-sub').textContent = `${s.total_items_sold} sản phẩm đã bán`;
+
+          renderVerticalChart(data.timeline);
+          renderTimelineTable(data.timeline);
+
+          // Payment breakdown
+          const payBox = document.getElementById('payment-breakdown');
+          const qr = data.by_payment.vietqr;
+          const cod = data.by_payment.cod;
+          const totalPayRev = (qr.revenue || 0) + (cod.revenue || 0);
+          const qrPct = totalPayRev > 0 ? Math.round((qr.revenue / totalPayRev) * 100) : 0;
+          const codPct = totalPayRev > 0 ? 100 - qrPct : 0;
+          payBox.innerHTML = `
+            <div class="p-3 rounded-lg bg-card-cream border border-light-outline-variant flex flex-col gap-1.5">
+              <div class="flex items-center justify-between">
+                <span class="font-label text-label-sm">Chuyển khoản VietQR</span>
+                <span class="font-headline text-title-md text-light-primary tabular-nums">${ShinAdmin.formatVND(qr.revenue)}</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-light-surface-container overflow-hidden">
+                <div class="h-full bg-light-primary" style="width:${qrPct}%"></div>
+              </div>
+              <span class="text-xs text-light-on-surface-variant">${qr.count} đơn (${qrPct}%)</span>
+            </div>
+            <div class="p-3 rounded-lg bg-card-mint border border-light-outline-variant flex flex-col gap-1.5">
+              <div class="flex items-center justify-between">
+                <span class="font-label text-label-sm">Thanh toán khi nhận (COD)</span>
+                <span class="font-headline text-title-md text-light-tertiary tabular-nums">${ShinAdmin.formatVND(cod.revenue)}</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-light-surface-container overflow-hidden">
+                <div class="h-full bg-light-tertiary" style="width:${codPct}%"></div>
+              </div>
+              <span class="text-xs text-light-on-surface-variant">${cod.count} đơn (${codPct}%)</span>
+            </div>
+          `;
+
+          // Status breakdown
+          const st = data.by_status;
+          document.getElementById('status-breakdown').innerHTML = `
+            <div class="p-2.5 rounded-md bg-light-surface border border-light-outline-variant flex justify-between"><span>Chờ xác nhận</span><strong class="tabular-nums">${st.pending}</strong></div>
+            <div class="p-2.5 rounded-md bg-light-surface border border-light-outline-variant flex justify-between"><span>Đã xác nhận</span><strong class="tabular-nums">${st.confirmed}</strong></div>
+            <div class="p-2.5 rounded-md bg-light-surface border border-light-outline-variant flex justify-between"><span>Đang giao hàng</span><strong class="tabular-nums">${st.shipping}</strong></div>
+            <div class="p-2.5 rounded-md bg-card-mint border border-light-outline-variant flex justify-between"><span>Hoàn thành</span><strong class="tabular-nums text-light-tertiary">${st.completed}</strong></div>
+            <div class="p-2.5 rounded-md bg-light-error-container/40 border border-light-outline-variant flex justify-between"><span>Đã hủy</span><strong class="tabular-nums text-light-error">${st.cancelled}</strong></div>
+          `;
+
+          // Top products
+          const topBox = document.getElementById('top-products-list');
+          if (!data.top_products || data.top_products.length === 0) {
+            topBox.innerHTML = '<p class="text-body-md text-light-on-surface-variant py-6 text-center">Chưa có sản phẩm nào được bán trong khoảng thời gian này.</p>';
+          } else {
+            const totalTopRev = Math.max(s.total_revenue || 0, 1);
+            const rows = data.top_products
+              .map((p, idx) => {
+                const share = Math.round((p.revenue / totalTopRev) * 100);
+                return `
+                  <tr class="border-b border-light-outline-variant/60">
+                    <td class="py-3 px-2 font-label text-light-on-surface-variant">#${idx + 1}</td>
+                    <td class="py-3 px-2">
+                      <div class="flex items-center gap-2.5">
+                        <img src="${ShinAdmin.escapeHtml(p.image_url)}" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src='/images/kodak_gold_200.jpg';}" alt="" class="w-9 h-9 rounded-sm object-contain bg-white border border-light-outline-variant shrink-0">
+                        <span class="font-title text-light-on-surface">${ShinAdmin.escapeHtml(p.product_name)}</span>
+                      </div>
+                    </td>
+                    <td class="py-3 px-2 text-center font-label tabular-nums">${p.qty_sold}</td>
+                    <td class="py-3 px-2 text-center font-label text-xs text-light-on-surface-variant tabular-nums">${share}%</td>
+                    <td class="py-3 px-2 text-right font-headline text-light-primary tabular-nums">${ShinAdmin.formatVND(p.revenue)}</td>
+                  </tr>`;
+              })
+              .join('');
+            topBox.innerHTML = `
+              <table class="w-full text-left border-collapse text-body-md">
+                <thead>
+                  <tr class="border-b border-light-outline-variant text-label-sm text-light-on-surface-variant">
+                    <th class="py-2 px-2">Hạng</th>
+                    <th class="py-2 px-2">Sản phẩm</th>
+                    <th class="py-2 px-2 text-center">Số lượng bán</th>
+                    <th class="py-2 px-2 text-center">Tỷ trọng</th>
+                    <th class="py-2 px-2 text-right">Doanh thu</th>
+                  </tr>
+                </thead>
+                <tbody>${rows}</tbody>
+              </table>
+            `;
+          }
+        } catch (err) {
+          errBanner.textContent = 'Không thể tải dữ liệu doanh thu: ' + err.message + ' (Hãy đảm bảo bạn đã khởi động lại npm start).';
+          errBanner.hidden = false;
+        }
+      }
+
+      document.querySelectorAll('.range-btn, .period-card').forEach((el) => {
+        el.addEventListener('click', () => {
+          currentRange = el.dataset.range;
+          loadRevenue();
+        });
+      });
+
+      ShinAdmin.init('revenue', loadRevenue);
+    })();
+  </script>
+</body>
+</html>

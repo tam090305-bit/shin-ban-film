@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Đơn Hàng — Shin Bán Film Admin</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="/assets/tailwind-config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Be+Vietnam+Pro:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>[hidden] { display: none !important; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col bg-light-surface-container-low">
+    <div id="admin-header-host"></div>
+
+    <main class="flex-1 max-w-7xl w-full mx-auto px-page-margin py-gutter-xl">
+      <section id="admin-login-section" hidden></section>
+
+      <section id="admin-page-content" hidden class="flex flex-col gap-gutter-lg">
+        <div class="flex flex-wrap items-end justify-between gap-gutter-md">
+          <div>
+            <h1 class="font-headline text-headline-lg-mobile md:text-headline-lg text-light-on-surface">Quản lý Đơn hàng</h1>
+            <p id="orders-subtitle" class="font-body text-body-md text-light-on-surface-variant">Xem chi tiết đơn, cập nhật trạng thái giao hàng và xác nhận thanh toán.</p>
+          </div>
+          <button id="refresh-orders-btn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full border border-light-outline-variant bg-light-surface-container-lowest hover:bg-light-primary-container font-label text-label-sm">
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">refresh</span>
+            <span>Làm mới</span>
+          </button>
+        </div>
+
+        <!-- Search & Filter Bar -->
+        <div class="rounded-xl bg-light-surface-container-lowest border border-light-outline-variant p-gutter-md shadow-sm flex flex-wrap items-center gap-gutter-md">
+          <input id="order-search-input" type="search" placeholder="Tìm theo mã đơn (SHIN-...), tên khách hoặc SĐT..." class="flex-1 min-w-[220px] px-4 py-2.5 rounded-full bg-light-surface border border-light-outline-variant text-body-md">
+          <select id="order-status-filter" class="rounded-full bg-light-surface border border-light-outline-variant px-4 py-2.5 text-body-md">
+            <option value="all">Tất cả trạng thái</option>
+            <option value="pending">Chờ xác nhận</option>
+            <option value="confirmed">Đã xác nhận</option>
+            <option value="shipping">Đang giao hàng</option>
+            <option value="completed">Hoàn thành</option>
+            <option value="cancelled">Đã hủy</option>
+          </select>
+        </div>
+
+        <!-- Orders List -->
+        <div id="admin-orders-list" class="flex flex-col gap-gutter-md"></div>
+
+        <!-- Pagination -->
+        <div id="orders-pagination" class="flex justify-center gap-2"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/assets/admin-common.js"></script>
+  <script>
+    (function () {
+      const PAGE_SIZE = 8;
+      let allOrders = [];
+      let currentPage = 1;
+
+      const STATUS_BADGES = {
+        pending: 'bg-card-cream text-light-on-surface',
+        confirmed: 'bg-light-primary-container text-light-on-primary-container',
+        shipping: 'bg-card-blush text-light-primary',
+        completed: 'bg-light-tertiary-container text-light-on-tertiary-container',
+        cancelled: 'bg-light-error-container text-light-on-error-container',
+      };
+
+      const STATUS_TEXT = {
+        pending: 'Chờ xác nhận',
+        confirmed: 'Đã xác nhận',
+        shipping: 'Đang giao',
+        completed: 'Hoàn thành',
+        cancelled: 'Đã hủy',
+      };
+
+      function renderOrders() {
+        const list = document.getElementById('admin-orders-list');
+        const pager = document.getElementById('orders-pagination');
+        const sub = document.getElementById('orders-subtitle');
+        sub.textContent = `Tổng ${allOrders.length} đơn hàng khớp bộ lọc.`;
+
+        const totalPages = Math.max(1, Math.ceil(allOrders.length / PAGE_SIZE));
+        currentPage = Math.min(Math.max(1, currentPage), totalPages);
+        const start = (currentPage - 1) * PAGE_SIZE;
+        const pageItems = allOrders.slice(start, start + PAGE_SIZE);
+
+        if (pageItems.length === 0) {
+          list.innerHTML = '<div class="rounded-xl bg-light-surface-container-lowest border border-light-outline-variant p-gutter-xl text-center text-body-md text-light-on-surface-variant">Chưa có đơn hàng nào khớp bộ lọc.</div>';
+          pager.innerHTML = '';
+          return;
+        }
+
+        list.innerHTML = pageItems
+          .map((o) => {
+            const itemsRows = (o.items || [])
+              .map((i) => `<li class="flex justify-between text-sm py-0.5"><span>${ShinAdmin.escapeHtml(i.product_name)} × <strong>${i.quantity}</strong></span><span class="tabular-nums">${ShinAdmin.formatVND(i.line_total)}</span></li>`)
+              .join('');
+
+            return `
+              <article class="rounded-xl bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg shadow-sm flex flex-col gap-3">
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-light-outline-variant">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="font-headline text-title-md text-light-primary">#${ShinAdmin.escapeHtml(o.order_code)}</span>
+                    <span class="px-3 py-0.5 rounded-full font-label text-xs ${STATUS_BADGES[o.order_status] || ''}">${STATUS_TEXT[o.order_status] || o.order_status}</span>
+                    <span class="px-3 py-0.5 rounded-full font-label text-xs ${o.payment_status === 'paid' ? 'bg-light-tertiary-container text-light-on-tertiary-container' : 'bg-light-surface border border-light-outline-variant'}">
+                      ${o.payment_status === 'paid' ? 'Đã thanh toán' : 'Chưa thanh toán'}
+                    </span>
+                  </div>
+                  <div class="text-right">
+                    <span class="font-headline text-title-md text-light-primary tabular-nums">${ShinAdmin.formatVND(o.total)}</span>
+                    <p class="font-label text-xs text-light-on-surface-variant">${new Date(o.created_at).toLocaleString('vi-VN')}</p>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+                  <div class="lg:col-span-7 flex flex-col gap-1 text-body-md">
+                    <p><strong>Khách hàng:</strong> ${ShinAdmin.escapeHtml(o.customer_name)} • <a href="tel:${ShinAdmin.escapeHtml(o.customer_phone)}" class="text-light-primary underline">${ShinAdmin.escapeHtml(o.customer_phone)}</a></p>
+                    <p><strong>Địa chỉ:</strong> ${ShinAdmin.escapeHtml(o.shipping_address)}</p>
+                    <p><strong>Thanh toán:</strong> ${o.payment_method === 'vietqr' ? 'Chuyển khoản VietQR' : 'COD'} • <strong>Gmail:</strong> ${o.email_sent ? '<span class="text-light-tertiary font-label">Đã gửi</span>' : `<span class="text-light-error">${ShinAdmin.escapeHtml(o.email_error || 'Chưa gửi')}</span>`}</p>
+                    ${o.note ? `<p><strong>Ghi chú:</strong> ${ShinAdmin.escapeHtml(o.note)}</p>` : ''}
+                  </div>
+
+                  <div class="lg:col-span-5 p-3 rounded-lg bg-card-cream border border-light-outline-variant">
+                    <p class="font-label text-xs text-light-on-surface-variant mb-1">Chi tiết sản phẩm (ship ${ShinAdmin.formatVND(o.shipping_fee)}):</p>
+                    <ul class="divide-y divide-light-outline-variant/40">${itemsRows}</ul>
+                  </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-3 pt-2 border-t border-light-outline-variant/70">
+                  <label class="text-xs font-label flex items-center gap-2">
+                    <span>Trạng thái đơn:</span>
+                    <select data-order-status="${o.id}" class="rounded-full bg-light-surface border border-light-outline-variant px-3 py-1.5 text-sm">
+                      <option value="pending" ${o.order_status === 'pending' ? 'selected' : ''}>Chờ xác nhận</option>
+                      <option value="confirmed" ${o.order_status === 'confirmed' ? 'selected' : ''}>Đã xác nhận</option>
+                      <option value="shipping" ${o.order_status === 'shipping' ? 'selected' : ''}>Đang giao hàng</option>
+                      <option value="completed" ${o.order_status === 'completed' ? 'selected' : ''}>Hoàn thành</option>
+                      <option value="cancelled" ${o.order_status === 'cancelled' ? 'selected' : ''}>Đã hủy (hoàn kho)</option>
+                    </select>
+                  </label>
+                  <label class="text-xs font-label flex items-center gap-2">
+                    <span>Thanh toán:</span>
+                    <select data-payment-status="${o.id}" class="rounded-full bg-light-surface border border-light-outline-variant px-3 py-1.5 text-sm">
+                      <option value="unpaid" ${o.payment_status === 'unpaid' ? 'selected' : ''}>Chưa thanh toán</option>
+                      <option value="paid" ${o.payment_status === 'paid' ? 'selected' : ''}>Đã thanh toán</option>
+                    </select>
+                  </label>
+                </div>
+              </article>
+            `;
+          })
+          .join('');
+
+        if (totalPages <= 1) {
+          pager.innerHTML = '';
+        } else {
+          let html = '';
+          for (let p = 1; p <= totalPages; p++) {
+            const cls = p === currentPage
+              ? 'w-9 h-9 rounded-full bg-light-primary text-light-on-primary font-label text-sm'
+              : 'w-9 h-9 rounded-full bg-light-surface-container-lowest border border-light-outline-variant font-label text-sm hover:bg-light-primary-container';
+            html += `<button type="button" data-page="${p}" class="${cls}">${p}</button>`;
+          }
+          pager.innerHTML = html;
+        }
+      }
+
+      async function loadOrders(resetPage) {
+        if (resetPage) currentPage = 1;
+        const status = document.getElementById('order-status-filter').value;
+        const q = document.getElementById('order-search-input').value.trim();
+        const data = await ShinAdmin.apiJson(`/api/admin/orders?status=${encodeURIComponent(status)}&q=${encodeURIComponent(q)}`);
+        allOrders = data.orders || [];
+        renderOrders();
+      }
+
+      let searchTimer;
+      document.getElementById('order-search-input').addEventListener('input', () => {
+        clearTimeout(searchTimer);
+        searchTimer = setTimeout(() => loadOrders(true), 220);
+      });
+      document.getElementById('order-status-filter').addEventListener('change', () => loadOrders(true));
+      document.getElementById('refresh-orders-btn').addEventListener('click', () => loadOrders(false));
+
+      document.getElementById('orders-pagination').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-page]');
+        if (!btn) return;
+        currentPage = Number(btn.dataset.page);
+        renderOrders();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+
+      document.getElementById('admin-orders-list').addEventListener('change', async (e) => {
+        const statusSel = e.target.closest('[data-order-status]');
+        const paySel = e.target.closest('[data-payment-status]');
+        try {
+          if (statusSel) {
+            await ShinAdmin.apiJson(`/api/admin/orders/${statusSel.dataset.orderStatus}`, {
+              method: 'PATCH',
+              body: JSON.stringify({ order_status: statusSel.value }),
+            });
+          }
+          if (paySel) {
+            await ShinAdmin.apiJson(`/api/admin/orders/${paySel.dataset.paymentStatus}`, {
+              method: 'PATCH',
+              body: JSON.stringify({ payment_status: paySel.value }),
+            });
+          }
+          await loadOrders(false);
+        } catch (err) {
+          alert(err.message);
+          await loadOrders(false);
+        }
+      });
+
+      ShinAdmin.init('orders', () => loadOrders(true));
+    })();
+  </script>
+</body>
+</html>

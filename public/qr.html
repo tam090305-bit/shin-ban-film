@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Thanh Toán QR — Shin Bán Film</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-pink': '#F8567C',
+        'card-cream': '#FFF6E8',
+        'card-mint': '#E2F4EC',
+        'card-blush': '#FCE7F0',
+        'border-cocoa': '#7A5243',
+        'light-primary': '#B01D49',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#FFD9DD',
+        'light-on-primary-container': '#400013',
+        'light-secondary': '#964454',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FFECED',
+        'light-on-secondary-container': '#5B1727',
+        'light-tertiary': '#006B32',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#C4FFCC',
+        'light-on-tertiary-container': '#00210B',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FFF8F7',
+        'light-on-background': '#26181A',
+        'light-surface': '#FFF8F7',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#FFF0F1',
+        'light-surface-container': '#FFE9EA',
+        'light-surface-container-high': '#FCE2E4',
+        'light-surface-container-highest': '#F6DCDF',
+        'light-on-surface': '#26181A',
+        'light-on-surface-variant': '#594044',
+        'light-outline': '#8C7073',
+        'light-outline-variant': '#E0BEC2',
+        'dark-primary': '#FFB2BD',
+        'dark-on-primary': '#670024',
+        'dark-primary-container': '#900036',
+        'dark-on-primary-container': '#FFD9DD',
+        'dark-secondary': '#FFB2BD',
+        'dark-on-secondary': '#5B1727',
+        'dark-secondary-container': '#782D3D',
+        'dark-on-secondary-container': '#FFD9DD',
+        'dark-tertiary': '#64DE87',
+        'dark-on-tertiary': '#003918',
+        'dark-tertiary-container': '#005225',
+        'dark-on-tertiary-container': '#C4FFCC',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#1D1012',
+        'dark-on-background': '#F6DCDF',
+        'dark-surface': '#1D1012',
+        'dark-surface-container-lowest': '#170B0D',
+        'dark-surface-container-low': '#26181A',
+        'dark-surface-container': '#2A1C1E',
+        'dark-surface-container-high': '#352628',
+        'dark-surface-container-highest': '#413133',
+        'dark-on-surface': '#F6DCDF',
+        'dark-on-surface-variant': '#E0BEC2',
+        'dark-outline': '#A8898D',
+        'dark-outline-variant': '#594044',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '56px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Be Vietnam Pro"', 'sans-serif'],
+        'body': ['"Be Vietnam Pro"', 'sans-serif'],
+        'label': ['"Be Vietnam Pro"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '54px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '800' }],
+        'headline-lg': ['34px', { lineHeight: '42px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-sm': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'card-hover': '150ms',
+        'surface-enter': '250ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'card-hover': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'card-hover': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Be+Vietnam+Pro:wght@400;500;600;700&amp;family=Spline+Sans+Mono:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col bg-light-surface-container-low">
+
+    <!-- Minimal Checkout Header -->
+    <header class="bg-light-surface-container-lowest border-b border-light-outline-variant">
+      <div class="max-w-5xl mx-auto px-page-margin py-gutter-md flex items-center justify-between gap-gutter-md">
+        <a href="index.html" class="flex items-center gap-3 shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary rounded-full pr-2">
+          <div class="w-11 h-11 rounded-full overflow-hidden bg-light-surface-container-lowest border border-light-outline-variant shrink-0">
+            <img src="images/logo_shin.jpg" alt="Logo Shin Bán Film" class="w-full h-full object-cover">
+          </div>
+          <div class="flex flex-col">
+            <span class="font-headline text-title-md sm:text-headline-sm text-light-primary leading-tight whitespace-nowrap">SHIN BÁN FILM</span>
+            <span class="font-label text-label-sm text-light-on-surface-variant whitespace-nowrap">Thanh toán chuyển khoản VietQR</span>
+          </div>
+        </a>
+
+        <a href="checkout.html" class="inline-flex items-center gap-1.5 font-label text-label-lg text-light-on-surface-variant hover:text-light-primary whitespace-nowrap transition-colors">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+          <span>Quay lại đơn hàng</span>
+        </a>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-5xl w-full mx-auto px-page-margin py-gutter-xl flex items-center justify-center">
+      <div class="w-full rounded-xl bg-light-surface-container-lowest border border-light-outline-variant shadow-sm p-gutter-lg md:p-gutter-xl grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+
+        <!-- Left: QR Code Frame -->
+        <div class="lg:col-span-5 flex flex-col items-center gap-gutter-md p-gutter-lg rounded-lg bg-card-blush border border-light-outline-variant text-center">
+          <span class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-lowest font-label text-label-sm text-light-primary">
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">qr_code_2</span>
+            <span>VIETQR • NAPAS 24/7</span>
+          </span>
+
+          <div class="p-gutter-md rounded-lg bg-light-surface-container-lowest border border-light-outline-variant shadow-sm cursor-pointer hover:shadow-md transition-shadow focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary" id="qr-box" role="button" tabindex="0" title="Nhấn nếu bạn muốn chuyển sang trang thành công ngay">
+            <img id="qr-image" src="images/vietqr_shin.jpg" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src='images/vietqr_shin.jpg';}" alt="Mã QR VietQR MB Bank NGUYEN THANH TAM 0932511086" class="w-56 h-56 object-contain bg-white rounded-md">
+          </div>
+        </div>
+
+        <!-- Right: Bank Info -->
+        <div class="lg:col-span-7 flex flex-col gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <h1 class="font-headline text-headline-lg-mobile md:text-headline-lg text-light-on-surface">
+              Quét mã để thanh toán
+            </h1>
+            <p class="font-body text-body-md text-light-on-surface-variant">
+              Mở ứng dụng ngân hàng bất kỳ và quét mã QR bên cạnh — hệ thống đã điền sẵn <strong>đúng số tiền</strong> và <strong>nội dung chuyển khoản</strong>.
+            </p>
+          </div>
+
+          <div class="flex flex-col gap-gutter-sm p-gutter-lg rounded-lg bg-light-surface border border-light-outline-variant">
+            <div class="flex items-center justify-between gap-gutter-sm pb-gutter-sm border-b border-light-outline-variant">
+              <span class="font-body text-body-md text-light-on-surface-variant">Ngân hàng</span>
+              <span id="qr-bank-name" class="font-title text-title-md text-light-on-surface">MB Bank (Quân Đội)</span>
+            </div>
+            <div class="flex items-center justify-between gap-gutter-sm pb-gutter-sm border-b border-light-outline-variant">
+              <span class="font-body text-body-md text-light-on-surface-variant">Tên tài khoản</span>
+              <span id="qr-account-name" class="font-title text-title-md text-light-on-surface">NGUYEN THANH TAM</span>
+            </div>
+            <div class="flex items-center justify-between gap-gutter-sm pb-gutter-sm border-b border-light-outline-variant">
+              <span class="font-body text-body-md text-light-on-surface-variant">Số tài khoản</span>
+              <div class="flex items-center gap-gutter-xs">
+                <span id="qr-account-no" class="font-label text-label-lg text-light-on-surface tabular-nums">0932511086</span>
+                <button id="qr-copy-acc-btn" type="button" data-copy="0932511086" class="copy-btn px-gutter-sm py-1 rounded-full bg-light-primary-container text-light-on-primary-container font-label text-label-sm hover:opacity-80">Sao chép</button>
+              </div>
+            </div>
+            <div class="flex items-center justify-between gap-gutter-sm pb-gutter-sm border-b border-light-outline-variant">
+              <span class="font-body text-body-md text-light-on-surface-variant">Số tiền</span>
+              <span id="qr-amount" class="font-headline text-title-md text-light-primary tabular-nums">530.000 đ</span>
+            </div>
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span class="font-body text-body-md text-light-on-surface-variant">Nội dung CK</span>
+              <div class="flex items-center gap-gutter-xs">
+                <span id="qr-note" class="font-label text-label-lg text-light-on-surface tabular-nums">SHIN-202612</span>
+                <button id="qr-copy-note-btn" type="button" data-copy="SHIN-202612" class="copy-btn px-gutter-sm py-1 rounded-full bg-light-primary-container text-light-on-primary-container font-label text-label-sm hover:opacity-80">Sao chép</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-lg bg-card-mint border border-light-outline-variant text-light-tertiary">
+            <span class="material-symbols-outlined text-title-md animate-spin" aria-hidden="true">sync</span>
+            <span id="qr-poll-status" class="font-body text-body-md">Đang chờ nhận chuyển khoản... Trang sẽ tự chuyển sang Thanh toán thành công ngay khi xác nhận tiền vào.</span>
+          </div>
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const BANK_LABELS = {
+        MB: 'MB Bank (Quân Đội)',
+        VCB: 'Vietcombank',
+        TCB: 'Techcombank',
+        ACB: 'ACB (Á Châu)',
+        BIDV: 'BIDV',
+        TPB: 'TPBank',
+        VPB: 'VPBank',
+        ICB: 'VietinBank',
+      };
+
+      let cleanOrderCode = '';
+
+      async function setupDynamicQr() {
+        let order = null;
+        try {
+          const raw = localStorage.getItem('shinbanfilm_last_order');
+          order = raw ? JSON.parse(raw) : null;
+        } catch {
+          order = null;
+        }
+
+        let amountNum = Number(order?.totalAmount || 0);
+        if (!amountNum && order?.totalText) {
+          amountNum = Number(String(order.totalText).replace(/\D/g, '')) || 0;
+        }
+
+        if (order?.totalText) {
+          document.getElementById('qr-amount').textContent = order.totalText;
+        } else if (amountNum > 0) {
+          document.getElementById('qr-amount').textContent = amountNum.toLocaleString('vi-VN') + ' đ';
+        }
+
+        if (order?.orderCode) {
+          cleanOrderCode = String(order.orderCode).replace(/^#/, '').trim();
+          document.getElementById('qr-note').textContent = cleanOrderCode;
+          document.getElementById('qr-copy-note-btn').dataset.copy = cleanOrderCode;
+        }
+
+        let bankInfo = order?.bankInfo || null;
+        if (!bankInfo || !bankInfo.bank_account_no) {
+          try {
+            const storeRes = await fetch('/api/store-info', { cache: 'no-store' });
+            if (storeRes.ok) bankInfo = await storeRes.json();
+          } catch {}
+        }
+
+        const bankId = bankInfo?.bank_id || 'MB';
+        const accNo = bankInfo?.bank_account_no || '0932511086';
+        const accName = bankInfo?.bank_account_name || 'NGUYEN THANH TAM';
+
+        document.getElementById('qr-bank-name').textContent = BANK_LABELS[bankId.toUpperCase()] || bankId;
+        document.getElementById('qr-account-name').textContent = accName;
+        document.getElementById('qr-account-no').textContent = accNo;
+        document.getElementById('qr-copy-acc-btn').dataset.copy = accNo;
+
+        const qrImg = document.getElementById('qr-image');
+        if (order?.vietqrUrl) {
+          qrImg.src = order.vietqrUrl;
+        } else if (accNo && amountNum > 0 && cleanOrderCode) {
+          const params = new URLSearchParams({
+            amount: String(amountNum),
+            addInfo: cleanOrderCode,
+            accountName: accName,
+          });
+          qrImg.src = `https://img.vietqr.io/image/${encodeURIComponent(bankId)}-${encodeURIComponent(accNo)}-compact2.png?${params.toString()}`;
+        }
+      }
+
+      function startPaymentPolling() {
+        if (!cleanOrderCode) return;
+        const timer = setInterval(async () => {
+          try {
+            const res = await fetch(`/api/orders/payment-status?code=${encodeURIComponent(cleanOrderCode)}`, { cache: 'no-store' });
+            if (!res.ok) return;
+            const data = await res.json();
+            if (data && data.paid) {
+              clearInterval(timer);
+              window.location.href = 'success.html';
+            }
+          } catch {}
+        }, 3000);
+      }
+
+      setupDynamicQr().then(startPaymentPolling);
+
+      document.querySelectorAll('.copy-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const text = btn.dataset.copy || '';
+          if (navigator.clipboard && text) {
+            navigator.clipboard.writeText(text).catch(() => {});
+          }
+          const orig = btn.textContent;
+          btn.textContent = 'Đã chép';
+          setTimeout(() => { btn.textContent = orig; }, 1500);
+        });
+      });
+
+      const qrBox = document.getElementById('qr-box');
+      if (qrBox) {
+        const goSuccess = () => {
+          window.location.href = 'success.html';
+        };
+        qrBox.addEventListener('click', goSuccess);
+        qrBox.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            goSuccess();
+          }
+        });
+      }
+    })();
+  </script>
+  <script src="favorites.js"></script>
+</body>
+</html>

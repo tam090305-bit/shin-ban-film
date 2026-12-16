@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tra Cứu Đơn Hàng — Shin Bán Film</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="/assets/tailwind-config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Be+Vietnam+Pro:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>[hidden] { display: none !important; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col bg-light-surface-container-low">
+    <header class="sticky top-0 z-30 bg-light-surface-container-lowest border-b border-light-outline-variant">
+      <div class="max-w-6xl mx-auto px-page-margin py-gutter-md flex items-center justify-between gap-gutter-md">
+        <a href="/" class="flex items-center gap-gutter-md">
+          <div class="w-12 h-12 rounded-full overflow-hidden border border-light-outline-variant shrink-0">
+            <img src="/images/logo.jpg" alt="Logo Shin Bán Film" class="w-full h-full object-cover">
+          </div>
+          <div class="flex flex-col">
+            <span class="font-headline text-headline-sm text-light-primary leading-none">SHIN BÁN FILM</span>
+            <span class="font-label text-label-sm text-light-on-surface-variant">@Shinchan.filmm</span>
+          </div>
+        </a>
+
+        <nav class="hidden lg:flex items-center gap-gutter-lg">
+          <a href="/" class="font-label text-label-lg text-light-on-surface hover:text-light-primary">Trang chủ</a>
+          <a href="/#menu" class="font-label text-label-lg text-light-on-surface hover:text-light-primary">Sản phẩm</a>
+          <a href="/orders.html" aria-current="page" class="font-label text-label-lg text-light-primary">Tra cứu đơn</a>
+          <a href="/news.html" class="font-label text-label-lg text-light-on-surface hover:text-light-primary">Tin tức</a>
+          <a href="/contact.html" class="font-label text-label-lg text-light-on-surface hover:text-light-primary">Liên hệ</a>
+        </nav>
+
+        <div class="flex items-center gap-gutter-sm">
+          <a id="nav-auth-link" href="/login.html" class="inline-flex items-center px-gutter-md py-2.5 rounded-full bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant font-label text-label-lg hover:bg-light-primary-container">Đăng nhập</a>
+          <a href="/#menu" class="inline-flex items-center gap-2 px-gutter-lg py-2.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:opacity-90">
+            <span>Mua film</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-4xl w-full mx-auto px-page-margin py-gutter-xl flex flex-col gap-gutter-xl">
+      <section class="rounded-xl bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg md:p-gutter-xl shadow-sm flex flex-col gap-gutter-md">
+        <h1 class="font-headline text-headline-lg-mobile md:text-headline-lg text-light-on-surface">Tra cứu đơn hàng</h1>
+        <p class="font-body text-body-md text-light-on-surface-variant">
+          Nhập mã đơn hàng (ví dụ: <code>SHIN-261216-A1B2</code>) và số điện thoại đặt hàng để kiểm tra trạng thái giao film.
+        </p>
+
+        <form id="lookup-form" class="grid grid-cols-1 md:grid-cols-3 gap-gutter-md">
+          <input name="code" type="text" required placeholder="Mã đơn hàng (SHIN-...)" class="px-gutter-md py-3 rounded-full bg-light-surface border border-light-outline-variant text-body-md focus:border-light-primary focus:ring-light-primary">
+          <input name="phone" type="tel" required placeholder="Số điện thoại đặt hàng" class="px-gutter-md py-3 rounded-full bg-light-surface border border-light-outline-variant text-body-md focus:border-light-primary focus:ring-light-primary">
+          <button type="submit" class="px-gutter-lg py-3 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:opacity-90">
+            Kiểm tra đơn
+          </button>
+        </form>
+
+        <p id="lookup-error" hidden class="p-gutter-sm rounded-md bg-light-error-container text-light-on-error-container font-label text-label-sm"></p>
+        <div id="lookup-result" hidden class="mt-gutter-sm"></div>
+      </section>
+
+      <section id="my-orders-section" hidden class="rounded-xl bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg md:p-gutter-xl shadow-sm flex flex-col gap-gutter-md">
+        <h2 class="font-headline text-headline-sm text-light-on-surface">Lịch sử đơn hàng của bạn</h2>
+        <div id="my-orders-list" class="flex flex-col gap-gutter-md"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/assets/store.js"></script>
+  <script>
+    (function () {
+      const STATUS_LABELS = {
+        pending: 'Chờ xác nhận',
+        confirmed: 'Đã xác nhận',
+        shipping: 'Đang giao hàng',
+        completed: 'Hoàn thành',
+        cancelled: 'Đã hủy',
+      };
+
+      const lookupForm = document.getElementById('lookup-form');
+      const lookupErr = document.getElementById('lookup-error');
+      const lookupResult = document.getElementById('lookup-result');
+
+      function renderOrderCard(order, items, vietqrUrl) {
+        const rows = (items || [])
+          .map(
+            (i) => `
+            <div class="flex items-center justify-between py-2 border-b border-light-outline-variant/60 text-body-md">
+              <span>${ShinStore.escapeHtml(i.product_name)} × ${i.quantity}</span>
+              <span class="font-label tabular-nums">${ShinStore.formatVND(i.line_total)}</span>
+            </div>`
+          )
+          .join('');
+
+        return `
+          <div class="p-gutter-lg rounded-lg bg-card-cream border border-light-outline-variant flex flex-col gap-gutter-md">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span class="font-headline text-headline-sm text-light-primary">#${ShinStore.escapeHtml(order.order_code)}</span>
+                <p class="font-label text-label-sm text-light-on-surface-variant">${new Date(order.created_at).toLocaleString('vi-VN')}</p>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <span class="px-3 py-1 rounded-full bg-light-primary-container text-light-on-primary-container font-label text-label-sm">
+                  ${STATUS_LABELS[order.order_status] || order.order_status}
+                </span>
+                <span class="px-3 py-1 rounded-full ${order.payment_status === 'paid' ? 'bg-light-tertiary-container text-light-on-tertiary-container' : 'bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface'} font-label text-label-sm">
+                  ${order.payment_status === 'paid' ? 'Đã thanh toán' : 'Chưa thanh toán'}
+                </span>
+              </div>
+            </div>
+
+            <div class="text-body-md text-light-on-surface-variant">
+              <p><strong class="text-light-on-surface">Người nhận:</strong> ${ShinStore.escapeHtml(order.customer_name)}</p>
+              <p><strong class="text-light-on-surface">Địa chỉ:</strong> ${ShinStore.escapeHtml(order.shipping_address)}</p>
+              <p><strong class="text-light-on-surface">Thanh toán:</strong> ${order.payment_method === 'vietqr' ? 'Chuyển khoản (VietQR)' : 'COD'}</p>
+            </div>
+
+            <div>${rows}</div>
+
+            <div class="flex items-center justify-between font-headline text-title-md text-light-primary">
+              <span>Tổng cộng (gồm ship ${order.shipping_fee === 0 ? '0 đ' : ShinStore.formatVND(order.shipping_fee)})</span>
+              <span>${ShinStore.formatVND(order.total)}</span>
+            </div>
+
+            ${vietqrUrl ? `
+              <div class="p-gutter-md rounded-md bg-light-surface-container-lowest border border-light-outline-variant flex flex-col items-center gap-2">
+                <img src="${ShinStore.escapeHtml(vietqrUrl)}" alt="VietQR" class="w-44 h-44 object-contain">
+                <p class="font-label text-label-sm text-light-on-surface-variant">Quét mã để thanh toán đơn #${ShinStore.escapeHtml(order.order_code)}</p>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }
+
+      async function runLookup(code, phone) {
+        try {
+          lookupErr.hidden = true;
+          const data = await ShinStore.apiJson(`/api/orders/lookup?code=${encodeURIComponent(code)}&phone=${encodeURIComponent(phone)}`);
+          lookupResult.innerHTML = renderOrderCard(data.order, data.items, data.vietqr_url);
+          lookupResult.hidden = false;
+        } catch (err) {
+          lookupResult.hidden = true;
+          lookupErr.textContent = err.message;
+          lookupErr.hidden = false;
+        }
+      }
+
+      lookupForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const fd = new FormData(lookupForm);
+        runLookup(fd.get('code'), fd.get('phone'));
+      });
+
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('code') && params.get('phone')) {
+        lookupForm.querySelector('[name="code"]').value = params.get('code');
+        lookupForm.querySelector('[name="phone"]').value = params.get('phone');
+        runLookup(params.get('code'), params.get('phone'));
+      }
+
+      window.addEventListener('shin:auth-loaded', async (e) => {
+        const user = e.detail;
+        if (!user || user.role !== 'customer') return;
+        try {
+          const data = await ShinStore.apiJson('/api/my-orders');
+          const sec = document.getElementById('my-orders-section');
+          const list = document.getElementById('my-orders-list');
+          sec.hidden = false;
+          if (!data.orders || data.orders.length === 0) {
+            list.innerHTML = '<p class="text-body-md text-light-on-surface-variant">Bạn chưa có đơn hàng nào.</p>';
+          } else {
+            list.innerHTML = data.orders.map((o) => renderOrderCard(o, o.items, '')).join('');
+          }
+        } catch {}
+      });
+    })();
+  </script>
+</body>
+</html>

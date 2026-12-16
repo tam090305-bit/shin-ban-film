@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shin Bán Film — Cửa Hàng Film 35mm</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-pink': '#F8567C',
+        'card-cream': '#FFF6E8',
+        'card-mint': '#E2F4EC',
+        'card-blush': '#FCE7F0',
+        'border-cocoa': '#7A5243',
+        'light-primary': '#B01D49',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#FFD9DD',
+        'light-on-primary-container': '#400013',
+        'light-secondary': '#964454',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FFECED',
+        'light-on-secondary-container': '#5B1727',
+        'light-tertiary': '#006B32',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#C4FFCC',
+        'light-on-tertiary-container': '#00210B',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FFF8F7',
+        'light-on-background': '#26181A',
+        'light-surface': '#FFF8F7',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#FFF0F1',
+        'light-surface-container': '#FFE9EA',
+        'light-surface-container-high': '#FCE2E4',
+        'light-surface-container-highest': '#F6DCDF',
+        'light-on-surface': '#26181A',
+        'light-on-surface-variant': '#594044',
+        'light-outline': '#8C7073',
+        'light-outline-variant': '#E0BEC2',
+        'dark-primary': '#FFB2BD',
+        'dark-on-primary': '#670024',
+        'dark-primary-container': '#900036',
+        'dark-on-primary-container': '#FFD9DD',
+        'dark-secondary': '#FFB2BD',
+        'dark-on-secondary': '#5B1727',
+        'dark-secondary-container': '#782D3D',
+        'dark-on-secondary-container': '#FFD9DD',
+        'dark-tertiary': '#64DE87',
+        'dark-on-tertiary': '#003918',
+        'dark-tertiary-container': '#005225',
+        'dark-on-tertiary-container': '#C4FFCC',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#1D1012',
+        'dark-on-background': '#F6DCDF',
+        'dark-surface': '#1D1012',
+        'dark-surface-container-lowest': '#170B0D',
+        'dark-surface-container-low': '#26181A',
+        'dark-surface-container': '#2A1C1E',
+        'dark-surface-container-high': '#352628',
+        'dark-surface-container-highest': '#413133',
+        'dark-on-surface': '#F6DCDF',
+        'dark-on-surface-variant': '#E0BEC2',
+        'dark-outline': '#A8898D',
+        'dark-outline-variant': '#594044',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '56px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Be Vietnam Pro"', 'sans-serif'],
+        'body': ['"Be Vietnam Pro"', 'sans-serif'],
+        'label': ['"Be Vietnam Pro"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '54px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '800' }],
+        'headline-lg': ['34px', { lineHeight: '42px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-sm': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'card-hover': '150ms',
+        'surface-enter': '250ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'card-hover': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'card-hover': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Be+Vietnam+Pro:wght@400;500;600;700&amp;family=Spline+Sans+Mono:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col bg-light-surface-container-low">
+
+    <!-- Top Navigation -->
+    <header class="sticky top-0 z-30 bg-light-surface-container-lowest border-b border-light-outline-variant">
+      <div class="max-w-7xl mx-auto px-page-margin py-3 flex items-center justify-between gap-4">
+        <a href="#top" class="flex items-center gap-3 shrink-0 group focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary rounded-full pr-2">
+          <div class="w-11 h-11 rounded-full overflow-hidden bg-light-surface-container-lowest border border-light-outline-variant shrink-0 flex items-center justify-center">
+            <img src="images/logo_shin.jpg" alt="Logo Shin Bán Film" class="w-full h-full object-cover">
+          </div>
+          <div class="flex flex-col">
+            <span class="font-headline text-title-md sm:text-headline-sm text-light-primary leading-tight whitespace-nowrap">SHIN BÁN FILM</span>
+            <span class="font-label text-label-sm text-light-on-surface-variant whitespace-nowrap">@Shinchan.filmm</span>
+          </div>
+        </a>
+
+        <nav aria-label="Điều hướng chính" class="hidden lg:flex items-center gap-6 shrink-0">
+          <a href="#top" aria-current="page" class="font-label text-label-lg text-light-primary whitespace-nowrap transition-colors duration-state-change ease-state-change">Trang chủ</a>
+          <a href="products.html" class="font-label text-label-lg text-light-on-surface hover:text-light-primary whitespace-nowrap transition-colors duration-state-change ease-state-change">Sản phẩm</a>
+          <a href="news.html" class="font-label text-label-lg text-light-on-surface hover:text-light-primary whitespace-nowrap transition-colors duration-state-change ease-state-change">Tin tức</a>
+          <a href="contact.html" class="font-label text-label-lg text-light-on-surface hover:text-light-primary whitespace-nowrap transition-colors duration-state-change ease-state-change">Liên hệ</a>
+        </nav>
+
+        <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
+          <a id="nav-login-btn" href="login.html" class="inline-flex items-center justify-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-full bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant font-label text-label-sm sm:text-label-lg whitespace-nowrap shrink-0 hover:bg-light-primary-container transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-body-md sm:text-title-md shrink-0" aria-hidden="true">person</span>
+            <span id="nav-login-label">Đăng nhập</span>
+          </a>
+          <button id="nav-logout-btn" type="button" hidden aria-label="Đăng xuất" title="Đăng xuất" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-container-lowest text-light-on-surface-variant border border-light-outline-variant shrink-0 hover:bg-light-primary-container hover:text-light-primary transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-body-md sm:text-title-md" aria-hidden="true">logout</span>
+          </button>
+          <button id="open-cart-btn" type="button" class="inline-flex items-center justify-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-full bg-light-primary text-light-on-primary border-2 border-light-primary font-label text-label-sm sm:text-label-lg whitespace-nowrap shrink-0 hover:opacity-90 active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary transition-transform duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-body-md sm:text-title-md shrink-0" aria-hidden="true">shopping_bag</span>
+            <span>Giỏ hàng</span>
+            <span id="cart-count-badge" class="inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full bg-light-surface-container-lowest text-light-primary font-label text-label-sm tabular-nums shrink-0">0</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="top" class="flex-1">
+
+      <!-- Hero Section -->
+      <section class="max-w-6xl mx-auto px-page-margin pt-gutter-xl pb-section">
+        <div class="rounded-xl bg-light-surface-container-lowest border border-light-outline-variant shadow-sm p-gutter-lg md:p-gutter-xl grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+          <div class="lg:col-span-6 flex flex-col gap-gutter-md">
+            <div class="inline-flex self-start items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-primary-container text-light-on-primary-container">
+              <span class="material-symbols-outlined text-body-md" aria-hidden="true">photo_camera</span>
+              <span class="font-label text-label-sm">FILM 35MM CHÍNH HÃNG • DATE MỚI</span>
+            </div>
+
+            <h1 class="font-display text-display-lg-mobile md:text-display-lg text-light-on-surface text-balance">
+              Cuộn film nhỏ, kỷ niệm to
+            </h1>
+
+            <p class="font-body text-body-lg text-light-on-surface-variant text-pretty max-w-prose">
+              Tiệm film nhỏ của Shin chuyên Kodak và Fujifilm dễ chụp, màu lên trong trẻo và hoài niệm. Chọn ngay cuộn film hợp với bạn để lưu giữ kỷ niệm nha.
+            </p>
+
+            <div class="flex flex-wrap items-center gap-gutter-md pt-gutter-sm">
+              <a href="#menu" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3 rounded-full bg-light-primary text-light-on-primary border-2 border-light-primary font-label text-label-lg hover:opacity-90 active:scale-95 transition-transform duration-state-change ease-state-change">
+                <span>Xem Film Nhà Shin</span>
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_downward</span>
+              </a>
+
+              <a href="consult.html" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3 rounded-full bg-light-surface-container-lowest text-light-on-surface border-2 border-light-outline-variant font-label text-label-lg hover:bg-light-primary-container active:scale-95 transition-colors duration-state-change ease-state-change">
+                <span>Nhắn Shin tư vấn</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="lg:col-span-6">
+            <div class="relative rounded-lg overflow-hidden border border-light-outline-variant bg-card-cream p-gutter-sm">
+              <img src="images/hero_film_desk.jpg" alt="Các cuộn film 35mm và máy ảnh film retro trên bàn nắng ấm" class="w-full h-80 md:h-96 object-cover rounded-md">
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Menu Section -->
+      <section id="menu" class="max-w-7xl mx-auto px-page-margin pb-section">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md mb-gutter-xl">
+          <div class="flex flex-col gap-gutter-xs">
+            <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-light-on-surface">
+              Film Nhà Shin
+            </h2>
+          </div>
+
+          <!-- Filter Chips -->
+          <div class="flex flex-wrap items-center gap-gutter-sm" role="group" aria-label="Lọc theo loại film, hãng và ISO">
+            <button type="button" data-filter="all" aria-pressed="true" class="filter-chip inline-flex items-center px-gutter-md py-gutter-sm rounded-full bg-light-primary text-light-on-primary font-label text-label-lg whitespace-nowrap transition-colors duration-state-change ease-state-change">
+              <span>Tất cả</span>
+            </button>
+            <button type="button" data-filter="kodak" aria-pressed="false" class="filter-chip inline-flex items-center px-gutter-md py-gutter-sm rounded-full bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant hover:bg-light-primary-container font-label text-label-lg whitespace-nowrap transition-colors duration-state-change ease-state-change">
+              <span>Kodak</span>
+            </button>
+            <button type="button" data-filter="fuji" aria-pressed="false" class="filter-chip inline-flex items-center px-gutter-md py-gutter-sm rounded-full bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant hover:bg-light-primary-container font-label text-label-lg whitespace-nowrap transition-colors duration-state-change ease-state-change">
+              <span>Fuji</span>
+            </button>
+            <button type="button" data-filter="yesstar" aria-pressed="false" class="filter-chip inline-flex items-center px-gutter-md py-gutter-sm rounded-full bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant hover:bg-light-primary-container font-label text-label-lg whitespace-nowrap transition-colors duration-state-change ease-state-change">
+              <span>Yes!Star</span>
+            </button>
+            <button type="button" data-filter="rosfilm" aria-pressed="false" class="filter-chip inline-flex items-center px-gutter-md py-gutter-sm rounded-full bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant hover:bg-light-primary-container font-label text-label-lg whitespace-nowrap transition-colors duration-state-change ease-state-change">
+              <span>Rosfilm</span>
+            </button>
+            <button type="button" data-filter="400" aria-pressed="false" class="filter-chip inline-flex items-center px-gutter-md py-gutter-sm rounded-full bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant hover:bg-light-primary-container font-label text-label-lg whitespace-nowrap transition-colors duration-state-change ease-state-change">
+              <span>ISO 400</span>
+            </button>
+            <button type="button" data-filter="200" aria-pressed="false" class="filter-chip inline-flex items-center px-gutter-md py-gutter-sm rounded-full bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant hover:bg-light-primary-container font-label text-label-lg whitespace-nowrap transition-colors duration-state-change ease-state-change">
+              <span>ISO 200</span>
+            </button>
+            <button type="button" data-filter="instax" aria-pressed="false" class="filter-chip inline-flex items-center px-gutter-md py-gutter-sm rounded-full bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant hover:bg-light-primary-container font-label text-label-lg whitespace-nowrap transition-colors duration-state-change ease-state-change">
+              <span>Khác</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Category Header (Dynamic based on active filter) -->
+        <div id="category-banner" class="flex flex-wrap items-center justify-between gap-gutter-sm pb-gutter-sm mb-gutter-lg border-b border-light-outline-variant">
+          <div class="flex items-center gap-gutter-sm">
+            <span id="category-banner-icon-wrap" class="w-10 h-10 rounded-full bg-card-cream border border-light-outline-variant flex items-center justify-center text-light-primary shrink-0">
+              <span id="category-banner-icon" class="material-symbols-outlined text-title-md" aria-hidden="true">camera_roll</span>
+            </span>
+            <div>
+              <h3 id="category-banner-title" class="font-headline text-headline-sm text-light-on-surface">Tất cả sản phẩm</h3>
+              <p id="category-banner-desc" hidden class="font-body text-body-md text-light-on-surface-variant"></p>
+            </div>
+          </div>
+          <span id="catalog-count" class="px-gutter-md py-1 rounded-full bg-light-surface-container-lowest border border-light-outline-variant font-label text-label-sm text-light-on-surface-variant tabular-nums">18 sản phẩm</span>
+        </div>
+
+        <!-- Unified 4-per-page Product Grid -->
+        <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md items-stretch">
+
+          <!-- 1. Kodak Gold 200 -->
+          <article data-brand="kodak" data-iso="200" class="film-card h-full flex flex-col gap-gutter-sm p-gutter-md rounded-lg bg-light-surface-container-lowest border border-light-outline-variant shadow-sm hover:shadow-md transition-shadow duration-card-hover ease-card-hover">
+            <a href="detail-kodak-gold.html" class="block rounded-md overflow-hidden bg-card-cream p-gutter-sm group">
+              <img src="images/kodak_gold_200.jpg" alt="Kodak Gold 200 35mm" class="w-full h-52 object-contain bg-white p-2 rounded-sm group-hover:scale-105 transition-transform duration-card-hover">
+            </a>
+            <header class="flex flex-col gap-1">
+              <a href="detail-kodak-gold.html" class="font-headline text-[17px] leading-6 font-bold whitespace-nowrap truncate text-light-on-surface hover:text-light-primary transition-colors">Kodak Gold 200</a>
+              <span class="font-label text-[11px] leading-4 tracking-wide text-light-on-surface-variant whitespace-nowrap truncate">35MM • 36 KIỂU • ISO 200</span>
+              <span class="font-headline text-[18px] leading-6 font-bold text-light-primary tabular-nums pt-0.5">255.000 đ</span>
+            </header>
+            <p class="font-body text-body-md text-light-on-surface-variant">
+              Tông vàng ấm rực rỡ, cực kỳ nịnh da khi chụp nắng chiều và du lịch biển.
+            </p>
+          </article>
+
+          <!-- 2. Fuji C200 -->
+          <article data-brand="fuji" data-iso="200" class="film-card h-full flex flex-col gap-gutter-sm p-gutter-md rounded-lg bg-light-surface-container-lowest border border-light-outline-variant shadow-sm hover:shadow-md transition-shadow duration-card-hover ease-card-hover">
+            <a href="detail-fuji-c200.html" class="block rounded-md overflow-hidden bg-card-mint p-gutter-sm group">
+              <img src="images/fuji_c200.jpg" alt="Fuji C200 35mm" class="w-full h-52 object-contain bg-white p-2 rounded-sm group-hover:scale-105 transition-transform duration-card-hover">
+            </a>
+            <header class="flex flex-col gap-1">
+              <a href="detail-fuji-c200.html" class="font-headline text-[17px] leading-6 font-bold whitespace-nowrap truncate text-light-on-surface hover:text-light-primary transition-colors">Fuji C200</a>
+              <span class="font-label text-[11px] leading-4 tracking-wide text-light-on-surface-variant whitespace-nowrap truncate">35MM • 36 KIỂU • ISO 200</span>
+              <span class="font-headline text-[18px] leading-6 font-bold text-light-primary tabular-nums pt-0.5">265.000 đ</span>
+            </header>
+            <p class="font-body text-body-md text-light-on-surface-variant">
+              Ánh xanh dịu nhẹ đặc trưng Nhật Bản, chụp chân dung và cây cối rất trong trẻo.
+            </p>
+          </article>
+
+          <!-- 3. Kodak ColorPlus -->
+          <article data-brand="kodak" data-iso="200" class="film-card h-full flex flex-col gap-gutter-sm p-gutter-md rounded-lg bg-light-surface-container-lowest border border-light-outline-variant shadow-sm hover:shadow-md transition-shadow duration-card-hover ease-card-hover">
+            <a href="detail-colorplus.html" class="block rounded-md overflow-hidden bg-card-cream p-gutter-sm group">
+              <img src="images/kodak_colorplus.jpg" alt="Kodak ColorPlus 200 35mm" class="w-full h-52 object-contain bg-white p-2 rounded-sm group-hover:scale-105 transition-transform duration-card-hover">
+            </a>
+            <header class="flex flex-col gap-1">
+              <a href="detail-colorplus.html" class="font-headline text-[17px] leading-6 font-bold whitespace-nowrap truncate text-light-on-surface hover:text-light-primary transition-colors">Kodak ColorPlus</a>
+              <span class="font-label text-[11px] leading-4 tracking-wide text-light-on-surface-variant whitespace-nowrap truncate">35MM • 36 KIỂU • ISO 200</span>
+              <span class="font-headline text-[18px] leading-6 font-bold text-light-primary tabular-nums pt-0.5">255.000 đ</span>
+            </header>
+            <p class="font-body text-body-md text-light-on-surface-variant">
+              Hạt film mịn, sắc màu cổ điển hoài niệm, rất hợp chụp phố xá và quán cà phê.
+            </p>
+          </article>
+
+          <!-- 4. Fuji C400 -->
+          <article data-brand="fuji" data-iso="400" class="film-card h-full flex flex-col gap-gutter-sm p-gutter-md rounded-lg bg-light-surface-container-lowest border border-light-outline-variant shadow-sm hover:shadow-md transition-shadow duration-card-hover ease-card-hover">
+            <a href="detail-fuji-c400.html" class="block rounded-md overflow-hidden bg-card-blush p-gutter-sm group">
+              <img src="images/fuji_c400.jpg" alt="Fuji C400 35mm" class="w-full h-52 object-contain bg-white p-2 rounded-sm group-hover:scale-105 transition-transform duration-card-hover">
+            </a>
+            <header class="flex flex-col gap-1">
+              <a href="detail-fuji-c400.html" class="font-headline text-[17px] leading-6 font-bold whitespace-nowrap truncate text-light-on-surface hover:text-light-primary transition-colors">Fuji C400</a>
+              <span class="font-label text-[11px] leading-4 tracking-wide text-light-on-surface-variant whitespace-nowrap truncate">35MM • 36 KIỂU • ISO 400</span>
+              <span class="font-headline text-[18px] leading-6 font-bold text-light-primary tabular-nums pt-0.5">285.000 đ</span>
+            </header>
+            <p class="font-body text-body-md text-light-on-surface-variant">
+              Độ nhạy sáng cao bắt nét tốt cả trong nhà, trời râm và buổi chiều muộn.
+            </p>
+          </article>
+
+          <!-- 5. UltraMax 400 -->
+          <article data-brand="kodak" data-iso="400" class="film-card h-full flex flex-col gap-gutter-sm p-gutter-md rounded-lg bg-light-surface-container-lowest border border-light-outline-variant shadow-sm hover:shadow-md transition-shadow duration-card-hover ease-card-hover">
+            <a href="detail-ultramax.html" class="block rounded-md overflow-hidden bg-card-blush p-gutter-sm group">
+              <img src="images/kodak_ultramax.jpg" alt="Kodak UltraMax 400 35mm" class="w-full h-52 object-contain bg-white p-2 rounded-sm group-hover:scale-105 transition-transform duration-card-hover">
+            </a>
+            <header class="flex flex-col gap-1">
+              <a href="detail-ultramax.html" class="font-headline text-[17px] leading-6 font-bold whitespace-nowrap truncate text-light-on-surface hover:text-light-primary transition-colors">UltraMax 400</a>
+              <span class="font-label text-[11px] leading-4 tracking-wide text-light-on-surface-variant whitespace-nowrap truncate">35MM • 36 KIỂU • ISO 400</span>
+              <span class="font-headline text-[18px] leading-6 font-bold text-light-primary tabular-nums pt-0.5">275.000 đ</span>
+            </header>
+            <p class="font-body text-body-md text-light-on-surface-variant">
+              Màu sắc tương phản tươi tắn, đa dụng mọi hoàn cảnh từ ngoài trời tới tiệc tối.
+            </p>
+          </article>
+
+          <!-- 6. Rosfilm 400 -->
+          <article data-brand="rosfilm" data-iso="400" class="film-card h-full flex flex-col gap-gutter-sm p-gutter-md rounded-lg bg-light-surface-container-lowest border border-light-outline-variant shadow-sm hover:shadow-md transition-shadow duration-card-hover ease-card-hover">
+            <a href="detail-rosfilm.html" class="block rounded-md overflow-hidden bg-card-mint p-gutter-sm group">
+              <img src="images/rosfilm_400.jpg" alt="Rosfilm 400 35mm" class="w-full h-52 object-contain bg-white p-2 rounded-sm group-hover:scale-105 transition-transform duration-card-hover">
+            </a>
+            <header class="flex flex-col gap-1">
+              <a href="detail-rosfilm.html" class="font-headline text-[17px] leading-6 font-bold whitespace-nowrap truncate text-light-on-surface hover:text-light-primary transition-colors">Rosfilm 400</a>
+              <span class="font-label text-[11px] leading-4 tracking-wide text-light-on-surface-variant whitespace-nowrap truncate">35MM • 24 KIỂU • ISO 400</span>
+              <span class="font-headline text-[18px] leading-6 font-bold text-light-primary tabular-nums pt-0.5">205.000 đ</span>
+            </header>
+            <p class="font-body text-body-md text-light-on-surface-variant">
+              Tông màu tự nhiên pha chút hoài niệm nhẹ, rất hợp chụp phố xá đời thường và trong nhà ánh sáng vừa.
+            </p>
+          </article>
+
+          <!-- 7. Yes!Star 400 -->
+          <article data-brand="yesstar" data-iso="400" class="film-card h-full flex flex-col gap-gutter-sm p-gutter-md rounded-lg bg-light-surface-container-lowest border border-light-outline-variant shadow-sm hover:shadow-md transition-shadow duration-card-hover ease-card-hover">
+            <a href="detail-yesstar.html" class="block rounded-md overflow-hidden bg-card-cream p-gutter-sm group">
+              <img src="images/yesstar_400.jpg" alt="Yes!Star 400 35mm" class="w-full h-52 object-contain bg-white p-2 rounded-sm group-hover:scale-105 transition-transform duration-card-hover">
+            </a>
+            <header class="flex flex-col gap-1">
+              <a href="detail-yesstar.html" class="font-headline text-[17px] leading-6 font-bold whitespace-nowrap truncate text-light-on-surface hover:text-light-primary transition-colors">Yes!Star 400</a>
+              <span class="font-label text-[11px] leading-4 tracking-wide text-light-on-surface-variant whitespace-nowrap truncate">35MM • 36 KIỂU • ISO 400</span>
+              <span class="font-headline text-[18px] leading-6 font-bold text-light-primary tabular-nums pt-0.5">275.000 đ</span>
+            </header>
+            <p class="font-body text-body-md text-light-on-surface-variant">
+              Sắc màu ấm áp pha chút hoài cổ, lên khối rõ và có hạt film nổi bật hơn tạo nét mộc mạc đặc trưng.
+            </p>
+          </article>
+
+          <!-- 8. Yes!Star 200 -->
+          <article data-brand="yesstar" data-iso="200" class="film-card h-full flex flex-col gap-gutter-sm p-gutter-md rounded-lg bg-light-surface-container-lowest border border-light-outline-variant shadow-sm hover:shadow-md transition-shadow duration-card-hover ease-card-hover">
+            <a href="detail-yesstar-200.html" class="block rounded-md overflow-hidden bg-card-mint p-gutter-sm group">
+              <img src="images/yesstar_200.jpg" alt="Yes!Star 200 35mm" class="w-full h-52 object-contain bg-white p-2 rounded-sm group-hover:scale-105 transition-transform duration-card-hover">
+            </a>
+            <header class="flex flex-col gap-1">
+              <a href="detail-yesstar-200.html" class="font-headline text-[17px] leading-6 font-bold whitespace-nowrap truncate text-light-on-surface hover:text-light-primary transition-colors">Yes!Star 200</a>
+              <span class="font-label text-[11px] leading-4 tracking-wide text-light-on-surface-variant whitespace-nowrap truncate">35MM • 36 KIỂU • ISO 200</span>
+              <span class="font-headline text-[18px] leading-6 font-bold text-light-primary tabular-nums pt-0.5">265.000 đ</span>
+            </header>
+            <p class="font-body text-body-md text-light-on-surface-variant">
+              Tông màu ấm dịu ngả nhẹ vàng và đỏ hồng, tương phản vừa phải cùng hạt film rõ nét tạo cảm giác cổ điển, chân thật.
+            </p>
+          </article>
+
+          <!-- 9. Instax Mini Trắng (10 tấm) -->
+          <article data-brand="instax" data-type="instax" data-iso="800" class="film-card h-full flex flex-col gap-gutter-sm p-gutter-md rounded-lg bg-light-surface-container-lowest border border-light-outline-variant shadow-sm hover:shadow-md transition-shadow duration-card-hover ease-card-hover">
+            <a href="detail-instax-white.html" class="block rounded-md overflow-hidden bg-card-mint p-gutter-sm group">
+              <img src="images/instax_mini_white.jpg" alt="Instax Mini Trắng 10 tấm" class="w-full h-52 object-contain bg-white p-2 rounded-sm group-hover:scale-105 transition-transform duration-card-hover">
+            </a>
+            <header class="flex flex-col gap-1">
+              <a href="detail-instax-white.html" class="font-headline text-[17px] leading-6 font-bold whitespace-nowrap truncate text-light-on-surface hover:text-light-primary transition-colors">Instax Mini Trắng</a>
+              <span class="font-label text-[11px] leading-4 tracking-wide text-light-on-surface-variant whitespace-nowrap truncate">INSTAX MINI • 10 TẤM • VIỀN TRẮNG</span>
+              <span class="font-headline text-[18px] leading-6 font-bold text-light-primary tabular-nums pt-0.5">225.000 đ</span>
+            </header>
+            <p class="font-body text-body-md text-light-on-surface-variant">
+              Film chụp lấy liền hộp 10 tấm nổi bật với viền trắng cổ điển, mang lại nét gọn gàng và dễ ghi chú kỷ niệm hay trang trí sổ tay.
+            </p>
+          </article>
+
+          <!-- 10. Instax Mini Trắng (20 tấm) -->
+          <article data-brand="instax" data-type="instax" data-iso="800" class="film-card h-full flex flex-col gap-gutter-sm p-gutter-md rounded-lg bg-light-surface-container-lowest border border-light-outline-variant shadow-sm hover:shadow-md transition-shadow duration-card-hover ease-card-hover">
+            <a href="detail-instax-white-20.html" class="block rounded-md overflow-hidden bg-card-mint p-gutter-sm group">
+              <img src="images/instax_mini_white_20.jpg" alt="Instax Mini Trắng 20 tấm" class="w-full h-52 object-contain bg-white p-2 rounded-sm group-hover:scale-105 transition-transform duration-card-hover">
+            </a>
+            <header class="flex flex-col gap-1">
+              <a href="detail-instax-white-20.html" class="font-headline text-[17px] leading-6 font-bold whitespace-nowrap truncate text-light-on-surface hover:text-light-primary transition-colors">Instax Mini Trắng (20 tấm)</a>
+              <span class="font-label text-[11px] leading-4 tracking-wide text-light-on-surface-variant whitespace-nowrap truncate">INSTAX MINI • 20 TẤM • VIỀN TRẮNG</span>
+              <span class="font-headline text-[18px] leading-6 font-bold text-light-primary tabular-nums pt-0.5">450.000 đ</span>
+            </header>
+            <p class="font-body text-body-md text-light-on-surface-variant">
+              Film chụp lấy liền hộp 20 tấm nổi bật với viền trắng cổ điển, mang lại nét gọn gàng và dễ ghi chú kỷ niệm hay trang trí sổ tay.
+            </p>
+          </article>
+
+          <!-- 11. Instax Mini Rainbow -->
+          <article data-brand="instax" data-type="instax" data-iso="800" class="film-card h-full flex flex-col gap-gutter-sm p-gutter-md rounded-lg bg-light-surface-container-lowest border border-light-outline-variant shadow-sm hover:shadow-md transition-shadow duration-card-hover ease-card-hover">
+            <a href="detail-instax-rainbow.html" class="block rounded-md overflow-hidden bg-card-blush p-gutter-sm group">
+              <img src="images/instax_mini_rainbow.jpg" alt="Instax Mini Rainbow 10 tấm" class="w-full h-52 object-contain bg-white p-2 rounded-sm group-hover:scale-105 transition-transform duration-card-hover">
+            </a>
+            <header class="flex flex-col gap-1">
+              <a href="detail-instax-rainbow.html" class="font-headline text-[17px] leading-6 font-bold whitespace-nowrap truncate text-light-on-surface hover:text-light-primary transition-colors">Instax Mini Rainbow</a>
+              <span class="font-label text-[11px] leading-4 tracking-wide text-light-on-surface-variant whitespace-nowrap truncate">INSTAX MINI • 10 TẤM • VIỀN CẦU VỒNG</span>
+              <span class="font-headline text-[18px] leading-6 font-bold text-light-primary tabular-nums pt-0.5">280.000 đ</span>
+            </header>
+            <p class="font-body text-body-md text-light-on-surface-variant">
+              Film chụp lấy liền Instax Mini hộp 10 tấm với dải viền cầu vồng rực rỡ, tạo điểm nhấn cho từng khung hình.
+            </p>
+          </article>
+
+          <!-- 12. Instax Mini Pink Lemonade -->
+          <article data-brand="instax" data-type="instax" data-iso="800" class="film-card h-full flex flex-col gap-gutter-sm p-gutter-md rounded-lg bg-light-surface-container-lowest border border-light-outline-variant shadow-sm hover:shadow-md transition-shadow duration-card-hover ease-card-hover">
+            <a href="detail-instax-pink.html" class="block rounded-md overflow-hidden bg-card-blush p-gutter-sm group">
+              <img src="images/instax_mini_pink_lemonade.jpg" alt="Instax Mini Pink Lemonade 10 tấm" class="w-full h-52 object-contain bg-white p-2 rounded-sm group-hover:scale-105 transition-transform duration-card-hover">
+            </a>
+            <header class="flex flex-col gap-1">
+              <a href="detail-instax-pink.html" class="font-headline text-[17px] leading-6 font-bold whitespace-nowrap truncate text-light-on-surface hover:text-light-primary transition-colors">Instax Mini Pink Lemonade</a>
+              <span class="font-label text-[11px] leading-4 tracking-wide text-light-on-surface-variant whitespace-nowrap truncate">INSTAX MINI • 10 TẤM • VIỀN HỒNG</span>
+              <span class="font-headline text-[18px] leading-6 font-bold text-light-primary tabular-nums pt-0.5">280.000 đ</span>
+            </header>
+            <p class="font-body text-body-md text-light-on-surface-variant">
+              Film chụp lấy liền Instax Mini hộp 10 tấm nổi bật với sắc hồng pastel ngọt ngào, mang lại nét trẻ trung và xinh xắn.
+            </p>
+          </article>
+
+          <!-- 13. Instax Mini Soft Lavender -->
+          <article data-brand="instax" data-type="instax" data-iso="800" class="film-card h-full flex flex-col gap-gutter-sm p-gutter-md rounded-lg bg-light-surface-container-lowest border border-light-outline-variant shadow-sm hover:shadow-md transition-shadow duration-card-hover ease-card-hover">
+            <a href="detail-instax-lavender.html" class="block rounded-md overflow-hidden bg-card-cream p-gutter-sm group">
+              <img src="images/instax_mini_soft_lavender.jpg" alt="Instax Mini Soft Lavender 10 tấm" class="w-full h-52 object-contain bg-white p-2 rounded-sm group-hover:scale-105 transition-transform duration-card-hover">
+            </a>
+            <header class="flex flex-col gap-1">
+              <a href="detail-instax-lavender.html" class="font-headline text-[17px] leading-6 font-bold whitespace-nowrap truncate text-light-on-surface hover:text-light-primary transition-colors">Instax Mini Soft Lavender</a>
+              <span class="font-label text-[11px] leading-4 tracking-wide text-light-on-surface-variant whitespace-nowrap truncate">INSTAX MINI • 10 TẤM • VIỀN TÍM</span>
+              <span class="font-headline text-[18px] leading-6 font-bold text-light-primary tabular-nums pt-0.5">280.000 đ</span>
+            </header>
+            <p class="font-body text-body-md text-light-on-surface-variant">
+              Film chụp lấy liền Instax Mini hộp 10 tấm nổi bật với viền tím oải hương dịu nhẹ, mang lại nét thơ mộng và tinh tế.
+            </p>
+          </article>
+
+          <!-- 14. Instax Mini Sprinkles -->
+          <article data-brand="instax" data-type="instax" data-iso="800" class="film-card h-full flex flex-col gap-gutter-sm p-gutter-md rounded-lg bg-light-surface-container-lowest border border-light-outline-variant shadow-sm hover:shadow-md transition-shadow duration-card-hover ease-card-hover">
+            <a href="detail-instax-sprinkles.html" class="block rounded-md overflow-hidden bg-card-cream p-gutter-sm group">
+              <img src="images/instax_mini_sprinkles.jpg" alt="Instax Mini Sprinkles 10 tấm" class="w-full h-52 object-contain bg-white p-2 rounded-sm group-hover:scale-105 transition-transform duration-card-hover">
+            </a>
+            <header class="flex flex-col gap-1">
+              <a href="detail-instax-sprinkles.html" class="font-headline text-[17px] leading-6 font-bold whitespace-nowrap truncate text-light-on-surface hover:text-light-primary transition-colors">Instax Mini Sprinkles</a>
+              <span class="font-label text-[11px] leading-4 tracking-wide text-light-on-surface-variant whitespace-nowrap truncate">INSTAX MINI • 10 TẤM • VIỀN KẸO RẮC</span>
+              <span class="font-headline text-[18px] leading-6 font-bold text-light-primary tabular-nums pt-0.5">280.000 đ</span>
+            </header>
+            <p class="font-body text-body-md text-light-on-surface-variant">
+              Film chụp lấy liền Instax Mini hộp 10 tấm nổi bật với họa tiết kẹo rắc nhiều màu, mang lại nét vui nhộn và rạng rỡ.
+            </p>
+          </article>
+
+          <!-- 15. Instax Mini Mermaid Tail -->
+          <article data-brand="instax" data-type="instax" data-iso="800" class="film-card h-full flex flex-col gap-gutter-sm p-gutter-md rounded-lg bg-light-surface-container-lowest border border-light-outline-variant shadow-sm hover:shadow-md transition-shadow duration-card-hover ease-card-hover">
+            <a href="detail-instax-mermaid.html" class="block rounded-md overflow-hidden bg-card-mint p-gutter-sm group">
+              <img src="images/instax_mini_mermaid_tail.jpg" alt="Instax Mini Mermaid Tail 10 tấm" class="w-full h-52 object-contain bg-white p-2 rounded-sm group-hover:scale-105 transition-transform duration-card-hover">
+            </a>
+            <header class="flex flex-col gap-1">
+              <a href="detail-instax-mermaid.html" class="font-headline text-[17px] leading-6 font-bold whitespace-nowrap truncate text-light-on-surface hover:text-light-primary transition-colors">Instax Mini Mermaid Tail</a>
+              <span class="font-label text-[11px] leading-4 tracking-wide text-light-on-surface-variant whitespace-nowrap truncate">INSTAX MINI • 10 TẤM • VIỀN ĐUÔI CÁ</span>
+              <span class="font-headline text-[18px] leading-6 font-bold text-light-primary tabular-nums pt-0.5">280.000 đ</span>
+            </header>
+            <p class="font-body text-body-md text-light-on-surface-variant">
+              Film chụp lấy liền Instax Mini hộp 10 tấm nổi bật với viền ánh ngọc trai chuyển sắc, mang lại nét lung linh và cuốn hút.
+            </p>
+          </article>
+
+          <!-- 16. Instax Mini Macaron -->
+          <article data-brand="instax" data-type="instax" data-iso="800" class="film-card h-full flex flex-col gap-gutter-sm p-gutter-md rounded-lg bg-light-surface-container-lowest border border-light-outline-variant shadow-sm hover:shadow-md transition-shadow duration-card-hover ease-card-hover">
+            <a href="detail-instax-macaron.html" class="block rounded-md overflow-hidden bg-card-blush p-gutter-sm group">
+              <img src="images/instax_mini_macaron.jpg" alt="Instax Mini Macaron 10 tấm" class="w-full h-52 object-contain bg-white p-2 rounded-sm group-hover:scale-105 transition-transform duration-card-hover">
+            </a>
+            <header class="flex flex-col gap-1">
+              <a href="detail-instax-macaron.html" class="font-headline text-[17px] leading-6 font-bold whitespace-nowrap truncate text-light-on-surface hover:text-light-primary transition-colors">Instax Mini Macaron</a>
+              <span class="font-label text-[11px] leading-4 tracking-wide text-light-on-surface-variant whitespace-nowrap truncate">INSTAX MINI • 10 TẤM • VIỀN MACARON</span>
+              <span class="font-headline text-[18px] leading-6 font-bold text-light-primary tabular-nums pt-0.5">280.000 đ</span>
+            </header>
+            <p class="font-body text-body-md text-light-on-surface-variant">
+              Film chụp lấy liền Instax Mini hộp 10 tấm nổi bật với viền pastel ngọt ngào, mang lại nét trẻ trung và xinh xắn.
+            </p>
+          </article>
+
+          <!-- 17. Instax Mini Photo Slide -->
+          <article data-brand="instax" data-type="instax" data-iso="800" class="film-card h-full flex flex-col gap-gutter-sm p-gutter-md rounded-lg bg-light-surface-container-lowest border border-light-outline-variant shadow-sm hover:shadow-md transition-shadow duration-card-hover ease-card-hover">
+            <a href="detail-instax-photo-slide.html" class="block rounded-md overflow-hidden bg-card-cream p-gutter-sm group">
+              <img src="images/instax_mini_photo_slide.jpg" alt="Instax Mini Photo Slide 10 tấm" class="w-full h-52 object-contain bg-white p-2 rounded-sm group-hover:scale-105 transition-transform duration-card-hover">
+            </a>
+            <header class="flex flex-col gap-1">
+              <a href="detail-instax-photo-slide.html" class="font-headline text-[17px] leading-6 font-bold whitespace-nowrap truncate text-light-on-surface hover:text-light-primary transition-colors">Instax Mini Photo Slide</a>
+              <span class="font-label text-[11px] leading-4 tracking-wide text-light-on-surface-variant whitespace-nowrap truncate">INSTAX MINI • 10 TẤM • VIỀN SLIDE</span>
+              <span class="font-headline text-[18px] leading-6 font-bold text-light-primary tabular-nums pt-0.5">275.000 đ</span>
+            </header>
+            <p class="font-body text-body-md text-light-on-surface-variant">
+              Film chụp lấy liền Instax Mini hộp 10 tấm nổi bật với viền khung film slide cổ điển, mang lại nét retro gọn gàng và hoài niệm.
+            </p>
+          </article>
+
+          <!-- 18. Instax Mini Black -->
+          <article data-brand="instax" data-type="instax" data-iso="800" class="film-card h-full flex flex-col gap-gutter-sm p-gutter-md rounded-lg bg-light-surface-container-lowest border border-light-outline-variant shadow-sm hover:shadow-md transition-shadow duration-card-hover ease-card-hover">
+            <a href="detail-instax-black.html" class="block rounded-md overflow-hidden bg-card-cream p-gutter-sm group">
+              <img src="images/instax_mini_black.jpg" alt="Instax Mini Black 10 tấm" class="w-full h-52 object-contain bg-white p-2 rounded-sm group-hover:scale-105 transition-transform duration-card-hover">
+            </a>
+            <header class="flex flex-col gap-1">
+              <a href="detail-instax-black.html" class="font-headline text-[17px] leading-6 font-bold whitespace-nowrap truncate text-light-on-surface hover:text-light-primary transition-colors">Instax Mini Black Frame</a>
+              <span class="font-label text-[11px] leading-4 tracking-wide text-light-on-surface-variant whitespace-nowrap truncate">INSTAX MINI • 10 TẤM • VIỀN ĐEN</span>
+              <span class="font-headline text-[18px] leading-6 font-bold text-light-primary tabular-nums pt-0.5">275.000 đ</span>
+            </header>
+            <p class="font-body text-body-md text-light-on-surface-variant">
+              Film chụp lấy liền Instax Mini hộp 10 tấm nổi bật với viền đen tuyền cá tính, mang lại nét sang trọng và làm nổi bật màu sắc ảnh bên trong.
+            </p>
+          </article>
+        </div>
+        <div id="catalog-pagination" class="flex flex-wrap items-center justify-center gap-gutter-sm pt-gutter-lg"></div>
+      </section>
+
+      <!-- Quick Film Guide -->
+      <section id="guide" class="max-w-6xl mx-auto px-page-margin pb-section">
+        <div class="flex flex-col gap-gutter-lg">
+          <div class="flex flex-col gap-gutter-xs">
+            <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-light-on-surface">
+              Chọn cuộn nào hợp vibe bạn?
+            </h2>
+            <p class="font-body text-body-md text-light-on-surface-variant">
+              Mẹo nhỏ từ Shin giúp bạn chọn đúng ISO chỉ trong vài giây.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg items-stretch">
+            <article class="h-full flex flex-col gap-gutter-sm p-gutter-lg rounded-lg bg-light-surface-container-lowest border border-light-outline-variant shadow-sm">
+              <div class="w-11 h-11 rounded-full bg-card-cream flex items-center justify-center text-light-primary">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">wb_sunny</span>
+              </div>
+              <h3 class="font-headline text-headline-sm text-light-on-surface">Nắng đẹp ngoài trời</h3>
+              <p class="font-body text-body-md text-light-on-surface-variant">
+                Chọn Kodak Gold 200 hoặc ColorPlus 200 để ảnh có tông vàng mật ong ấm áp, mịn màng.
+              </p>
+            </article>
+
+            <article class="h-full flex flex-col gap-gutter-sm p-gutter-lg rounded-lg bg-light-surface-container-lowest border border-light-outline-variant shadow-sm">
+              <div class="w-11 h-11 rounded-full bg-card-mint flex items-center justify-center text-light-tertiary">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">park</span>
+              </div>
+              <h3 class="font-headline text-headline-sm text-light-on-surface">Trong trẻo, dịu mắt</h3>
+              <p class="font-body text-body-md text-light-on-surface-variant">
+                Chọn Fuji C200 nếu bạn thích sắc xanh nhẹ nhàng, chụp chân dung và thiên nhiên tự nhiên.
+              </p>
+            </article>
+
+            <article class="h-full flex flex-col gap-gutter-sm p-gutter-lg rounded-lg bg-light-surface-container-lowest border border-light-outline-variant shadow-sm">
+              <div class="w-11 h-11 rounded-full bg-card-blush flex items-center justify-center text-light-primary">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">nights_stay</span>
+              </div>
+              <h3 class="font-headline text-headline-sm text-light-on-surface">Đa dụng mọi lúc</h3>
+              <p class="font-body text-body-md text-light-on-surface-variant text-balance">
+                Chọn Fuji C400 hoặc UltraMax 400 để chụp tốt từ chiều tà đến quán cà phê ánh đèn vàng.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer id="contact" class="bg-light-surface-container-lowest border-t border-light-outline-variant pt-gutter-xl pb-gutter-lg">
+      <div class="max-w-6xl mx-auto px-page-margin">
+        <div id="footer-grid" class="grid grid-cols-1 md:grid-cols-3 gap-gutter-xl items-start pb-gutter-xl border-b border-light-outline-variant">
+          <!-- Left: Newsletter -->
+          <div id="footer-newsletter" class="flex flex-col gap-gutter-sm">
+            <h3 class="font-headline text-title-md text-light-primary uppercase tracking-wide">
+              Đăng ký nhận thông tin
+            </h3>
+            <p class="font-body text-body-md text-light-on-surface-variant">
+              Đăng ký nhận bản tin để nhận ưu đãi đặc biệt và lịch về film mới tại Shin Bán Film.
+            </p>
+            <form onsubmit="event.preventDefault(); this.querySelector('input').value='';" class="flex items-center gap-gutter-xs mt-gutter-xs">
+              <input type="email" required placeholder="Nhập email của bạn" aria-label="Nhập email của bạn" class="flex-1 min-w-0 px-gutter-md py-2.5 rounded-full bg-light-surface border border-light-outline-variant font-body text-body-md text-light-on-surface focus:outline-none focus:border-light-primary focus-visible:ring-2 focus-visible:ring-light-primary">
+              <button type="submit" class="px-gutter-md py-2.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:opacity-90 shrink-0 transition-opacity">
+                Đăng ký
+              </button>
+            </form>
+          </div>
+
+          <!-- Center: Brand & Intro -->
+          <div id="footer-brand" class="flex flex-col items-center text-center gap-gutter-sm">
+            <div class="w-16 h-16 rounded-full overflow-hidden bg-light-surface-container border border-light-outline-variant">
+              <img src="images/logo_shin.jpg" alt="Logo Shin Bán Film" class="w-full h-full object-cover">
+            </div>
+            <span class="font-headline text-headline-sm text-light-primary">SHIN BÁN FILM</span>
+            <p class="font-body text-body-md text-light-on-surface-variant max-w-xs">
+              Tiệm film chính hãng tại Đà Nẵng, chuyên cung cấp các dòng film Kodak và Fujifilm.
+            </p>
+          </div>
+
+          <!-- Right: Contact Info -->
+          <div class="flex flex-col gap-gutter-sm md:items-end md:text-right">
+            <h3 class="font-headline text-title-md text-light-primary uppercase tracking-wide">
+              Liên hệ với chúng tôi
+            </h3>
+            <div class="flex flex-col gap-gutter-xs font-body text-body-md text-light-on-surface-variant">
+              <p><strong class="text-light-on-surface">Địa chỉ:</strong> 88/3 Phan Kế Bính, Thuận Phước, Hải Châu, Đà Nẵng</p>
+              <p><strong class="text-light-on-surface">Điện thoại:</strong> <a href="tel:0932511086" class="hover:text-light-primary transition-colors">0932511086</a></p>
+              <p><strong class="text-light-on-surface">Email:</strong> <a href="mailto:tam090305@gmail.com" class="hover:text-light-primary transition-colors">tam090305@gmail.com</a></p>
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-gutter-md flex items-center justify-center sm:justify-start">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="font-headline text-title-md text-light-primary">SHIN BÁN FILM</span>
+            <span class="font-body text-body-md text-light-on-surface-variant">• @Shinchan.filmm</span>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- Slide-over Cart Drawer -->
+  <dialog id="cart-drawer" aria-labelledby="drawer-cart-title" class="m-0 ml-auto h-full max-h-none w-full max-w-md bg-light-surface-container-lowest text-light-on-surface p-gutter-lg shadow-xl border-l border-light-outline-variant backdrop:bg-light-on-surface/40">
+    <div class="h-full flex flex-col justify-between gap-gutter-md">
+      <header class="flex items-center justify-between pb-gutter-md border-b border-light-outline-variant">
+        <h2 id="drawer-cart-title" class="font-headline text-headline-sm text-light-on-surface">Giỏ film của bạn</h2>
+        <button id="close-cart-btn" type="button" aria-label="Đóng giỏ hàng" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-surface-container text-light-on-surface hover:bg-light-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+        </button>
+      </header>
+
+      <!-- Cart Body -->
+      <div id="cart-items-container" class="flex-1 overflow-y-auto py-gutter-md flex flex-col gap-gutter-md">
+        <!-- Populated dynamically -->
+      </div>
+
+      <!-- Cart Footer -->
+      <footer id="cart-footer" class="pt-gutter-md border-t border-light-outline-variant flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between">
+          <span class="font-body text-body-lg text-light-on-surface-variant">Tạm tính</span>
+          <span id="cart-total-price" class="font-headline text-headline-sm text-light-primary tabular-nums">0 đ</span>
+        </div>
+        <button id="checkout-btn" type="button" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:opacity-90 active:scale-95 disabled:opacity-40 disabled:pointer-events-none transition-transform duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">check_circle</span>
+          <span>Đặt hàng ngay</span>
+        </button>
+      </footer>
+    </div>
+  </dialog>
+
+  <script>
+    (function () {
+      const STORAGE_CART_KEY = 'shinbanfilm_cart';
+      const cart = new Map();
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_CART_KEY) || '[]');
+        if (Array.isArray(saved)) {
+          saved.forEach((item) => {
+            if (item && item.id) {
+              cart.set(item.id, { ...item, price: item.price >= 1000 ? item.price / 1000 : item.price });
+            }
+          });
+        }
+      } catch {
+        // Ignore storage errors
+      }
+
+      function saveCart() {
+        try {
+          const normalized = Array.from(cart.values()).map((item) => ({
+            ...item,
+            price: item.price < 1000 ? item.price * 1000 : item.price
+          }));
+          localStorage.setItem(STORAGE_CART_KEY, JSON.stringify(normalized));
+        } catch {
+          // Ignore storage errors
+        }
+      }
+      const drawer = document.getElementById('cart-drawer');
+      const openCartBtn = document.getElementById('open-cart-btn');
+      const closeCartBtn = document.getElementById('close-cart-btn');
+      const cartBadge = document.getElementById('cart-count-badge');
+      const cartContainer = document.getElementById('cart-items-container');
+      const cartTotalEl = document.getElementById('cart-total-price');
+      const checkoutBtn = document.getElementById('checkout-btn');
+      const cartFooter = document.getElementById('cart-footer');
+
+      function formatVND(n) { return (n * 1000).toLocaleString('vi-VN') + ' đ'; }
+
+      function renderCart() {
+        let totalQty = 0;
+        let totalPrice = 0;
+        cart.forEach((item) => {
+          totalQty += item.qty;
+          totalPrice += item.qty * item.price;
+        });
+
+        cartBadge.textContent = String(totalQty);
+        cartTotalEl.textContent = formatVND(totalPrice);
+        checkoutBtn.disabled = totalQty === 0;
+        saveCart();
+
+        if (totalQty === 0) {
+          cartContainer.innerHTML = '<div class="py-gutter-xl text-center flex flex-col items-center gap-gutter-sm"><span class="material-symbols-outlined text-headline-lg text-light-outline">photo_camera</span><p class="font-body text-body-md text-light-on-surface-variant">Chưa có cuộn film nào trong giỏ. Chọn một cuộn film nhà Shin nha!</p></div>';
+          return;
+        }
+
+        cartContainer.innerHTML = '';
+        cart.forEach((item) => {
+          const row = document.createElement('div');
+          row.className = 'flex items-center justify-between gap-gutter-md p-gutter-md rounded-md bg-card-cream border border-light-outline-variant';
+          row.innerHTML = `
+            <div class="flex items-center gap-gutter-sm min-w-0">
+              <img src="${item.img}" alt="${item.name}" class="w-12 h-12 rounded-sm object-cover shrink-0 border border-light-outline-variant">
+              <div class="flex flex-col min-w-0">
+                <span class="font-title text-title-md text-light-on-surface truncate">${item.name}</span>
+                <span class="font-label text-label-sm text-light-primary tabular-nums">${formatVND(item.price)} / cuộn</span>
+              </div>
+            </div>
+            <div class="flex items-center gap-gutter-xs shrink-0">
+              <button type="button" data-qty-dec="${item.id}" aria-label="Giảm số lượng ${item.name}" class="w-8 h-8 rounded-full bg-light-surface-container-lowest border border-light-outline-variant flex items-center justify-center hover:bg-light-primary-container">
+                <span class="material-symbols-outlined text-body-md" aria-hidden="true">remove</span>
+              </button>
+              <span class="w-6 text-center font-label text-label-lg tabular-nums">${item.qty}</span>
+              <button type="button" data-qty-inc="${item.id}" aria-label="Tăng số lượng ${item.name}" class="w-8 h-8 rounded-full bg-light-surface-container-lowest border border-light-outline-variant flex items-center justify-center hover:bg-light-primary-container">
+                <span class="material-symbols-outlined text-body-md" aria-hidden="true">add</span>
+              </button>
+            </div>
+          `;
+          cartContainer.appendChild(row);
+        });
+      }
+
+      document.querySelectorAll('.add-to-cart-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (window.ShinAuth && !window.ShinAuth.requireAuth()) return;
+          const id = btn.dataset.addId;
+          const name = btn.dataset.addName;
+          const price = Number(btn.dataset.addPrice);
+          const img = btn.dataset.addImg;
+          if (cart.has(id)) {
+            cart.get(id).qty += 1;
+          } else {
+            cart.set(id, { id, name, price, img, qty: 1 });
+          }
+          renderCart();
+        });
+      });
+
+      cartContainer.addEventListener('click', (e) => {
+        const incBtn = e.target.closest('[data-qty-inc]');
+        const decBtn = e.target.closest('[data-qty-dec]');
+        if (incBtn) {
+          const item = cart.get(incBtn.dataset.qtyInc);
+          if (item) {
+            if (window.ShinStock && !window.ShinStock.canAdd(item.id, item.qty + 1)) return;
+            item.qty += 1;
+            renderCart();
+          }
+        }
+        if (decBtn) {
+          const id = decBtn.dataset.qtyDec;
+          const item = cart.get(id);
+          if (item) {
+            item.qty -= 1;
+            if (item.qty <= 0) cart.delete(id);
+            renderCart();
+          }
+        }
+      });
+
+      openCartBtn.addEventListener('click', () => {
+        cartContainer.hidden = false;
+        cartFooter.hidden = false;
+        renderCart();
+        drawer.showModal();
+      });
+
+      closeCartBtn.addEventListener('click', () => drawer.close());
+      drawer.addEventListener('click', (e) => {
+        if (e.target === drawer) drawer.close();
+      });
+
+      checkoutBtn.addEventListener('click', () => {
+        if (window.ShinAuth && !window.ShinAuth.requireAuth('checkout.html')) return;
+        saveCart();
+        window.location.href = 'checkout.html';
+      });
+
+      // Filter chips + unified pagination (4 items per page, Instax last)
+      const PAGE_SIZE = 4;
+      const filterChips = document.querySelectorAll('.filter-chip');
+      const gridEl = document.getElementById('product-grid');
+      const pagerEl = document.getElementById('catalog-pagination');
+      const countEl = document.getElementById('catalog-count');
+      const bannerTitleEl = document.getElementById('category-banner-title');
+      const bannerDescEl = document.getElementById('category-banner-desc');
+      const bannerIconEl = document.getElementById('category-banner-icon');
+      const bannerIconWrapEl = document.getElementById('category-banner-icon-wrap');
+      let activeFilter = 'all';
+      let currentPage = 1;
+
+      function updateBanner(totalMatched) {
+        if (countEl) countEl.textContent = `${totalMatched} sản phẩm`;
+        if (!bannerTitleEl || !bannerDescEl || !bannerIconEl || !bannerIconWrapEl) return;
+        if (activeFilter === 'instax') {
+          bannerTitleEl.textContent = 'Khác';
+          bannerDescEl.hidden = false;
+          bannerDescEl.textContent = 'Film chụp lấy liền Fujifilm Instax Mini hộp 10 tấm & hộp đôi 20 tấm';
+          bannerIconEl.textContent = 'photo_camera';
+          bannerIconWrapEl.className = 'w-10 h-10 rounded-full bg-card-blush border border-light-outline-variant flex items-center justify-center text-light-primary shrink-0';
+        } else if (activeFilter === 'all') {
+          bannerTitleEl.textContent = 'Tất cả sản phẩm';
+          bannerDescEl.hidden = true;
+          bannerDescEl.textContent = '';
+          bannerIconEl.textContent = 'camera_roll';
+          bannerIconWrapEl.className = 'w-10 h-10 rounded-full bg-card-cream border border-light-outline-variant flex items-center justify-center text-light-primary shrink-0';
+        } else {
+          bannerTitleEl.textContent = 'Kết quả lọc';
+          bannerDescEl.hidden = false;
+          bannerDescEl.textContent = 'Film 35mm chính hãng • date mới';
+          bannerIconEl.textContent = 'camera_roll';
+          bannerIconWrapEl.className = 'w-10 h-10 rounded-full bg-card-mint border border-light-outline-variant flex items-center justify-center text-light-primary shrink-0';
+        }
+      }
+
+      function renderPager(totalItems, totalPages) {
+        if (!pagerEl) return;
+        if (totalPages <= 1) {
+          pagerEl.innerHTML = '';
+          pagerEl.hidden = true;
+          return;
+        }
+        pagerEl.hidden = false;
+        let pageBtnsHtml = '';
+        for (let p = 1; p <= totalPages; p++) {
+          const active = p === currentPage;
+          const cls = active
+            ? 'w-9 h-9 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm flex items-center justify-center'
+            : 'w-9 h-9 rounded-full bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant hover:bg-light-primary-container font-label text-label-sm flex items-center justify-center';
+          pageBtnsHtml += `<button type="button" data-page="${p}" class="${cls}" aria-label="Trang ${p}">${p}</button>`;
+        }
+        pagerEl.innerHTML = `
+          <div class="flex items-center gap-gutter-xs">
+            <button type="button" data-page="${currentPage - 1}" ${currentPage <= 1 ? 'disabled' : ''} class="inline-flex items-center gap-1 px-gutter-md py-2 rounded-full bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant font-label text-label-sm hover:bg-light-primary-container disabled:opacity-40 disabled:pointer-events-none transition-colors">
+              <span class="material-symbols-outlined text-body-md" aria-hidden="true">chevron_left</span>
+              <span>Trước</span>
+            </button>
+            ${pageBtnsHtml}
+            <button type="button" data-page="${currentPage + 1}" ${currentPage >= totalPages ? 'disabled' : ''} class="inline-flex items-center gap-1 px-gutter-md py-2 rounded-full bg-light-primary text-light-on-primary border border-light-primary font-label text-label-sm hover:opacity-90 disabled:opacity-40 disabled:pointer-events-none transition-opacity">
+              <span>Tiếp</span>
+              <span class="material-symbols-outlined text-body-md" aria-hidden="true">chevron_right</span>
+            </button>
+          </div>
+        `;
+      }
+
+      function renderCatalog(resetPage) {
+        if (resetPage) currentPage = 1;
+        const cards = Array.from(gridEl.querySelectorAll('.film-card'));
+        const matched = cards.filter((card) => (
+          activeFilter === 'all'
+          || (activeFilter === 'fuji' ? (card.dataset.brand === 'fuji' && card.dataset.type !== 'instax') : card.dataset.brand === activeFilter)
+          || card.dataset.iso === activeFilter
+          || card.dataset.type === activeFilter
+        ));
+        updateBanner(matched.length);
+        const totalPages = Math.max(1, Math.ceil(matched.length / PAGE_SIZE));
+        currentPage = Math.min(Math.max(1, currentPage), totalPages);
+        const start = (currentPage - 1) * PAGE_SIZE;
+        const end = start + PAGE_SIZE;
+        const pageSet = new Set(matched.slice(start, end));
+        cards.forEach((c) => { c.hidden = !pageSet.has(c); });
+        renderPager(matched.length, totalPages);
+      }
+
+      if (pagerEl) {
+        pagerEl.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-page]');
+          if (!btn || btn.disabled) return;
+          currentPage = Number(btn.dataset.page);
+          renderCatalog(false);
+          document.getElementById('menu').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      }
+
+      filterChips.forEach((chip) => {
+        chip.addEventListener('click', () => {
+          activeFilter = chip.dataset.filter;
+          filterChips.forEach((c) => {
+            const active = c === chip;
+            c.setAttribute('aria-pressed', active ? 'true' : 'false');
+            c.className = active
+              ? 'filter-chip inline-flex items-center px-gutter-md py-gutter-sm rounded-full bg-light-primary text-light-on-primary font-label text-label-lg whitespace-nowrap transition-colors duration-state-change ease-state-change'
+              : 'filter-chip inline-flex items-center px-gutter-md py-gutter-sm rounded-full bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant hover:bg-light-primary-container font-label text-label-lg whitespace-nowrap transition-colors duration-state-change ease-state-change';
+          });
+          renderCatalog(true);
+        });
+      });
+
+      renderCatalog(true);
+
+      renderCart();
+
+      window.addEventListener('shinbanfilm:cart-updated', () => {
+        cart.clear();
+        try {
+          const saved = JSON.parse(localStorage.getItem(STORAGE_CART_KEY) || '[]');
+          if (Array.isArray(saved)) {
+            saved.forEach((item) => {
+              if (item && item.id) {
+                cart.set(item.id, { ...item, price: item.price >= 1000 ? item.price / 1000 : item.price });
+              }
+            });
+          }
+        } catch {
+          // Ignore storage errors
+        }
+        renderCart();
+      });
+
+      // Auth state sync with login.html
+      const navLoginBtn = document.getElementById('nav-login-btn');
+      const navLoginLabel = document.getElementById('nav-login-label');
+      const navLogoutBtn = document.getElementById('nav-logout-btn');
+      const footerGrid = document.getElementById('footer-grid');
+      const footerNewsletter = document.getElementById('footer-newsletter');
+      const footerBrand = document.getElementById('footer-brand');
+
+      function renderAuthState() {
+        try {
+          const raw = localStorage.getItem('shinbanfilm_current_user');
+          const user = raw ? JSON.parse(raw) : null;
+          if (user && user.name) {
+            navLoginLabel.textContent = user.name;
+            navLoginLabel.classList.add('max-w-[110px]', 'truncate');
+            navLoginBtn.title = 'Tài khoản: ' + user.name;
+            navLogoutBtn.hidden = false;
+            if (footerNewsletter) footerNewsletter.hidden = true;
+            if (footerGrid) {
+              footerGrid.classList.remove('md:grid-cols-3');
+              footerGrid.classList.add('md:grid-cols-2');
+            }
+            if (footerBrand) {
+              footerBrand.classList.add('md:items-start', 'md:text-left');
+            }
+          } else {
+            navLoginLabel.textContent = 'Đăng nhập';
+            navLoginLabel.classList.remove('max-w-[110px]', 'truncate');
+            navLoginBtn.removeAttribute('title');
+            navLogoutBtn.hidden = true;
+            if (footerNewsletter) footerNewsletter.hidden = false;
+            if (footerGrid) {
+              footerGrid.classList.remove('md:grid-cols-2');
+              footerGrid.classList.add('md:grid-cols-3');
+            }
+            if (footerBrand) {
+              footerBrand.classList.remove('md:items-start', 'md:text-left');
+            }
+          }
+        } catch {
+          // Ignore storage errors
+        }
+      }
+
+      navLogoutBtn.addEventListener('click', () => {
+        try {
+          localStorage.removeItem('shinbanfilm_current_user');
+        } catch {
+          // Ignore storage errors
+        }
+        renderAuthState();
+      });
+
+      renderAuthState();
+    })();
+  </script>
+  <script src="favorites.js"></script>
+</body>
+</html>

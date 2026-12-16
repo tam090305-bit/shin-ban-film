@@ -1,0 +1,1127 @@
+require('dotenv').config();
+
+const fs = require('node:fs');
+const crypto = require('node:crypto');
+const path = require('node:path');
+const express = require('express');
+const { db, getSettings, updateSettings } = require('./src/db');
+const {
+  hashPassword,
+  verifyPassword,
+  getSessionFromRequest,
+  setSessionCookie,
+  clearSessionCookie,
+} = require('./src/auth');
+const {
+  isMailerConfigured,
+  sendOrderNotifications,
+  sendTestEmail,
+} = require('./src/mailer');
+
+const app = express();
+const PORT = Number(process.env.PORT) || 3000;
+const HOST = process.env.HOST || '0.0.0.0';
+
+app.set('trust proxy', 1);
+
+app.use(express.json({ limit: '1mb' }));
+app.use(express.static(path.join(__dirname, 'public')));
+
+// Clean URL routes without .html suffix for all HTML pages in public/
+app.use((req, res, next) => {
+  if (req.method !== 'GET' || req.path.startsWith('/api/') || req.path.includes('.')) {
+    return next();
+  }
+  const cleanName = req.path === '/' ? 'index' : req.path.replace(/^\/+/, '');
+  const candidate = path.join(__dirname, 'public', `${cleanName}.html`);
+  if (fs.existsSync(candidate) && fs.statSync(candidate).isFile()) {
+    return res.sendFile(candidate);
+  }
+  next();
+});
+
+function slugifyId(text) {
+  return String(text || '')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '') || `film-${Date.now()}`;
+}
+
+function normalizePhone(phone) {
+  return String(phone || '').replace(/[\s.-]/g, '').trim();
+}
+
+function buildVietQrUrl(settings, amount, orderCode) {
+  const bankId = String(settings.bank_id || '').trim();
+  const accountNo = String(settings.bank_account_no || '').trim();
+  const accountName = String(settings.bank_account_name || '').trim();
+  if (!bankId || !accountNo) return '';
+  const params = new URLSearchParams({
+    amount: String(amount),
+    addInfo: orderCode,
+  });
+  if (accountName) params.set('accountName', accountName);
+  return `https://img.vietqr.io/image/${encodeURIComponent(bankId)}-${encodeURIComponent(accountNo)}-compact2.png?${params.toString()}`;
+}
+
+function generateOrderCode() {
+  const now = new Date();
+  const y = String(now.getFullYear()).slice(-2);
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  const rand = crypto.randomBytes(2).toString('hex').toUpperCase();
+  return `SHIN-${y}${m}${d}-${rand}`;
+}
+
+function attachSession(req, _res, next) {
+  req.session = getSessionFromRequest(req);
+  next();
+}
+
+function requireAuth(req, res, next) {
+  if (!req.session) {
+    return res.status(401).json({ error: 'Vui lòng đăng nhập để tiếp tục.' });
+  }
+  next();
+}
+
+function requireAdmin(req, res, next) {
+  if (!req.session || req.session.role !== 'admin') {
+    return res.status(403).json({ error: 'Bạn cần đăng nhập quyền quản trị viên.' });
+  }
+  next();
+}
+
+app.use(attachSession);
+
+// Health check
+app.get('/api/health', (_req, res) => {
+  res.json({ ok: true, time: new Date().toISOString() });
+});
+
+// Public store config
+app.get('/api/store-info', (_req, res) => {
+  const settings = getSettings();
+  res.json({
+    store_name: settings.store_name || 'SHIN BÁN FILM',
+    shipping_fee: Number(settings.shipping_fee || 25000),
+    free_ship_min: Number(settings.free_ship_min || 500000),
+    bank_id: settings.bank_id || '',
+    bank_account_no: settings.bank_account_no || '',
+    bank_account_name: settings.bank_account_name || '',
+    has_bank_qr: Boolean(settings.bank_id && settings.bank_account_no),
+  });
+});
+
+// Public products (returns fields for both storefront UI & favorites.js)
+app.get('/api/products', (req, res) => {
+  const { brand, iso, q } = req.query;
+  let sql = 'SELECT * FROM products WHERE is_active = 1';
+  const params = [];
+
+  if (brand && brand !== 'all') {
+    sql += ' AND brand = ?';
+    params.push(String(brand).toLowerCase());
+  }
+  if (iso && iso !== 'all') {
+    sql += ' AND iso = ?';
+    params.push(Number(iso));
+  }
+  if (q && String(q).trim()) {
+    sql += ' AND (LOWER(name) LIKE ? OR LOWER(description) LIKE ?)';
+    const term = `%${String(q).trim().toLowerCase()}%`;
+    params.push(term, term);
+  }
+
+  sql += ' ORDER BY sort_order ASC, created_at ASC';
+  const rows = db.prepare(sql).all(...params);
+  const products = rows.map((p) => ({
+    ...p,
+    slug: p.id,
+    product_name: p.name,
+    price_vnd: p.price,
+    frames_count: p.exposures,
+    stock_qty: p.is_active && p.stock > 0 ? p.stock : 0,
+  }));
+  res.json({ ok: true, products });
+});
+
+app.get('/api/products/:id', (req, res) => {
+  const product = db.prepare('SELECT * FROM products WHERE id = ? AND is_active = 1').get(req.params.id);
+  if (!product) {
+    return res.status(404).json({ ok: false, error: 'Không tìm thấy sản phẩm.' });
+  }
+  res.json({ ok: true, product });
+});
+
+// Create order (supports both checkout.html payload & generic API payload)
+app.post('/api/orders', async (req, res) => {
+  try {
+    const body = req.body || {};
+    const isLegacyShape = body.customerName !== undefined || body.payMethod !== undefined;
+
+    const cleanName = String(body.customer_name || body.customerName || '').trim();
+    const cleanPhone = normalizePhone(body.customer_phone || body.phone || '');
+    const cleanEmail = String(body.customer_email || body.email || '').trim();
+
+    const city = String(body.city || '').trim();
+    const district = String(body.district || '').trim();
+    const ward = String(body.ward || '').trim();
+    const rawAddr = String(body.shipping_address || body.address || '').trim();
+    const cleanAddress = [rawAddr, ward, district, city].filter(Boolean).join(', ');
+
+    const cleanNote = String(body.note || '').trim();
+    const rawPay = String(body.payment_method || body.payMethod || 'cod').toLowerCase();
+    const paymentMethod = rawPay === 'qr' || rawPay === 'vietqr' ? 'vietqr' : rawPay === 'cod' ? 'cod' : '';
+    const requestedCode = String(body.orderCode || body.order_code || '').replace(/^#/, '').trim().toUpperCase();
+
+    const items = Array.isArray(body.items) ? body.items : [];
+
+    if (!cleanName) {
+      return res.status(400).json({ ok: false, error: 'Vui lòng nhập họ và tên người nhận.' });
+    }
+    if (!cleanPhone || !/^\+?\d{9,13}$/.test(cleanPhone)) {
+      return res.status(400).json({ ok: false, error: 'Số điện thoại chưa hợp lệ (9–13 chữ số).' });
+    }
+    if (!cleanAddress || cleanAddress.length < 5) {
+      return res.status(400).json({ ok: false, error: 'Vui lòng nhập địa chỉ giao hàng đầy đủ.' });
+    }
+    if (!paymentMethod) {
+      return res.status(400).json({ ok: false, error: 'Phương thức thanh toán không hợp lệ.' });
+    }
+    if (items.length === 0) {
+      return res.status(400).json({ ok: false, error: 'Giỏ hàng đang trống.' });
+    }
+
+    // Aggregate quantities per product_id
+    const qtyByProduct = new Map();
+    for (const rawItem of items) {
+      const pid = String(rawItem?.product_id || rawItem?.id || '').trim();
+      const qty = Math.floor(Number(rawItem?.quantity ?? rawItem?.qty ?? 0));
+      if (!pid || qty <= 0 || qty > 99) {
+        return res.status(400).json({ ok: false, error: 'Số lượng sản phẩm không hợp lệ.' });
+      }
+      qtyByProduct.set(pid, (qtyByProduct.get(pid) || 0) + qty);
+    }
+
+    const settings = getSettings();
+    const baseShippingFee = Number(settings.shipping_fee || 15000);
+    const freeShipMin = Number(settings.free_ship_min || 500000);
+    const now = new Date().toISOString();
+    const orderCode = requestedCode && /^[A-Z0-9-]{4,24}$/.test(requestedCode)
+      ? requestedCode
+      : generateOrderCode();
+    const userId = req.session?.userId || null;
+
+    let createdOrder;
+    const orderItems = [];
+
+    db.exec('BEGIN');
+    try {
+      let subtotal = 0;
+      const getProd = db.prepare('SELECT * FROM products WHERE id = ? AND is_active = 1');
+      const decStock = db.prepare('UPDATE products SET stock = stock - ? WHERE id = ? AND stock >= ?');
+
+      for (const [productId, quantity] of qtyByProduct.entries()) {
+        const product = getProd.get(productId);
+        if (!product) {
+          throw new Error(`Sản phẩm "${productId}" không còn kinh doanh.`);
+        }
+        if (product.stock < quantity) {
+          throw new Error(
+            product.stock <= 0
+              ? `"${product.name}" hiện đã hết hàng.`
+              : `"${product.name}" chỉ còn ${product.stock} cuộn trong kho.`
+          );
+        }
+
+        const updated = decStock.run(quantity, productId, quantity);
+        if (updated.changes === 0) {
+          throw new Error(`Không đủ tồn kho cho "${product.name}".`);
+        }
+
+        const lineTotal = product.price * quantity;
+        subtotal += lineTotal;
+        orderItems.push({
+          product_id: product.id,
+          product_name: product.name,
+          unit_price: product.price,
+          quantity,
+          line_total: lineTotal,
+        });
+      }
+
+      // checkout.html uses flat 15.000đ shipping fee matching UI summary
+      const shippingFee = isLegacyShape ? baseShippingFee : (subtotal >= freeShipMin ? 0 : baseShippingFee);
+      const total = subtotal + shippingFee;
+
+      const finalOrderCode = db.prepare('SELECT id FROM orders WHERE order_code = ?').get(orderCode)
+        ? generateOrderCode()
+        : orderCode;
+
+      const insertOrder = db.prepare(`
+        INSERT INTO orders (
+          order_code, user_id, customer_name, customer_phone, customer_email,
+          shipping_address, note, payment_method, payment_status, order_status,
+          subtotal, shipping_fee, total, created_at, updated_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'unpaid', 'pending', ?, ?, ?, ?, ?)
+      `);
+
+      const info = insertOrder.run(
+        finalOrderCode,
+        userId,
+        cleanName,
+        cleanPhone,
+        cleanEmail,
+        cleanAddress,
+        cleanNote,
+        paymentMethod,
+        subtotal,
+        shippingFee,
+        total,
+        now,
+        now
+      );
+
+      const orderId = Number(info.lastInsertRowid);
+      const insertItem = db.prepare(`
+        INSERT INTO order_items (order_id, product_id, product_name, unit_price, quantity, line_total)
+        VALUES (?, ?, ?, ?, ?, ?)
+      `);
+
+      for (const item of orderItems) {
+        insertItem.run(orderId, item.product_id, item.product_name, item.unit_price, item.quantity, item.line_total);
+      }
+
+      db.exec('COMMIT');
+      createdOrder = db.prepare('SELECT * FROM orders WHERE id = ?').get(orderId);
+    } catch (txErr) {
+      db.exec('ROLLBACK');
+      return res.status(409).json({ ok: false, error: txErr.message || 'Không thể tạo đơn hàng.' });
+    }
+
+    const mailResult = await sendOrderNotifications(createdOrder, orderItems, settings.notify_email);
+    db.prepare('UPDATE orders SET email_sent = ?, email_error = ? WHERE id = ?').run(
+      mailResult.sent ? 1 : 0,
+      mailResult.error || '',
+      createdOrder.id
+    );
+
+    const vietqrUrl =
+      paymentMethod === 'vietqr'
+        ? buildVietQrUrl(settings, createdOrder.total, createdOrder.order_code)
+        : '';
+
+    res.status(201).json({
+      ok: true,
+      order: {
+        ...createdOrder,
+        subtotal_vnd: createdOrder.subtotal,
+        total_vnd: createdOrder.total,
+        email_sent: mailResult.sent ? 1 : 0,
+        email_error: mailResult.error || '',
+      },
+      items: orderItems,
+      vietqr_url: vietqrUrl,
+      bank_info: paymentMethod === 'vietqr' ? {
+        bank_id: settings.bank_id,
+        bank_account_no: settings.bank_account_no,
+        bank_account_name: settings.bank_account_name,
+      } : null,
+    });
+  } catch (err) {
+    console.error('[ORDER ERROR]', err);
+    res.status(500).json({ ok: false, error: 'Có lỗi xảy ra khi đặt hàng. Vui lòng thử lại.' });
+  }
+});
+
+// Public order lookup
+app.get('/api/orders/lookup', (req, res) => {
+  const code = String(req.query.code || '').trim().toUpperCase();
+  const phone = normalizePhone(req.query.phone || '');
+
+  if (!code || !phone) {
+    return res.status(400).json({ error: 'Vui lòng nhập đầy đủ mã đơn hàng và số điện thoại.' });
+  }
+
+  const order = db.prepare('SELECT * FROM orders WHERE UPPER(order_code) = ?').get(code);
+  if (!order || normalizePhone(order.customer_phone) !== phone) {
+    return res.status(404).json({ error: 'Không tìm thấy đơn hàng khớp với mã đơn và số điện thoại.' });
+  }
+
+  const items = db.prepare('SELECT * FROM order_items WHERE order_id = ?').all(order.id);
+  const settings = getSettings();
+  const vietqrUrl =
+    order.payment_method === 'vietqr' && order.payment_status !== 'paid' && order.order_status !== 'cancelled'
+      ? buildVietQrUrl(settings, order.total, order.order_code)
+      : '';
+
+  res.json({
+    order: {
+      order_code: order.order_code,
+      customer_name: order.customer_name,
+      shipping_address: order.shipping_address,
+      payment_method: order.payment_method,
+      payment_status: order.payment_status,
+      order_status: order.order_status,
+      subtotal: order.subtotal,
+      shipping_fee: order.shipping_fee,
+      total: order.total,
+      note: order.note,
+      created_at: order.created_at,
+    },
+    items,
+    vietqr_url: vietqrUrl,
+  });
+});
+
+// Public payment status polling for qr.html
+app.get('/api/orders/payment-status', (req, res) => {
+  const code = String(req.query.code || '').replace(/^#/, '').trim().toUpperCase();
+  if (!code) {
+    return res.status(400).json({ ok: false, error: 'Thiếu mã đơn hàng.' });
+  }
+  const order = db.prepare('SELECT order_code, payment_status, order_status, total FROM orders WHERE UPPER(order_code) = ?').get(code);
+  if (!order) {
+    return res.status(404).json({ ok: false, error: 'Không tìm thấy đơn hàng.' });
+  }
+  res.json({
+    ok: true,
+    order_code: order.order_code,
+    payment_status: order.payment_status,
+    order_status: order.order_status,
+    paid: order.payment_status === 'paid',
+    total: order.total,
+  });
+});
+
+// Real bank transfer webhook (SePay compatible)
+app.post('/api/webhooks/sepay', (req, res) => {
+  const expectedKey = String(process.env.SEPAY_API_KEY || '').trim();
+  if (expectedKey) {
+    const authHeader = String(req.headers.authorization || '');
+    if (authHeader !== `Apikey ${expectedKey}` && authHeader !== `Bearer ${expectedKey}`) {
+      return res.status(401).json({ success: false, error: 'Unauthorized webhook' });
+    }
+  }
+
+  const body = req.body || {};
+  if (body.transferType && body.transferType !== 'in') {
+    return res.json({ success: true, ignored: true });
+  }
+
+  const content = String(body.content || body.description || '').toUpperCase();
+  const amountIn = Number(body.transferAmount || body.amount || 0);
+  const match = content.match(/SHIN[-\s]?([A-Z0-9-]+)/);
+  if (!match) {
+    return res.json({ success: true, matched: false });
+  }
+
+  const normalizedCandidates = [
+    `SHIN-${match[1]}`,
+    `SHIN${match[1]}`,
+  ];
+
+  let order = null;
+  for (const candidate of normalizedCandidates) {
+    order = db.prepare('SELECT * FROM orders WHERE UPPER(order_code) = ?').get(candidate);
+    if (order) break;
+  }
+
+  if (!order) {
+    return res.json({ success: true, matched: false });
+  }
+
+  if (amountIn >= order.total && order.order_status !== 'cancelled') {
+    const now = new Date().toISOString();
+    const nextOrderStatus = order.order_status === 'pending' ? 'confirmed' : order.order_status;
+    db.prepare('UPDATE orders SET payment_status = ?, order_status = ?, updated_at = ? WHERE id = ?').run(
+      'paid',
+      nextOrderStatus,
+      now,
+      order.id
+    );
+    return res.json({ success: true, matched: true, paid: true, order_code: order.order_code });
+  }
+
+  res.json({ success: true, matched: true, paid: false });
+});
+
+// Customer auth
+app.get('/api/auth/me', (req, res) => {
+  if (!req.session) {
+    return res.json({ user: null });
+  }
+  if (req.session.role === 'admin') {
+    return res.json({
+      user: {
+        role: 'admin',
+        name: req.session.name,
+        username: req.session.username,
+      },
+    });
+  }
+  const user = db.prepare('SELECT id, name, email, phone, city, district, ward, address, role, created_at FROM users WHERE id = ?').get(req.session.userId);
+  res.json({ user: user || null });
+});
+
+app.post('/api/auth/register', (req, res) => {
+  const { name, email, phone = '', city = '', district = '', ward = '', address = '', password, pass } = req.body || {};
+  const cleanName = String(name || '').trim();
+  const cleanEmail = String(email || '').trim().toLowerCase();
+  const cleanPhone = normalizePhone(phone);
+  const rawPass = String(password || pass || '');
+
+  if (!cleanName || cleanName.length < 2) {
+    return res.status(400).json({ ok: false, error: 'Vui lòng nhập họ tên.' });
+  }
+  if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+    return res.status(400).json({ ok: false, error: 'Email không hợp lệ.' });
+  }
+  if (!rawPass || rawPass.length < 6) {
+    return res.status(400).json({ ok: false, error: 'Mật khẩu cần tối thiểu 6 ký tự.' });
+  }
+
+  const passwordHash = hashPassword(rawPass);
+  const now = new Date().toISOString();
+  const existing = db.prepare('SELECT id FROM users WHERE LOWER(email) = ? OR (phone <> \'\' AND phone = ?)').get(cleanEmail, cleanPhone);
+
+  let userId;
+  if (existing) {
+    db.prepare(`
+      UPDATE users SET name = ?, email = ?, phone = ?, password_hash = ? WHERE id = ?
+    `).run(cleanName, cleanEmail, cleanPhone, passwordHash, existing.id);
+    userId = existing.id;
+  } else {
+    const info = db.prepare(`
+      INSERT INTO users (name, email, phone, city, district, ward, address, password_hash, role, created_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'customer', ?)
+    `).run(cleanName, cleanEmail, cleanPhone, String(city).trim(), String(district).trim(), String(ward).trim(), String(address).trim(), passwordHash, now);
+    userId = Number(info.lastInsertRowid);
+  }
+
+  const user = db.prepare('SELECT id, name, email, phone, city, district, ward, address, role FROM users WHERE id = ?').get(userId);
+  setSessionCookie(res, { userId: user.id, role: 'customer', name: user.name, email: user.email });
+  res.status(200).json({ ok: true, user });
+});
+
+app.post('/api/auth/login', (req, res) => {
+  const { email, identifier, password, pass } = req.body || {};
+  const idVal = String(identifier || email || '').trim();
+  const rawPass = password !== undefined ? password : pass;
+
+  if (!idVal) {
+    return res.status(400).json({ ok: false, error: 'Vui lòng nhập email hoặc số điện thoại.' });
+  }
+
+  const user = db.prepare('SELECT * FROM users WHERE LOWER(email) = LOWER(?) OR phone = ?').get(idVal, normalizePhone(idVal));
+  if (!user) {
+    // Allow login.html localStorage accounts to still work smoothly
+    if (identifier && rawPass === undefined) {
+      return res.json({ ok: true, user: null });
+    }
+    return res.status(401).json({ ok: false, error: 'Email hoặc mật khẩu không đúng.' });
+  }
+
+  if (rawPass !== undefined && !verifyPassword(rawPass, user.password_hash)) {
+    return res.status(401).json({ ok: false, error: 'Email hoặc mật khẩu không đúng.' });
+  }
+
+  setSessionCookie(res, { userId: user.id, role: user.role, name: user.name, email: user.email });
+  res.json({
+    ok: true,
+    user: {
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      phone: user.phone,
+      city: user.city,
+      district: user.district,
+      ward: user.ward,
+      address: user.address,
+      role: user.role,
+    },
+  });
+});
+
+app.post('/api/auth/reset-password', (req, res) => {
+  const { identifier, newPass } = req.body || {};
+  const idVal = String(identifier || '').trim();
+  if (!idVal || !newPass || String(newPass).length < 6) {
+    return res.status(400).json({ ok: false, error: 'Thiếu thông tin hoặc mật khẩu mới dưới 6 ký tự.' });
+  }
+  const user = db.prepare('SELECT * FROM users WHERE LOWER(email) = LOWER(?) OR phone = ?').get(idVal, normalizePhone(idVal));
+  if (!user) {
+    return res.status(404).json({ ok: false, error: 'Không tìm thấy tài khoản.' });
+  }
+  db.prepare('UPDATE users SET password_hash = ? WHERE id = ?').run(hashPassword(newPass), user.id);
+  const updated = db.prepare('SELECT id, name, email, phone, city, district, ward, address FROM users WHERE id = ?').get(user.id);
+  res.json({ ok: true, user: updated });
+});
+
+app.put('/api/profile', (req, res) => {
+  const { name, phone = '', email = '', oldEmail = '', oldPhone = '', city = '', district = '', ward = '', address = '' } = req.body || {};
+  const cleanName = String(name || '').trim();
+  const cleanPhone = normalizePhone(phone);
+  const cleanEmail = String(email || '').trim().toLowerCase();
+  if (!cleanName || !cleanEmail) {
+    return res.status(400).json({ ok: false, error: 'Họ tên và email không được để trống.' });
+  }
+
+  const existing = db.prepare(`
+    SELECT id FROM users
+    WHERE LOWER(email) = LOWER(?) OR (phone <> '' AND phone = ?)
+       OR LOWER(email) = LOWER(?) OR (phone <> '' AND phone = ?)
+  `).get(oldEmail || cleanEmail, normalizePhone(oldPhone || cleanPhone), cleanEmail, cleanPhone);
+
+  let userId;
+  if (existing) {
+    db.prepare(`
+      UPDATE users SET name = ?, phone = ?, email = ?, city = ?, district = ?, ward = ?, address = ? WHERE id = ?
+    `).run(cleanName, cleanPhone, cleanEmail, String(city).trim(), String(district).trim(), String(ward).trim(), String(address).trim(), existing.id);
+    userId = existing.id;
+  } else {
+    const info = db.prepare(`
+      INSERT INTO users (name, email, phone, city, district, ward, address, password_hash, role, created_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'customer', ?)
+    `).run(cleanName, cleanEmail, cleanPhone, String(city).trim(), String(district).trim(), String(ward).trim(), String(address).trim(), hashPassword('123456'), new Date().toISOString());
+    userId = Number(info.lastInsertRowid);
+  }
+
+  const user = db.prepare('SELECT id, name, email, phone, city, district, ward, address FROM users WHERE id = ?').get(userId);
+  res.json({ ok: true, user });
+});
+
+app.post('/api/auth/logout', (_req, res) => {
+  clearSessionCookie(res);
+  res.json({ ok: true });
+});
+
+app.get('/api/my-orders', requireAuth, (req, res) => {
+  if (!req.session.userId) {
+    return res.json({ orders: [] });
+  }
+  const orders = db.prepare('SELECT * FROM orders WHERE user_id = ? ORDER BY created_at DESC').all(req.session.userId);
+  const getItems = db.prepare('SELECT * FROM order_items WHERE order_id = ?');
+  const enriched = orders.map((o) => ({
+    ...o,
+    items: getItems.all(o.id),
+  }));
+  res.json({ orders: enriched });
+});
+
+// Newsletter
+app.post('/api/newsletter', (req, res) => {
+  const email = String(req.body?.email || '').trim().toLowerCase();
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return res.status(400).json({ error: 'Vui lòng nhập email hợp lệ.' });
+  }
+  db.prepare('INSERT OR IGNORE INTO newsletter_subscribers (email, created_at) VALUES (?, ?)').run(
+    email,
+    new Date().toISOString()
+  );
+  res.json({ ok: true, message: 'Cảm ơn bạn đã đăng ký nhận tin từ Shin Bán Film!' });
+});
+
+// Admin auth
+app.post('/api/admin/login', (req, res) => {
+  const { username, password } = req.body || {};
+  const expectedUser = process.env.ADMIN_USERNAME || 'admin';
+  const expectedPass = process.env.ADMIN_PASSWORD || 'shinbanfilm2026';
+
+  if (String(username || '').trim() !== expectedUser || String(password || '') !== expectedPass) {
+    return res.status(401).json({ error: 'Sai tài khoản hoặc mật khẩu quản trị.' });
+  }
+
+  setSessionCookie(res, { role: 'admin', username: expectedUser, name: 'Admin Shin Bán Film' });
+  res.json({ ok: true, user: { role: 'admin', username: expectedUser, name: 'Admin Shin Bán Film' } });
+});
+
+// Admin overview
+app.get('/api/admin/overview', requireAdmin, (_req, res) => {
+  const settings = getSettings();
+  const orderStats = db.prepare(`
+    SELECT
+      COUNT(*) AS total_orders,
+      SUM(CASE WHEN order_status = 'pending' THEN 1 ELSE 0 END) AS pending_orders,
+      SUM(CASE WHEN order_status != 'cancelled' THEN total ELSE 0 END) AS total_revenue
+    FROM orders
+  `).get();
+  const productCount = db.prepare('SELECT COUNT(*) AS count FROM products WHERE is_active = 1').get().count;
+  const lowStockCount = db.prepare('SELECT COUNT(*) AS count FROM products WHERE is_active = 1 AND stock <= 5').get().count;
+  const subscriberCount = db.prepare('SELECT COUNT(*) AS count FROM newsletter_subscribers').get().count;
+
+  res.json({
+    total_orders: orderStats.total_orders || 0,
+    pending_orders: orderStats.pending_orders || 0,
+    total_revenue: orderStats.total_revenue || 0,
+    active_products: productCount || 0,
+    low_stock_products: lowStockCount || 0,
+    subscribers: subscriberCount || 0,
+    mailer_configured: isMailerConfigured(),
+    notify_email: settings.notify_email || process.env.NOTIFY_EMAIL || 'tam090305@gmail.com',
+  });
+});
+
+// Admin revenue analytics (1d, 7d, 14d, 30d, all — Vietnam UTC+7)
+app.get('/api/admin/revenue', requireAdmin, (req, res) => {
+  const rawRange = String(req.query.range || '7d');
+  const range = rawRange === 'today' ? '1d' : rawRange;
+
+  const VN_OFFSET_MS = 7 * 60 * 60 * 1000;
+  const nowVn = new Date(Date.now() + VN_OFFSET_MS);
+
+  function vnDateStr(d) {
+    return d.toISOString().slice(0, 10);
+  }
+
+  function getPeriodStats(days) {
+    const startDate = new Date(Date.UTC(nowVn.getUTCFullYear(), nowVn.getUTCMonth(), nowVn.getUTCDate() - (days - 1)));
+    const startStr = vnDateStr(startDate);
+    const row = db.prepare(`
+      SELECT
+        COUNT(*) AS orders_count,
+        COALESCE(SUM(CASE WHEN order_status != 'cancelled' THEN total ELSE 0 END), 0) AS revenue,
+        COALESCE(SUM(CASE WHEN order_status != 'cancelled' AND payment_status = 'paid' THEN total ELSE 0 END), 0) AS paid_revenue
+      FROM orders
+      WHERE DATE(datetime(created_at, '+7 hours')) >= ?
+    `).get(startStr);
+
+    const qtyRow = db.prepare(`
+      SELECT COALESCE(SUM(oi.quantity), 0) AS items_sold
+      FROM order_items oi
+      JOIN orders o ON o.id = oi.order_id
+      WHERE o.order_status != 'cancelled' AND DATE(datetime(o.created_at, '+7 hours')) >= ?
+    `).get(startStr);
+
+    return {
+      orders_count: row.orders_count || 0,
+      revenue: row.revenue || 0,
+      paid_revenue: row.paid_revenue || 0,
+      items_sold: qtyRow.items_sold || 0,
+    };
+  }
+
+  const daysMap = { '1d': 1, '7d': 7, '14d': 14, '30d': 30 };
+  const selectedDays = daysMap[range] || 0;
+  let startDateStr = '';
+  if (selectedDays > 0) {
+    const startDate = new Date(Date.UTC(nowVn.getUTCFullYear(), nowVn.getUTCMonth(), nowVn.getUTCDate() - (selectedDays - 1)));
+    startDateStr = vnDateStr(startDate);
+  }
+
+  const whereClause = startDateStr ? `WHERE DATE(datetime(created_at, '+7 hours')) >= ?` : '';
+  const whereArgs = startDateStr ? [startDateStr] : [];
+
+  const summary = db.prepare(`
+    SELECT
+      COUNT(*) AS total_orders,
+      COALESCE(SUM(CASE WHEN order_status != 'cancelled' THEN total ELSE 0 END), 0) AS total_revenue,
+      COALESCE(SUM(CASE WHEN order_status != 'cancelled' AND payment_status = 'paid' THEN total ELSE 0 END), 0) AS paid_revenue,
+      COALESCE(SUM(CASE WHEN order_status != 'cancelled' AND payment_status != 'paid' THEN total ELSE 0 END), 0) AS unpaid_revenue,
+      COALESCE(SUM(CASE WHEN order_status = 'completed' THEN 1 ELSE 0 END), 0) AS completed_orders,
+      COALESCE(SUM(CASE WHEN order_status = 'pending' THEN 1 ELSE 0 END), 0) AS pending_orders,
+      COALESCE(SUM(CASE WHEN order_status = 'cancelled' THEN 1 ELSE 0 END), 0) AS cancelled_orders
+    FROM orders
+    ${whereClause}
+  `).get(...whereArgs);
+
+  const validOrders = Math.max(0, (summary.total_orders || 0) - (summary.cancelled_orders || 0));
+  const avgOrderValue = validOrders > 0 ? Math.round((summary.total_revenue || 0) / validOrders) : 0;
+
+  const itemsSoldRow = db.prepare(`
+    SELECT COALESCE(SUM(oi.quantity), 0) AS total_items_sold
+    FROM order_items oi
+    JOIN orders o ON o.id = oi.order_id
+    WHERE o.order_status != 'cancelled' ${startDateStr ? "AND DATE(datetime(o.created_at, '+7 hours')) >= ?" : ''}
+  `).get(...whereArgs);
+
+  let timeline = [];
+  if (range === '1d') {
+    const todayStr = vnDateStr(nowVn);
+    const hourlyRows = db.prepare(`
+      SELECT
+        STRFTIME('%H', datetime(created_at, '+7 hours')) AS hour,
+        COUNT(*) AS orders_count,
+        COALESCE(SUM(total), 0) AS revenue,
+        COALESCE(SUM(CASE WHEN payment_status = 'paid' THEN total ELSE 0 END), 0) AS paid_revenue
+      FROM orders
+      WHERE order_status != 'cancelled' AND DATE(datetime(created_at, '+7 hours')) = ?
+      GROUP BY hour
+      ORDER BY hour ASC
+    `).all(todayStr);
+
+    const byHour = new Map(hourlyRows.map((r) => [r.hour, r]));
+    // Group into 2-hour buckets or full 24h? Full 24h is very clear on chart
+    for (let h = 0; h < 24; h++) {
+      const hh = String(h).padStart(2, '0');
+      const found = byHour.get(hh);
+      timeline.push({
+        label: `${hh}:00`,
+        full_label: `${hh}:00 - ${hh}:59 (${todayStr})`,
+        orders_count: found ? found.orders_count : 0,
+        revenue: found ? found.revenue : 0,
+        paid_revenue: found ? found.paid_revenue : 0,
+      });
+    }
+  } else {
+    const numDays = selectedDays > 0 ? selectedDays : 30;
+    const chartStart = new Date(Date.UTC(nowVn.getUTCFullYear(), nowVn.getUTCMonth(), nowVn.getUTCDate() - (numDays - 1)));
+    const chartStartStr = vnDateStr(chartStart);
+
+    const dailyRows = db.prepare(`
+      SELECT
+        DATE(datetime(created_at, '+7 hours')) AS date,
+        COUNT(*) AS orders_count,
+        COALESCE(SUM(total), 0) AS revenue,
+        COALESCE(SUM(CASE WHEN payment_status = 'paid' THEN total ELSE 0 END), 0) AS paid_revenue
+      FROM orders
+      WHERE order_status != 'cancelled' AND DATE(datetime(created_at, '+7 hours')) >= ?
+      GROUP BY date
+      ORDER BY date ASC
+    `).all(chartStartStr);
+
+    const byDate = new Map(dailyRows.map((r) => [r.date, r]));
+    for (let i = 0; i < numDays; i++) {
+      const d = new Date(chartStart.getTime() + i * 24 * 60 * 60 * 1000);
+      const ds = vnDateStr(d);
+      const [, m, day] = ds.split('-');
+      const found = byDate.get(ds);
+      timeline.push({
+        label: `${day}/${m}`,
+        full_label: `${day}/${m}/${ds.slice(0, 4)}`,
+        date: ds,
+        orders_count: found ? found.orders_count : 0,
+        revenue: found ? found.revenue : 0,
+        paid_revenue: found ? found.paid_revenue : 0,
+      });
+    }
+  }
+
+  const topProducts = db.prepare(`
+    SELECT
+      oi.product_id,
+      oi.product_name,
+      COALESCE(p.image_url, '/images/kodak_gold_200.jpg') AS image_url,
+      SUM(oi.quantity) AS qty_sold,
+      SUM(oi.line_total) AS revenue
+    FROM order_items oi
+    JOIN orders o ON o.id = oi.order_id
+    LEFT JOIN products p ON p.id = oi.product_id
+    WHERE o.order_status != 'cancelled' ${startDateStr ? "AND DATE(datetime(o.created_at, '+7 hours')) >= ?" : ''}
+    GROUP BY oi.product_id, oi.product_name
+    ORDER BY qty_sold DESC, revenue DESC
+    LIMIT 10
+  `).all(...whereArgs);
+
+  const paymentRows = db.prepare(`
+    SELECT
+      payment_method,
+      COUNT(*) AS count,
+      COALESCE(SUM(total), 0) AS revenue
+    FROM orders
+    WHERE order_status != 'cancelled' ${startDateStr ? "AND DATE(datetime(created_at, '+7 hours')) >= ?" : ''}
+    GROUP BY payment_method
+  `).all(...whereArgs);
+
+  const statusRows = db.prepare(`
+    SELECT order_status, COUNT(*) AS count
+    FROM orders
+    ${whereClause}
+    GROUP BY order_status
+  `).all(...whereArgs);
+
+  const byPayment = { vietqr: { count: 0, revenue: 0 }, cod: { count: 0, revenue: 0 } };
+  for (const r of paymentRows) {
+    if (r.payment_method === 'vietqr' || r.payment_method === 'cod') {
+      byPayment[r.payment_method] = { count: r.count || 0, revenue: r.revenue || 0 };
+    }
+  }
+
+  const byStatus = { pending: 0, confirmed: 0, shipping: 0, completed: 0, cancelled: 0 };
+  for (const r of statusRows) {
+    if (Object.prototype.hasOwnProperty.call(byStatus, r.order_status)) {
+      byStatus[r.order_status] = r.count || 0;
+    }
+  }
+
+  res.json({
+    range,
+    periods: {
+      '1d': getPeriodStats(1),
+      '7d': getPeriodStats(7),
+      '14d': getPeriodStats(14),
+      '30d': getPeriodStats(30),
+    },
+    summary: {
+      total_orders: summary.total_orders || 0,
+      valid_orders: validOrders,
+      avg_order_value: avgOrderValue,
+      total_revenue: summary.total_revenue || 0,
+      paid_revenue: summary.paid_revenue || 0,
+      unpaid_revenue: summary.unpaid_revenue || 0,
+      completed_orders: summary.completed_orders || 0,
+      pending_orders: summary.pending_orders || 0,
+      cancelled_orders: summary.cancelled_orders || 0,
+      total_items_sold: itemsSoldRow?.total_items_sold || 0,
+    },
+    timeline,
+    top_products: topProducts,
+    by_payment: byPayment,
+    by_status: byStatus,
+  });
+});
+
+// Admin orders
+app.get('/api/admin/orders', requireAdmin, (req, res) => {
+  const { status, q } = req.query;
+  let sql = 'SELECT * FROM orders WHERE 1=1';
+  const params = [];
+
+  if (status && status !== 'all') {
+    sql += ' AND order_status = ?';
+    params.push(String(status));
+  }
+  if (q && String(q).trim()) {
+    sql += ' AND (LOWER(order_code) LIKE ? OR LOWER(customer_name) LIKE ? OR customer_phone LIKE ?)';
+    const term = `%${String(q).trim().toLowerCase()}%`;
+    params.push(term, term, term);
+  }
+
+  sql += ' ORDER BY created_at DESC';
+  const orders = db.prepare(sql).all(...params);
+  const getItems = db.prepare('SELECT * FROM order_items WHERE order_id = ?');
+  res.json({
+    orders: orders.map((o) => ({ ...o, items: getItems.all(o.id) })),
+  });
+});
+
+app.patch('/api/admin/orders/:id', requireAdmin, (req, res) => {
+  const orderId = Number(req.params.id);
+  const { order_status, payment_status } = req.body || {};
+
+  const existing = db.prepare('SELECT * FROM orders WHERE id = ?').get(orderId);
+  if (!existing) {
+    return res.status(404).json({ error: 'Không tìm thấy đơn hàng.' });
+  }
+
+  const validStatuses = ['pending', 'confirmed', 'shipping', 'completed', 'cancelled'];
+  const validPayments = ['unpaid', 'paid'];
+
+  const nextStatus = order_status ?? existing.order_status;
+  const nextPayment = payment_status ?? existing.payment_status;
+
+  if (!validStatuses.includes(nextStatus)) {
+    return res.status(400).json({ error: 'Trạng thái đơn không hợp lệ.' });
+  }
+  if (!validPayments.includes(nextPayment)) {
+    return res.status(400).json({ error: 'Trạng thái thanh toán không hợp lệ.' });
+  }
+
+  const now = new Date().toISOString();
+  db.exec('BEGIN');
+  try {
+    // Restore stock if newly cancelled
+    if (existing.order_status !== 'cancelled' && nextStatus === 'cancelled') {
+      const items = db.prepare('SELECT product_id, quantity FROM order_items WHERE order_id = ?').all(orderId);
+      const restoreStock = db.prepare('UPDATE products SET stock = stock + ? WHERE id = ?');
+      for (const item of items) {
+        restoreStock.run(item.quantity, item.product_id);
+      }
+    }
+    // Re-deduct stock if un-cancelling
+    if (existing.order_status === 'cancelled' && nextStatus !== 'cancelled') {
+      const items = db.prepare('SELECT product_id, product_name, quantity FROM order_items WHERE order_id = ?').all(orderId);
+      const getProd = db.prepare('SELECT stock FROM products WHERE id = ?');
+      const decStock = db.prepare('UPDATE products SET stock = stock - ? WHERE id = ?');
+      for (const item of items) {
+        const prod = getProd.get(item.product_id);
+        if (!prod || prod.stock < item.quantity) {
+          throw new Error(`Không đủ tồn kho để khôi phục đơn cho "${item.product_name}".`);
+        }
+        decStock.run(item.quantity, item.product_id);
+      }
+    }
+
+    db.prepare(`
+      UPDATE orders SET order_status = ?, payment_status = ?, updated_at = ? WHERE id = ?
+    `).run(nextStatus, nextPayment, now, orderId);
+
+    db.exec('COMMIT');
+  } catch (err) {
+    db.exec('ROLLBACK');
+    return res.status(400).json({ error: err.message });
+  }
+
+  const updated = db.prepare('SELECT * FROM orders WHERE id = ?').get(orderId);
+  const items = db.prepare('SELECT * FROM order_items WHERE order_id = ?').all(orderId);
+  res.json({ order: { ...updated, items } });
+});
+
+// Admin products
+app.get('/api/admin/products', requireAdmin, (_req, res) => {
+  const products = db.prepare('SELECT * FROM products ORDER BY sort_order ASC, created_at ASC').all();
+  res.json({ products });
+});
+
+app.post('/api/admin/products', requireAdmin, (req, res) => {
+  const {
+    name,
+    brand = 'kodak',
+    iso = 200,
+    exposures = 36,
+    format = '35MM',
+    price,
+    stock = 10,
+    description = '',
+    bg_class = 'bg-card-cream',
+    image_url = '',
+  } = req.body || {};
+
+  const cleanName = String(name || '').trim();
+  const cleanPrice = Math.floor(Number(price || 0));
+  const cleanStock = Math.max(0, Math.floor(Number(stock || 0)));
+
+  if (!cleanName || cleanPrice <= 0) {
+    return res.status(400).json({ error: 'Vui lòng nhập tên sản phẩm và giá hợp lệ.' });
+  }
+
+  let id = slugifyId(cleanName);
+  const exists = db.prepare('SELECT id FROM products WHERE id = ?').get(id);
+  if (exists) id = `${id}-${Date.now().toString().slice(-4)}`;
+
+  const maxSort = db.prepare('SELECT COALESCE(MAX(sort_order), 0) AS m FROM products').get().m;
+  const now = new Date().toISOString();
+  const fallbackImg = '/images/kodak_gold_200.jpg';
+
+  db.prepare(`
+    INSERT INTO products (
+      id, name, brand, iso, exposures, format, price, stock,
+      description, bg_class, image_url, is_active, sort_order, created_at
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?)
+  `).run(
+    id,
+    cleanName,
+    String(brand).toLowerCase(),
+    Number(iso) || 200,
+    Number(exposures) || 36,
+    String(format || '35MM').toUpperCase(),
+    cleanPrice,
+    cleanStock,
+    String(description || '').trim(),
+    bg_class,
+    String(image_url || '').trim() || fallbackImg,
+    maxSort + 1,
+    now
+  );
+
+  const product = db.prepare('SELECT * FROM products WHERE id = ?').get(id);
+  res.status(201).json({ product });
+});
+
+app.patch('/api/admin/products/:id', requireAdmin, (req, res) => {
+  const existing = db.prepare('SELECT * FROM products WHERE id = ?').get(req.params.id);
+  if (!existing) {
+    return res.status(404).json({ error: 'Không tìm thấy sản phẩm.' });
+  }
+
+  const body = req.body || {};
+  const next = {
+    name: body.name !== undefined ? String(body.name).trim() : existing.name,
+    brand: body.brand !== undefined ? String(body.brand).toLowerCase() : existing.brand,
+    iso: body.iso !== undefined ? Number(body.iso) : existing.iso,
+    exposures: body.exposures !== undefined ? Number(body.exposures) : existing.exposures,
+    price: body.price !== undefined ? Math.floor(Number(body.price)) : existing.price,
+    stock: body.stock !== undefined ? Math.max(0, Math.floor(Number(body.stock))) : existing.stock,
+    description: body.description !== undefined ? String(body.description).trim() : existing.description,
+    bg_class: body.bg_class !== undefined ? String(body.bg_class) : existing.bg_class,
+    image_url: body.image_url !== undefined ? String(body.image_url).trim() : existing.image_url,
+    is_active: body.is_active !== undefined ? (body.is_active ? 1 : 0) : existing.is_active,
+  };
+
+  if (!next.name || next.price <= 0) {
+    return res.status(400).json({ error: 'Tên sản phẩm và giá phải hợp lệ.' });
+  }
+
+  db.prepare(`
+    UPDATE products
+    SET name = ?, brand = ?, iso = ?, exposures = ?, price = ?, stock = ?,
+        description = ?, bg_class = ?, image_url = ?, is_active = ?
+    WHERE id = ?
+  `).run(
+    next.name,
+    next.brand,
+    next.iso,
+    next.exposures,
+    next.price,
+    next.stock,
+    next.description,
+    next.bg_class,
+    next.image_url || existing.image_url,
+    next.is_active,
+    existing.id
+  );
+
+  const updated = db.prepare('SELECT * FROM products WHERE id = ?').get(existing.id);
+  res.json({ product: updated });
+});
+
+// Admin settings & test email
+app.get('/api/admin/settings', requireAdmin, (_req, res) => {
+  const settings = getSettings();
+  res.json({
+    settings,
+    mailer_configured: isMailerConfigured(),
+    gmail_user: process.env.GMAIL_USER || '',
+  });
+});
+
+app.put('/api/admin/settings', requireAdmin, (req, res) => {
+  const allowed = [
+    'store_name',
+    'notify_email',
+    'shipping_fee',
+    'free_ship_min',
+    'bank_id',
+    'bank_account_no',
+    'bank_account_name',
+  ];
+  const updates = {};
+  for (const key of allowed) {
+    if (req.body && req.body[key] !== undefined) {
+      updates[key] = String(req.body[key]).trim();
+    }
+  }
+  const settings = updateSettings(updates);
+  res.json({ settings });
+});
+
+app.post('/api/admin/test-email', requireAdmin, async (_req, res) => {
+  const settings = getSettings();
+  const result = await sendTestEmail(settings.notify_email);
+  if (!result.sent) {
+    return res.status(400).json({ ok: false, error: result.error });
+  }
+  res.json({ ok: true, message: `Đã gửi email kiểm tra tới ${settings.notify_email}` });
+});
+
+app.get('/api/admin/subscribers', requireAdmin, (_req, res) => {
+  const subscribers = db.prepare('SELECT * FROM newsletter_subscribers ORDER BY created_at DESC').all();
+  res.json({ subscribers });
+});
+
+const server = app.listen(PORT, HOST, () => {
+  console.log(`Shin Ban Film server running at http://${HOST}:${PORT}`);
+});
+
+function shutdown() {
+  server.close(() => {
+    try { db.close(); } catch {}
+    process.exit(0);
+  });
+}
+
+process.on('SIGTERM', shutdown);
+process.on('SIGINT', shutdown);

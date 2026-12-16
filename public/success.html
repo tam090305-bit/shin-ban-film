@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Thanh Toán Thành Công — Shin Bán Film</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-pink': '#F8567C',
+        'card-cream': '#FFF6E8',
+        'card-mint': '#E2F4EC',
+        'card-blush': '#FCE7F0',
+        'border-cocoa': '#7A5243',
+        'light-primary': '#B01D49',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#FFD9DD',
+        'light-on-primary-container': '#400013',
+        'light-secondary': '#964454',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FFECED',
+        'light-on-secondary-container': '#5B1727',
+        'light-tertiary': '#006B32',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#C4FFCC',
+        'light-on-tertiary-container': '#00210B',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FFF8F7',
+        'light-on-background': '#26181A',
+        'light-surface': '#FFF8F7',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#FFF0F1',
+        'light-surface-container': '#FFE9EA',
+        'light-surface-container-high': '#FCE2E4',
+        'light-surface-container-highest': '#F6DCDF',
+        'light-on-surface': '#26181A',
+        'light-on-surface-variant': '#594044',
+        'light-outline': '#8C7073',
+        'light-outline-variant': '#E0BEC2',
+        'dark-primary': '#FFB2BD',
+        'dark-on-primary': '#670024',
+        'dark-primary-container': '#900036',
+        'dark-on-primary-container': '#FFD9DD',
+        'dark-secondary': '#FFB2BD',
+        'dark-on-secondary': '#5B1727',
+        'dark-secondary-container': '#782D3D',
+        'dark-on-secondary-container': '#FFD9DD',
+        'dark-tertiary': '#64DE87',
+        'dark-on-tertiary': '#003918',
+        'dark-tertiary-container': '#005225',
+        'dark-on-tertiary-container': '#C4FFCC',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#1D1012',
+        'dark-on-background': '#F6DCDF',
+        'dark-surface': '#1D1012',
+        'dark-surface-container-lowest': '#170B0D',
+        'dark-surface-container-low': '#26181A',
+        'dark-surface-container': '#2A1C1E',
+        'dark-surface-container-high': '#352628',
+        'dark-surface-container-highest': '#413133',
+        'dark-on-surface': '#F6DCDF',
+        'dark-on-surface-variant': '#E0BEC2',
+        'dark-outline': '#A8898D',
+        'dark-outline-variant': '#594044',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '56px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Be Vietnam Pro"', 'sans-serif'],
+        'body': ['"Be Vietnam Pro"', 'sans-serif'],
+        'label': ['"Be Vietnam Pro"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '54px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '800' }],
+        'headline-lg': ['34px', { lineHeight: '42px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-sm': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'card-hover': '150ms',
+        'surface-enter': '250ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'card-hover': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'card-hover': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Be+Vietnam+Pro:wght@400;500;600;700&amp;family=Spline+Sans+Mono:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <main class="min-h-screen bg-light-surface-container-low flex flex-col items-center justify-center p-page-margin">
+    <div class="w-full max-w-xl rounded-xl bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg md:p-gutter-xl flex flex-col items-center text-center gap-gutter-lg shadow-sm">
+      <!-- Mascot & Status -->
+      <div class="flex flex-col items-center gap-gutter-sm">
+        <div class="w-44 h-44 sm:w-52 sm:h-52 rounded-full overflow-hidden bg-light-surface-container-lowest border-2 border-light-outline-variant shadow-sm">
+          <img src="images/shin_cam_on.jpg" alt="Shin Cảm Ơn" class="w-full h-full object-cover">
+        </div>
+        <div class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-card-mint border border-light-outline-variant text-light-tertiary">
+          <span class="material-symbols-outlined text-body-md" aria-hidden="true">check_circle</span>
+          <span id="order-status-badge" class="font-label text-label-sm">ĐẶT HÀNG &amp; THANH TOÁN THÀNH CÔNG</span>
+        </div>
+      </div>
+
+      <!-- Thank-You Headline -->
+      <div class="flex flex-col gap-gutter-xs">
+        <h1 class="font-display text-display-lg-mobile md:text-display-lg text-light-primary">
+          SHIN CẢM ƠN
+        </h1>
+        <p class="font-body text-body-lg text-light-on-surface font-medium">
+          &quot;Chúc bạn có những bức ảnh thật đẹp nha !!! ♡&quot;
+        </p>
+      </div>
+
+      <!-- Order Summary Ticket -->
+      <div class="w-full rounded-lg bg-light-surface border border-light-outline-variant p-gutter-lg text-left flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between pb-gutter-sm border-b border-light-outline-variant">
+          <span class="font-label text-label-sm text-light-on-surface-variant">MÃ ĐƠN HÀNG</span>
+          <span id="order-code" class="font-label text-label-lg text-light-primary tabular-nums">#SHIN-202612</span>
+        </div>
+        <div id="order-items-list" class="flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between">
+            <span class="font-body text-body-md text-light-on-surface">Kodak Gold 200 × 1</span>
+            <span class="font-label text-label-lg tabular-nums">255.000 đ</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="font-body text-body-md text-light-on-surface">Fuji C200 × 1</span>
+            <span class="font-label text-label-lg tabular-nums">265.000 đ</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="font-body text-body-md text-light-on-surface-variant">Phí vận chuyển</span>
+            <span class="font-label text-label-lg tabular-nums">15.000 đ</span>
+          </div>
+        </div>
+        <div class="flex items-center justify-between pt-gutter-sm border-t border-light-outline-variant">
+          <span id="order-total-label" class="font-title text-title-md text-light-on-surface">Đã thanh toán</span>
+          <span id="order-total-value" class="font-headline text-headline-sm text-light-primary tabular-nums">535.000 đ</span>
+        </div>
+      </div>
+
+      <p class="font-body text-body-md text-light-on-surface-variant max-w-prose">
+        Shin sẽ gửi đơn cho bạn trong hôm nay. Cần hỗ trợ thêm bạn nhắn <span class="text-light-primary font-bold">@Shinchan.filmm</span> nhé!
+      </p>
+
+      <div class="flex flex-wrap items-center justify-center gap-gutter-md">
+        <a href="index.html" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-3 rounded-full bg-light-primary text-light-on-primary border-2 border-light-primary font-label text-label-lg hover:opacity-90 active:scale-95 transition-transform duration-state-change ease-state-change">
+          <span>Về Trang chủ</span>
+        </a>
+        <a href="products.html" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-3 rounded-full bg-light-surface-container-lowest text-light-on-surface border-2 border-light-outline-variant font-label text-label-lg hover:bg-light-primary-container transition-colors duration-state-change ease-state-change">
+          <span>Mua thêm cuộn khác</span>
+        </a>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      function formatVND(n) { return n.toLocaleString('vi-VN') + ' đ'; }
+
+      try {
+        const raw = localStorage.getItem('shinbanfilm_last_order');
+        const order = raw ? JSON.parse(raw) : null;
+        if (!order || !Array.isArray(order.items) || order.items.length === 0) return;
+
+        const statusBadge = document.getElementById('order-status-badge');
+        const totalLabel = document.getElementById('order-total-label');
+        const totalValue = document.getElementById('order-total-value');
+        const listEl = document.getElementById('order-items-list');
+        const codeEl = document.getElementById('order-code');
+
+        if (order.orderCode) codeEl.textContent = order.orderCode;
+        if (order.payMethod === 'cod') {
+          statusBadge.textContent = 'ĐẶT HÀNG THÀNH CÔNG';
+          totalLabel.textContent = 'Thanh toán khi nhận hàng';
+        }
+
+        let totalQty = 0;
+        listEl.innerHTML = '';
+        order.items.forEach((item) => {
+          totalQty += item.qty;
+          const unitPrice = item.price < 1000 ? item.price * 1000 : item.price;
+          const row = document.createElement('div');
+          row.className = 'flex items-center justify-between gap-gutter-sm';
+          row.innerHTML = `
+            <span class="font-body text-body-md text-light-on-surface">${item.name} × ${item.qty}</span>
+            <span class="font-label text-label-lg tabular-nums">${formatVND(unitPrice * item.qty)}</span>
+          `;
+          listEl.appendChild(row);
+        });
+
+        if (totalQty > 0) {
+          const shipRow = document.createElement('div');
+          shipRow.className = 'flex items-center justify-between gap-gutter-sm';
+          shipRow.innerHTML = `
+            <span class="font-body text-body-md text-light-on-surface-variant">Phí vận chuyển</span>
+            <span class="font-label text-label-lg tabular-nums">15.000 đ</span>
+          `;
+          listEl.appendChild(shipRow);
+        }
+
+        if (order.totalText) {
+          totalValue.textContent = order.totalText;
+        }
+      } catch {
+        // Fallback to default static summary
+      }
+    })();
+  </script>
+  <script src="favorites.js"></script>
+</body>
+</html>

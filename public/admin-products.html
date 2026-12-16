@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Sản Phẩm & Kho — Shin Bán Film Admin</title>
+  <title>Sản Phẩm &amp; Kho — Shin Bán Film Admin</title>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <script src="/assets/tailwind-config.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Be+Vietnam+Pro:wght@500;600;700&display=swap" rel="stylesheet">
@@ -17,101 +17,230 @@
     <main class="flex-1 max-w-7xl w-full mx-auto px-page-margin py-gutter-xl">
       <section id="admin-login-section" hidden></section>
 
-      <section id="admin-page-content" hidden class="flex flex-col gap-gutter-xl">
-        <div class="flex flex-wrap items-end justify-between gap-gutter-md">
-          <div>
-            <h1 class="font-headline text-headline-lg-mobile md:text-headline-lg text-light-on-surface">Sản phẩm &amp; Kho hàng</h1>
-            <p id="products-subtitle" class="font-body text-body-md text-light-on-surface-variant">Thêm cuộn film mới, cập nhật giá bán và kiểm soát số lượng tồn kho.</p>
-          </div>
+      <section id="admin-page-content" hidden class="flex flex-col gap-gutter-lg">
+        <!-- LIST VIEW (Read-only Sapo-style table, click product to edit) -->
+        <div id="products-list-view" class="flex flex-col gap-gutter-lg">
+          <div class="flex flex-wrap items-end justify-between gap-gutter-md">
+            <div>
+              <h1 class="font-headline text-headline-lg-mobile md:text-headline-lg text-light-on-surface">Danh sách sản phẩm</h1>
+              <p id="products-subtitle" class="font-body text-body-md text-light-on-surface-variant">Bấm vào tên sản phẩm để xem chi tiết và chỉnh sửa thông tin.</p>
+            </div>
             <div class="flex flex-wrap items-center gap-2">
               <a href="/admin-imports.html" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full border border-light-outline-variant bg-light-surface-container-lowest hover:bg-light-primary-container font-label text-label-sm">
                 <span class="material-symbols-outlined text-body-md" aria-hidden="true">local_shipping</span>
                 <span>Nhập hàng vào kho</span>
               </a>
-              <button id="toggle-add-form-btn" type="button" class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm hover:opacity-90">
-                <span class="material-symbols-outlined text-body-md" aria-hidden="true">add</span>
-                <span>Thêm sản phẩm mới</span>
+              <button id="toggle-add-form-btn" type="button" class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:opacity-90">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
+                <span>Thêm sản phẩm</span>
               </button>
             </div>
-        </div>
+          </div>
 
-        <!-- Add Product Form (collapsible) -->
-        <div id="add-product-panel" hidden class="rounded-xl bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
-          <h2 class="font-headline text-headline-sm">Thêm sản phẩm film mới</h2>
-          <form id="add-product-form" class="grid grid-cols-1 md:grid-cols-3 gap-gutter-md">
-            <label class="flex flex-col gap-1">
-              <span class="font-label text-label-sm">Mã sản phẩm riêng (để trống sẽ tự tạo)</span>
-              <input name="sku" type="text" placeholder="VD: SBF-019" class="px-gutter-md py-2.5 rounded-md bg-light-surface border border-light-outline-variant uppercase">
-            </label>
-            <label class="flex flex-col gap-1">
-              <span class="font-label text-label-sm">Tên sản phẩm *</span>
-              <input name="name" type="text" required placeholder="VD: Kodak Portra 400" class="px-gutter-md py-2.5 rounded-md bg-light-surface border border-light-outline-variant">
-            </label>
-            <label class="flex flex-col gap-1">
-              <span class="font-label text-label-sm">Hãng / Dòng</span>
-              <select name="brand" class="px-gutter-md py-2.5 rounded-md bg-light-surface border border-light-outline-variant">
+          <!-- Add Product Form (collapsible) -->
+          <div id="add-product-panel" hidden class="rounded-xl bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+            <div class="flex items-center justify-between pb-2 border-b border-light-outline-variant">
+              <h2 class="font-headline text-headline-sm text-light-primary">Thêm sản phẩm film mới</h2>
+              <button type="button" id="close-add-form-btn" class="text-xs font-label text-light-on-surface-variant hover:text-light-primary">Đóng</button>
+            </div>
+            <form id="add-product-form" class="grid grid-cols-1 md:grid-cols-3 gap-gutter-md">
+              <label class="flex flex-col gap-1">
+                <span class="font-label text-label-sm">Mã sản phẩm riêng (để trống tự tạo)</span>
+                <input name="sku" type="text" placeholder="VD: SBF-019" class="px-gutter-md py-2.5 rounded-md bg-light-surface border border-light-outline-variant uppercase">
+              </label>
+              <label class="flex flex-col gap-1">
+                <span class="font-label text-label-sm">Tên sản phẩm *</span>
+                <input name="name" type="text" required placeholder="VD: Kodak Portra 400" class="px-gutter-md py-2.5 rounded-md bg-light-surface border border-light-outline-variant">
+              </label>
+              <label class="flex flex-col gap-1">
+                <span class="font-label text-label-sm">Hãng / Dòng</span>
+                <select name="brand" class="px-gutter-md py-2.5 rounded-md bg-light-surface border border-light-outline-variant">
+                  <option value="kodak">Kodak</option>
+                  <option value="fuji">Fuji</option>
+                  <option value="yesstar">Yes!Star</option>
+                  <option value="rosfilm">Rosfilm</option>
+                  <option value="instax">Instax Mini</option>
+                  <option value="other">Khác</option>
+                </select>
+              </label>
+              <label class="flex flex-col gap-1">
+                <span class="font-label text-label-sm">ISO</span>
+                <input name="iso" type="number" required value="400" class="px-gutter-md py-2.5 rounded-md bg-light-surface border border-light-outline-variant">
+              </label>
+              <label class="flex flex-col gap-1">
+                <span class="font-label text-label-sm">Giá bán (VNĐ) *</span>
+                <input name="price" type="number" required placeholder="VD: 350000" class="px-gutter-md py-2.5 rounded-md bg-light-surface border border-light-outline-variant">
+              </label>
+              <label class="flex flex-col gap-1">
+                <span class="font-label text-label-sm">Số lượng tồn kho *</span>
+                <input name="stock" type="number" required value="20" class="px-gutter-md py-2.5 rounded-md bg-light-surface border border-light-outline-variant">
+              </label>
+              <label class="flex flex-col gap-1">
+                <span class="font-label text-label-sm">Màu nền thẻ</span>
+                <select name="bg_class" class="px-gutter-md py-2.5 rounded-md bg-light-surface border border-light-outline-variant">
+                  <option value="bg-card-cream">Nền Kem</option>
+                  <option value="bg-card-mint">Nền Xanh Bạc Hà</option>
+                  <option value="bg-card-blush">Nền Hồng Phấn</option>
+                </select>
+              </label>
+              <label class="flex flex-col gap-1 md:col-span-2">
+                <span class="font-label text-label-sm">Đường dẫn ảnh (VD: /images/kodak_gold_200.jpg)</span>
+                <input name="image_url" type="text" placeholder="/images/kodak_gold_200.jpg" class="px-gutter-md py-2.5 rounded-md bg-light-surface border border-light-outline-variant">
+              </label>
+              <label class="flex flex-col gap-1 md:col-span-2">
+                <span class="font-label text-label-sm">Mô tả ngắn *</span>
+                <input name="description" type="text" required placeholder="Mô tả tông màu film, phù hợp chụp khi nào..." class="px-gutter-md py-2.5 rounded-md bg-light-surface border border-light-outline-variant">
+              </label>
+              <div class="flex items-end">
+                <button type="submit" class="w-full py-2.5 px-gutter-lg rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:opacity-90">
+                  + Lưu vào Menu
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Table Card -->
+          <div class="rounded-xl bg-light-surface-container-lowest border border-light-outline-variant shadow-sm overflow-hidden flex flex-col">
+            <div class="p-gutter-md border-b border-light-outline-variant bg-light-surface-container-low/40 flex flex-wrap items-center gap-3">
+              <div class="relative flex-1 min-w-[220px]">
+                <span class="material-symbols-outlined text-title-md text-light-on-surface-variant absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">search</span>
+                <input id="prod-search-input" type="search" placeholder="Tìm theo mã sản phẩm, tên film..." class="w-full pl-10 pr-4 py-2.5 rounded-full bg-light-surface border border-light-outline-variant text-body-md">
+              </div>
+              <select id="prod-brand-filter" class="rounded-full bg-light-surface border border-light-outline-variant px-4 py-2.5 text-body-md">
+                <option value="all">Tất cả hãng</option>
                 <option value="kodak">Kodak</option>
                 <option value="fuji">Fuji</option>
                 <option value="yesstar">Yes!Star</option>
                 <option value="rosfilm">Rosfilm</option>
                 <option value="instax">Instax Mini</option>
-                <option value="other">Khác</option>
+                <option value="low_stock">Sắp hết / Hết hàng (≤ 5)</option>
               </select>
-            </label>
-            <label class="flex flex-col gap-1">
-              <span class="font-label text-label-sm">ISO</span>
-              <input name="iso" type="number" required value="400" class="px-gutter-md py-2.5 rounded-md bg-light-surface border border-light-outline-variant">
-            </label>
-            <label class="flex flex-col gap-1">
-              <span class="font-label text-label-sm">Giá bán (VNĐ) *</span>
-              <input name="price" type="number" required placeholder="VD: 350000" class="px-gutter-md py-2.5 rounded-md bg-light-surface border border-light-outline-variant">
-            </label>
-            <label class="flex flex-col gap-1">
-              <span class="font-label text-label-sm">Số lượng tồn kho *</span>
-              <input name="stock" type="number" required value="20" class="px-gutter-md py-2.5 rounded-md bg-light-surface border border-light-outline-variant">
-            </label>
-            <label class="flex flex-col gap-1">
-              <span class="font-label text-label-sm">Màu nền thẻ</span>
-              <select name="bg_class" class="px-gutter-md py-2.5 rounded-md bg-light-surface border border-light-outline-variant">
-                <option value="bg-card-cream">Nền Kem</option>
-                <option value="bg-card-mint">Nền Xanh Bạc Hà</option>
-                <option value="bg-card-blush">Nền Hồng Phấn</option>
-              </select>
-            </label>
-            <label class="flex flex-col gap-1 md:col-span-3">
-              <span class="font-label text-label-sm">Đường dẫn ảnh (VD: /images/kodak_gold_200.jpg hoặc link HTTPS)</span>
-              <input name="image_url" type="text" placeholder="/images/kodak_gold_200.jpg" class="px-gutter-md py-2.5 rounded-md bg-light-surface border border-light-outline-variant">
-            </label>
-            <label class="flex flex-col gap-1 md:col-span-2">
-              <span class="font-label text-label-sm">Mô tả ngắn *</span>
-              <input name="description" type="text" required placeholder="Mô tả tông màu film, phù hợp chụp khi nào..." class="px-gutter-md py-2.5 rounded-md bg-light-surface border border-light-outline-variant">
-            </label>
-            <div class="flex items-end">
-              <button type="submit" class="w-full py-2.5 px-gutter-lg rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:opacity-90">
-                + Lưu vào Menu
+            </div>
+
+            <div id="admin-products-table-wrap" class="overflow-x-auto"></div>
+
+            <div id="products-pagination" hidden class="px-gutter-lg py-gutter-md border-t border-light-outline-variant bg-light-surface-container-low/50 flex flex-wrap items-center justify-between gap-3">
+              <span id="products-page-summary" class="font-body text-body-md text-light-on-surface-variant tabular-nums"></span>
+              <div class="flex items-center gap-1.5">
+                <button id="prod-prev-btn" type="button" aria-label="Trang trước" class="inline-flex items-center gap-1 px-3 py-2 rounded-full border border-light-outline-variant bg-light-surface-container-lowest hover:bg-light-primary-container disabled:opacity-40 disabled:pointer-events-none font-label text-label-sm">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">chevron_left</span>
+                  <span class="hidden sm:inline">Trước</span>
+                </button>
+                <div id="products-page-numbers" class="flex items-center gap-1"></div>
+                <button id="prod-next-btn" type="button" aria-label="Trang sau" class="inline-flex items-center gap-1 px-3 py-2 rounded-full border border-light-outline-variant bg-light-surface-container-lowest hover:bg-light-primary-container disabled:opacity-40 disabled:pointer-events-none font-label text-label-sm">
+                  <span class="hidden sm:inline">Sau</span>
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">chevron_right</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- DETAIL / EDIT VIEW (Opened when clicking a product, compact Sapo-style) -->
+        <div id="product-edit-view" hidden class="flex flex-col gap-gutter-lg">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <button id="edit-back-btn" type="button" aria-label="Quay lại danh sách" class="w-10 h-10 rounded-full border border-light-outline-variant bg-light-surface-container-lowest hover:bg-light-primary-container flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+              </button>
+              <div class="min-w-0">
+                <h1 id="edit-page-title" class="font-headline text-headline-sm md:text-headline-lg text-light-on-surface truncate">Chi tiết sản phẩm</h1>
+                <p class="font-label text-label-sm text-light-on-surface-variant">Chỉnh sửa thông tin, giá bán và tồn kho sản phẩm</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <a id="edit-quick-import-link" href="/admin-imports.html" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full border border-light-outline-variant bg-light-surface-container-lowest hover:bg-card-cream font-label text-label-sm">
+                <span class="material-symbols-outlined text-body-md" aria-hidden="true">local_shipping</span>
+                <span>Nhập hàng cho SP này</span>
+              </a>
+              <button type="submit" form="edit-product-form" class="inline-flex items-center gap-1.5 px-6 py-2.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:opacity-90 shadow-sm">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">save</span>
+                <span>Lưu thay đổi</span>
               </button>
             </div>
+          </div>
+
+          <form id="edit-product-form" class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+            <!-- Left 8 cols: Product info + Price & Stock -->
+            <div class="lg:col-span-8 flex flex-col gap-gutter-lg">
+              <div class="rounded-xl bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg shadow-sm flex flex-col gap-4">
+                <h2 class="font-headline text-title-md pb-2 border-b border-light-outline-variant">Thông tin sản phẩm</h2>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <label class="flex flex-col gap-1 sm:col-span-2">
+                    <span class="font-label text-label-sm">Tên sản phẩm *</span>
+                    <input id="edit-name" name="name" type="text" required class="px-4 py-2.5 rounded-md bg-light-surface border border-light-outline-variant">
+                  </label>
+                  <label class="flex flex-col gap-1">
+                    <span class="font-label text-label-sm">Mã sản phẩm (SKU) *</span>
+                    <input id="edit-sku" name="sku" type="text" required class="px-4 py-2.5 rounded-md bg-light-surface border border-light-outline-variant uppercase font-label">
+                  </label>
+                  <label class="flex flex-col gap-1">
+                    <span class="font-label text-label-sm">Hãng / Nhãn hiệu</span>
+                    <select id="edit-brand" name="brand" class="px-4 py-2.5 rounded-md bg-light-surface border border-light-outline-variant">
+                      <option value="kodak">Kodak</option>
+                      <option value="fuji">Fuji</option>
+                      <option value="yesstar">Yes!Star</option>
+                      <option value="rosfilm">Rosfilm</option>
+                      <option value="instax">Instax Mini</option>
+                      <option value="other">Khác</option>
+                    </select>
+                  </label>
+                  <label class="flex flex-col gap-1">
+                    <span class="font-label text-label-sm">ISO</span>
+                    <input id="edit-iso" name="iso" type="number" required class="px-4 py-2.5 rounded-md bg-light-surface border border-light-outline-variant tabular-nums">
+                  </label>
+                  <label class="flex flex-col gap-1">
+                    <span class="font-label text-label-sm">Số kiểu / Số tấm</span>
+                    <input id="edit-exposures" name="exposures" type="number" min="1" required class="px-4 py-2.5 rounded-md bg-light-surface border border-light-outline-variant tabular-nums">
+                  </label>
+                  <label class="flex flex-col gap-1 sm:col-span-2">
+                    <span class="font-label text-label-sm">Mô tả sản phẩm</span>
+                    <textarea id="edit-description" name="description" rows="3" class="px-4 py-2.5 rounded-md bg-light-surface border border-light-outline-variant"></textarea>
+                  </label>
+                </div>
+              </div>
+
+              <div class="rounded-xl bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg shadow-sm flex flex-col gap-4">
+                <h2 class="font-headline text-title-md pb-2 border-b border-light-outline-variant">Giá bán &amp; Tồn kho</h2>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <label class="flex flex-col gap-1">
+                    <span class="font-label text-label-sm">Giá bán (VNĐ) *</span>
+                    <input id="edit-price" name="price" type="number" min="1000" required class="px-4 py-2.5 rounded-md bg-light-surface border border-light-outline-variant tabular-nums font-headline text-light-primary">
+                  </label>
+                  <label class="flex flex-col gap-1">
+                    <span class="font-label text-label-sm">Tồn kho hiện có *</span>
+                    <input id="edit-stock" name="stock" type="number" min="0" required class="px-4 py-2.5 rounded-md bg-light-surface border border-light-outline-variant tabular-nums font-headline">
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right 4 cols: Image & Status -->
+            <div class="lg:col-span-4 flex flex-col gap-gutter-lg">
+              <div class="rounded-xl bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg shadow-sm flex flex-col gap-4">
+                <h2 class="font-headline text-title-md pb-2 border-b border-light-outline-variant">Ảnh &amp; Hiển thị</h2>
+                <div class="rounded-lg bg-card-cream border border-light-outline-variant p-3 flex items-center justify-center">
+                  <img id="edit-img-preview" src="/images/kodak_gold_200.jpg" alt="Ảnh sản phẩm" class="w-40 h-40 object-contain rounded-md bg-white p-1 border border-light-outline-variant">
+                </div>
+                <label class="flex flex-col gap-1">
+                  <span class="font-label text-label-sm">Đường dẫn ảnh</span>
+                  <input id="edit-image-url" name="image_url" type="text" class="px-3.5 py-2 rounded-md bg-light-surface border border-light-outline-variant text-sm">
+                </label>
+                <label class="flex flex-col gap-1">
+                  <span class="font-label text-label-sm">Màu nền thẻ</span>
+                  <select id="edit-bg-class" name="bg_class" class="px-3.5 py-2 rounded-md bg-light-surface border border-light-outline-variant text-sm">
+                    <option value="bg-card-cream">Nền Kem</option>
+                    <option value="bg-card-mint">Nền Xanh Bạc Hà</option>
+                    <option value="bg-card-blush">Nền Hồng Phấn</option>
+                  </select>
+                </label>
+                <label class="inline-flex items-center gap-2 pt-1 font-label text-body-md cursor-pointer">
+                  <input id="edit-is-active" name="is_active" type="checkbox" class="rounded text-light-primary">
+                  <span>Đang mở bán trên website</span>
+                </label>
+              </div>
+            </div>
           </form>
-        </div>
-
-        <!-- Search & Filter -->
-        <div class="rounded-xl bg-light-surface-container-lowest border border-light-outline-variant p-gutter-md shadow-sm flex flex-wrap items-center gap-gutter-md">
-          <input id="prod-search-input" type="search" placeholder="Tìm tên film..." class="flex-1 min-w-[200px] px-4 py-2.5 rounded-full bg-light-surface border border-light-outline-variant text-body-md">
-          <select id="prod-brand-filter" class="rounded-full bg-light-surface border border-light-outline-variant px-4 py-2.5 text-body-md">
-            <option value="all">Tất cả hãng</option>
-            <option value="kodak">Kodak</option>
-            <option value="fuji">Fuji</option>
-            <option value="yesstar">Yes!Star</option>
-            <option value="rosfilm">Rosfilm</option>
-            <option value="instax">Instax Mini</option>
-            <option value="low_stock">Sắp hết / Hết hàng (≤ 5)</option>
-          </select>
-        </div>
-
-        <!-- Products List -->
-        <div class="rounded-xl bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
-          <div id="admin-products-list" class="flex flex-col gap-3"></div>
-          <div id="products-pagination" class="flex justify-center gap-2 pt-2"></div>
         </div>
       </section>
     </main>
@@ -120,9 +249,10 @@
   <script src="/assets/admin-common.js"></script>
   <script>
     (function () {
-      const PAGE_SIZE = 8;
+      const PAGE_SIZE = 10;
       let allProducts = [];
       let currentPage = 1;
+      let editingProductId = '';
 
       function getFiltered() {
         const q = document.getElementById('prod-search-input').value.trim().toLowerCase();
@@ -139,105 +269,176 @@
         });
       }
 
-      function renderProducts() {
+      function renderProductsTable() {
         const filtered = getFiltered();
-        const list = document.getElementById('admin-products-list');
+        const wrap = document.getElementById('admin-products-table-wrap');
         const pager = document.getElementById('products-pagination');
+        const pageSummary = document.getElementById('products-page-summary');
+        const pageNumbersEl = document.getElementById('products-page-numbers');
+        const prevBtn = document.getElementById('prod-prev-btn');
+        const nextBtn = document.getElementById('prod-next-btn');
         const sub = document.getElementById('products-subtitle');
-        const lowCount = allProducts.filter((p) => Number(p.stock) <= 5).length;
-        sub.textContent = `Tổng ${allProducts.length} sản phẩm (${lowCount} sản phẩm sắp hết hoặc hết hàng).`;
 
-        const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+        const lowCount = allProducts.filter((p) => Number(p.stock) <= 5).length;
+        sub.textContent = `Tổng ${allProducts.length} sản phẩm (${lowCount} sản phẩm sắp hết hoặc hết hàng) • Bấm vào tên sản phẩm để chỉnh sửa.`;
+
+        const total = filtered.length;
+        if (total === 0) {
+          pager.hidden = true;
+          wrap.innerHTML = '<p class="py-10 text-center text-body-md text-light-on-surface-variant">Không tìm thấy sản phẩm phù hợp.</p>';
+          return;
+        }
+
+        const totalPages = Math.ceil(total / PAGE_SIZE);
         currentPage = Math.min(Math.max(1, currentPage), totalPages);
         const start = (currentPage - 1) * PAGE_SIZE;
         const pageItems = filtered.slice(start, start + PAGE_SIZE);
 
-        if (pageItems.length === 0) {
-          list.innerHTML = '<p class="py-8 text-center text-body-md text-light-on-surface-variant">Không tìm thấy sản phẩm phù hợp.</p>';
-          pager.innerHTML = '';
-          return;
-        }
+        const rows = pageItems.map((p) => {
+          const lowStock = Number(p.stock) <= 5;
+          const stockClass = lowStock ? 'text-light-error font-headline' : 'text-light-on-surface font-label';
+          const statusPill = p.is_active
+            ? '<span class="inline-flex px-2.5 py-0.5 rounded-full bg-light-tertiary-container text-light-on-tertiary-container text-xs font-label whitespace-nowrap">Đang bán</span>'
+            : '<span class="inline-flex px-2.5 py-0.5 rounded-full bg-light-surface border border-light-outline-variant text-light-on-surface-variant text-xs font-label whitespace-nowrap">Tạm ẩn</span>';
 
-        list.innerHTML = pageItems
-          .map((p) => {
-            const lowStock = Number(p.stock) <= 5;
-            return `
-              <div class="p-gutter-md rounded-lg bg-light-surface border border-light-outline-variant flex flex-wrap items-center justify-between gap-4">
-                <div class="flex items-center gap-3 min-w-0">
-                  <img src="${ShinAdmin.escapeHtml(p.image_url)}" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src='/images/kodak_gold_200.jpg';}" alt="${ShinAdmin.escapeHtml(p.name)}" class="w-14 h-14 rounded-sm object-contain bg-white p-1 border border-light-outline-variant shrink-0">
+          return `
+            <tr class="border-b border-light-outline-variant/60 odd:bg-light-surface-container-lowest even:bg-light-surface-container-low/30 hover:bg-light-primary-container/20 transition-colors">
+              <td class="py-3 px-3 whitespace-nowrap">
+                <span class="px-2.5 py-0.5 rounded-full bg-card-cream border border-light-outline-variant font-label text-xs text-light-primary">${ShinAdmin.escapeHtml(p.sku || p.id)}</span>
+              </td>
+              <td class="py-3 px-3 min-w-[230px]">
+                <button type="button" data-open-edit="${ShinAdmin.escapeHtml(p.id)}" class="flex items-center gap-3 text-left group w-full">
+                  <img src="${ShinAdmin.escapeHtml(p.image_url)}" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src='/images/kodak_gold_200.jpg';}" alt="${ShinAdmin.escapeHtml(p.name)}" class="w-11 h-11 rounded-md object-contain bg-white p-0.5 border border-light-outline-variant shrink-0">
                   <div class="min-w-0">
-                    <div class="flex flex-wrap items-center gap-2">
-                      <span class="px-2 py-0.5 rounded-full bg-card-cream border border-light-outline-variant text-[11px] font-label text-light-primary">${ShinAdmin.escapeHtml(p.sku || p.id)}</span>
-                      <h3 class="font-headline text-title-md truncate">${ShinAdmin.escapeHtml(p.name)}</h3>
-                      ${lowStock ? `<span class="px-2 py-0.5 rounded-full bg-light-error-container text-light-on-error-container text-[11px] font-label">${p.stock <= 0 ? 'Hết hàng' : 'Sắp hết'}</span>` : ''}
-                    </div>
-                    <p class="font-label text-label-sm text-light-on-surface-variant">${ShinAdmin.escapeHtml(p.brand.toUpperCase())} • ISO ${p.iso}</p>
+                    <span class="font-title text-light-primary group-hover:underline block truncate">${ShinAdmin.escapeHtml(p.name)}</span>
+                    <span class="text-xs text-light-on-surface-variant">${ShinAdmin.escapeHtml(p.format || '35MM')}</span>
                   </div>
-                </div>
-                <div class="flex flex-wrap items-center gap-2">
-                  <label class="text-xs font-label">Mã SP:
-                    <input type="text" data-prod-sku="${p.id}" value="${ShinAdmin.escapeHtml(p.sku || '')}" class="w-24 ml-1 px-2 py-1.5 rounded border border-light-outline-variant bg-white uppercase font-label">
-                  </label>
-                  <label class="text-xs font-label">Giá (đ):
-                    <input type="number" data-prod-price="${p.id}" value="${p.price}" class="w-28 ml-1 px-2.5 py-1.5 rounded border border-light-outline-variant bg-white">
-                  </label>
-                  <label class="text-xs font-label">Kho:
-                    <input type="number" data-prod-stock="${p.id}" value="${p.stock}" class="w-20 ml-1 px-2.5 py-1.5 rounded border border-light-outline-variant bg-white">
-                  </label>
-                  <label class="inline-flex items-center gap-1.5 text-xs font-label px-2">
-                    <input type="checkbox" data-prod-active="${p.id}" ${p.is_active ? 'checked' : ''} class="rounded text-light-primary"> Đang bán
-                  </label>
-                  <a href="/admin-imports.html?sku=${encodeURIComponent(p.sku || p.id)}" class="px-3 py-1.5 rounded-full border border-light-outline-variant bg-white hover:bg-card-cream font-label text-label-sm">
-                    + Nhập
-                  </a>
-                  <button type="button" data-save-prod="${p.id}" class="px-4 py-1.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm hover:opacity-90">
-                    Lưu
-                  </button>
-                </div>
-              </div>
-            `;
-          })
-          .join('');
+                </button>
+              </td>
+              <td class="py-3 px-3 text-center tabular-nums whitespace-nowrap">
+                <span class="${stockClass}">${p.stock}</span>
+                ${lowStock ? `<span class="block text-[11px] text-light-error font-label">${p.stock <= 0 ? 'Hết hàng' : 'Sắp hết'}</span>` : ''}
+              </td>
+              <td class="py-3 px-3 text-right font-headline text-light-primary tabular-nums whitespace-nowrap">${ShinAdmin.formatVND(p.price)}</td>
+              <td class="py-3 px-3 text-sm text-light-on-surface-variant whitespace-nowrap">${ShinAdmin.escapeHtml(p.brand.toUpperCase())} • ISO ${p.iso}</td>
+              <td class="py-3 px-3 whitespace-nowrap">${statusPill}</td>
+              <td class="py-3 px-3 text-right text-xs text-light-on-surface-variant whitespace-nowrap tabular-nums">${p.created_at ? new Date(p.created_at).toLocaleDateString('vi-VN') : '—'}</td>
+            </tr>
+          `;
+        }).join('');
 
-        if (totalPages <= 1) {
-          pager.innerHTML = '';
-        } else {
+        wrap.innerHTML = `
+          <table class="w-full text-left border-collapse text-body-md">
+            <thead>
+              <tr class="border-b border-light-outline-variant bg-light-surface-container-low text-label-sm text-light-on-surface-variant">
+                <th class="py-3 px-3">Mã SP</th>
+                <th class="py-3 px-3">Sản phẩm</th>
+                <th class="py-3 px-3 text-center">Có thể bán</th>
+                <th class="py-3 px-3 text-right">Giá bán</th>
+                <th class="py-3 px-3">Loại / Nhãn hiệu</th>
+                <th class="py-3 px-3">Trạng thái</th>
+                <th class="py-3 px-3 text-right">Ngày tạo</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        `;
+
+        if (totalPages > 1) {
+          pager.hidden = false;
+          pageSummary.textContent = `Trang ${currentPage} / ${totalPages} (${total} sản phẩm)`;
+          prevBtn.disabled = currentPage <= 1;
+          nextBtn.disabled = currentPage >= totalPages;
           let html = '';
           for (let p = 1; p <= totalPages; p++) {
             const cls = p === currentPage
-              ? 'w-9 h-9 rounded-full bg-light-primary text-light-on-primary font-label text-sm'
-              : 'w-9 h-9 rounded-full bg-light-surface-container-lowest border border-light-outline-variant font-label text-sm hover:bg-light-primary-container';
+              ? 'w-9 h-9 rounded-full bg-light-primary text-light-on-primary font-label text-sm tabular-nums'
+              : 'w-9 h-9 rounded-full bg-light-surface-container-lowest border border-light-outline-variant font-label text-sm hover:bg-light-primary-container tabular-nums';
             html += `<button type="button" data-page="${p}" class="${cls}">${p}</button>`;
           }
-          pager.innerHTML = html;
+          pageNumbersEl.innerHTML = html;
+        } else {
+          pager.hidden = true;
         }
+      }
+
+      function openEditView(productId) {
+        const p = allProducts.find((item) => item.id === productId);
+        if (!p) return;
+        editingProductId = p.id;
+        document.getElementById('edit-page-title').textContent = p.name;
+        document.getElementById('edit-name').value = p.name || '';
+        document.getElementById('edit-sku').value = p.sku || '';
+        document.getElementById('edit-brand').value = ['kodak', 'fuji', 'yesstar', 'rosfilm', 'instax'].includes(p.brand) ? p.brand : 'other';
+        document.getElementById('edit-iso').value = p.iso || 200;
+        document.getElementById('edit-exposures').value = p.exposures || 36;
+        document.getElementById('edit-description').value = p.description || '';
+        document.getElementById('edit-price').value = p.price || 0;
+        document.getElementById('edit-stock').value = p.stock ?? 0;
+        document.getElementById('edit-image-url').value = p.image_url || '';
+        document.getElementById('edit-bg-class').value = p.bg_class || 'bg-card-cream';
+        document.getElementById('edit-is-active').checked = Boolean(p.is_active);
+        document.getElementById('edit-img-preview').src = p.image_url || '/images/kodak_gold_200.jpg';
+        document.getElementById('edit-quick-import-link').href = `/admin-imports.html?sku=${encodeURIComponent(p.sku || p.id)}`;
+
+        document.getElementById('products-list-view').hidden = true;
+        document.getElementById('product-edit-view').hidden = false;
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function closeEditView() {
+        editingProductId = '';
+        document.getElementById('product-edit-view').hidden = true;
+        document.getElementById('products-list-view').hidden = false;
       }
 
       async function loadProducts() {
         const data = await ShinAdmin.apiJson('/api/admin/products');
         allProducts = data.products || [];
-        renderProducts();
+        renderProductsTable();
       }
 
       document.getElementById('toggle-add-form-btn').addEventListener('click', () => {
         const panel = document.getElementById('add-product-panel');
         panel.hidden = !panel.hidden;
       });
+      document.getElementById('close-add-form-btn').addEventListener('click', () => {
+        document.getElementById('add-product-panel').hidden = true;
+      });
 
       document.getElementById('prod-search-input').addEventListener('input', () => {
         currentPage = 1;
-        renderProducts();
+        renderProductsTable();
       });
       document.getElementById('prod-brand-filter').addEventListener('change', () => {
         currentPage = 1;
-        renderProducts();
+        renderProductsTable();
       });
 
-      document.getElementById('products-pagination').addEventListener('click', (e) => {
+      document.getElementById('prod-prev-btn').addEventListener('click', () => {
+        if (currentPage > 1) { currentPage -= 1; renderProductsTable(); }
+      });
+      document.getElementById('prod-next-btn').addEventListener('click', () => {
+        const totalPages = Math.ceil(getFiltered().length / PAGE_SIZE);
+        if (currentPage < totalPages) { currentPage += 1; renderProductsTable(); }
+      });
+      document.getElementById('products-page-numbers').addEventListener('click', (e) => {
         const btn = e.target.closest('[data-page]');
         if (!btn) return;
         currentPage = Number(btn.dataset.page);
-        renderProducts();
+        renderProductsTable();
+      });
+
+      document.getElementById('admin-products-table-wrap').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-open-edit]');
+        if (!btn) return;
+        openEditView(btn.dataset.openEdit);
+      });
+
+      document.getElementById('edit-back-btn').addEventListener('click', closeEditView);
+      document.getElementById('edit-image-url').addEventListener('input', (e) => {
+        const val = e.target.value.trim();
+        if (val) document.getElementById('edit-img-preview').src = val;
       });
 
       document.getElementById('add-product-form').addEventListener('submit', async (e) => {
@@ -266,22 +467,29 @@
         }
       });
 
-      document.getElementById('admin-products-list').addEventListener('click', async (e) => {
-        const btn = e.target.closest('[data-save-prod]');
-        if (!btn) return;
-        const id = btn.dataset.saveProd;
-        const sku = document.querySelector(`[data-prod-sku="${id}"]`).value.trim();
-        const price = Number(document.querySelector(`[data-prod-price="${id}"]`).value);
-        const stock = Number(document.querySelector(`[data-prod-stock="${id}"]`).value);
-        const is_active = document.querySelector(`[data-prod-active="${id}"]`).checked;
+      document.getElementById('edit-product-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!editingProductId) return;
+        const fd = new FormData(e.target);
         try {
-          await ShinAdmin.apiJson(`/api/admin/products/${id}`, {
+          await ShinAdmin.apiJson(`/api/admin/products/${encodeURIComponent(editingProductId)}`, {
             method: 'PATCH',
-            body: JSON.stringify({ sku, price, stock, is_active }),
+            body: JSON.stringify({
+              name: fd.get('name'),
+              sku: fd.get('sku'),
+              brand: fd.get('brand'),
+              iso: Number(fd.get('iso')),
+              exposures: Number(fd.get('exposures')),
+              description: fd.get('description'),
+              price: Number(fd.get('price')),
+              stock: Number(fd.get('stock')),
+              image_url: fd.get('image_url'),
+              bg_class: fd.get('bg_class'),
+              is_active: document.getElementById('edit-is-active').checked,
+            }),
           });
-          btn.textContent = 'Đã lưu!';
-          setTimeout(() => { btn.textContent = 'Lưu'; }, 1200);
           await loadProducts();
+          closeEditView();
         } catch (err) {
           alert(err.message);
         }

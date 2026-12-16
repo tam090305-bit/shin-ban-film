@@ -23,7 +23,6 @@
           <div class="flex flex-wrap items-end justify-between gap-gutter-md">
             <div>
               <h1 class="font-headline text-headline-lg-mobile md:text-headline-lg text-light-on-surface">Danh sách sản phẩm</h1>
-              <p id="products-subtitle" class="font-body text-body-md text-light-on-surface-variant">Bấm vào tên sản phẩm để xem chi tiết và chỉnh sửa thông tin.</p>
             </div>
             <button id="toggle-add-form-btn" type="button" class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:opacity-90">
               <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
@@ -283,10 +282,6 @@
         const pageNumbersEl = document.getElementById('products-page-numbers');
         const prevBtn = document.getElementById('prod-prev-btn');
         const nextBtn = document.getElementById('prod-next-btn');
-        const sub = document.getElementById('products-subtitle');
-
-        const lowCount = allProducts.filter((p) => Number(p.stock) <= 5).length;
-        sub.textContent = `Tổng ${allProducts.length} sản phẩm (${lowCount} sản phẩm sắp hết hoặc hết hàng) • Bấm vào tên sản phẩm để chỉnh sửa.`;
 
         const total = filtered.length;
         if (total === 0) {

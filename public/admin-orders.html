@@ -24,7 +24,6 @@
         <div class="flex flex-wrap items-center justify-between gap-gutter-md">
           <div>
             <h1 id="orders-page-title" class="font-headline text-headline-lg-mobile md:text-headline-lg text-light-on-surface">Danh sách đơn hàng</h1>
-            <p id="orders-subtitle" class="font-body text-body-md text-light-on-surface-variant">Quản lý đơn đặt hàng, đơn nháp, đơn trả hàng và các đơn chưa hoàn tất.</p>
           </div>
           <div class="flex items-center gap-2.5">
             <button id="refresh-orders-btn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full border border-light-outline-variant bg-light-surface-container-lowest hover:bg-light-primary-container font-label text-label-sm">
@@ -272,10 +271,8 @@
         const pageNumbersEl = document.getElementById('orders-page-numbers');
         const prevBtn = document.getElementById('orders-prev-btn');
         const nextBtn = document.getElementById('orders-next-btn');
-        const sub = document.getElementById('orders-subtitle');
 
         const total = allOrders.length;
-        sub.textContent = `Có ${total} đơn hàng trong mục "${VIEW_TITLES[currentView]}".`;
 
         if (total === 0) {
           pager.hidden = true;

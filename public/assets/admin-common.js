@@ -33,7 +33,7 @@
     { key: 'products', href: '/admin-products.html', label: 'Sản phẩm & Kho', icon: 'inventory_2' },
     { key: 'imports', href: '/admin-imports.html', label: 'Nhập hàng', icon: 'local_shipping' },
     { key: 'messages', href: '/admin-messages.html', label: 'Tin nhắn', icon: 'chat' },
-    { key: 'settings', href: '/admin-settings.html', label: 'Cài đặt Gmail & QR', icon: 'settings' },
+    { key: 'settings', href: '/admin-settings.html', label: 'Thông tin Tài khoản ngân hàng', icon: 'account_balance' },
   ];
 
   function renderAdminHeader(activeKey) {

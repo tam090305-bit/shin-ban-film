@@ -260,49 +260,60 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
         const identifier = document.getElementById('login-email').value.trim();
         const pass = passInput.value;
-        const accounts = readAccounts();
-        const matched = accounts.find(
-          (acc) => acc.email.toLowerCase() === identifier.toLowerCase() || acc.phone === identifier
-        );
 
-        if (matched && matched.pass !== pass) {
+        if (!identifier || !pass) {
+          loginError.textContent = 'Vui lòng nhập đầy đủ Email/SĐT và mật khẩu.';
           loginError.hidden = false;
           return;
         }
 
-        let dbUser = null;
         try {
           const res = await fetch('/api/auth/login', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ identifier })
+            body: JSON.stringify({ identifier, pass })
           });
           const data = await res.json().catch(() => null);
-          if (res.ok && data && data.user) dbUser = data.user;
+
+          if (!res.ok || !data || !data.ok || !data.user) {
+            loginError.textContent = (data && data.error) || 'Email, số điện thoại hoặc mật khẩu không đúng.';
+            loginError.hidden = false;
+            return;
+          }
+
+          try {
+            localStorage.setItem(STORAGE_CURRENT_USER_KEY, JSON.stringify(data.user));
+          } catch {
+            // Ignore storage errors
+          }
+
+          loginNotice.hidden = false;
+          window.location.href = nextUrl || 'index.html';
         } catch {
-          // Ignore when running without backend
+          // Offline fallback only if matching account exists locally with exact password
+          const accounts = readAccounts();
+          const matched = accounts.find(
+            (acc) => acc.email && (acc.email.toLowerCase() === identifier.toLowerCase() || acc.phone === identifier)
+          );
+          if (!matched || matched.pass !== pass) {
+            loginError.textContent = 'Không thể kết nối máy chủ hoặc sai thông tin đăng nhập.';
+            loginError.hidden = false;
+            return;
+          }
+          try {
+            localStorage.setItem(STORAGE_CURRENT_USER_KEY, JSON.stringify({
+              name: matched.name,
+              email: matched.email,
+              phone: matched.phone || '',
+              city: matched.city || '',
+              district: matched.district || '',
+              ward: matched.ward || '',
+              address: matched.address || '',
+            }));
+          } catch {}
+          loginNotice.hidden = false;
+          window.location.href = nextUrl || 'index.html';
         }
-
-        const currentUser = matched
-          ? {
-              name: (dbUser && dbUser.name) || matched.name,
-              email: (dbUser && dbUser.email) || matched.email,
-              phone: (dbUser && dbUser.phone) || matched.phone,
-              city: (dbUser && dbUser.city) || matched.city || '',
-              district: (dbUser && dbUser.district) || matched.district || '',
-              ward: (dbUser && dbUser.ward) || matched.ward || '',
-              address: (dbUser && dbUser.address) || matched.address || '',
-              updatedAt: matched.updatedAt || ''
-            }
-          : (dbUser || { name: identifier, email: identifier, phone: '' });
-
-        try {
-          localStorage.setItem(STORAGE_CURRENT_USER_KEY, JSON.stringify(currentUser));
-        } catch {
-          // Ignore storage errors in restricted environments
-        }
-
-        window.location.href = nextUrl || 'index.html';
       });
     })();
   </script>

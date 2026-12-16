@@ -504,19 +504,18 @@ app.post('/api/auth/register', (req, res) => {
   const now = new Date().toISOString();
   const existing = db.prepare('SELECT id FROM users WHERE LOWER(email) = ? OR (phone <> \'\' AND phone = ?)').get(cleanEmail, cleanPhone);
 
-  let userId;
   if (existing) {
-    db.prepare(`
-      UPDATE users SET name = ?, email = ?, phone = ?, password_hash = ? WHERE id = ?
-    `).run(cleanName, cleanEmail, cleanPhone, passwordHash, existing.id);
-    userId = existing.id;
-  } else {
-    const info = db.prepare(`
-      INSERT INTO users (name, email, phone, city, district, ward, address, password_hash, role, created_at)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'customer', ?)
-    `).run(cleanName, cleanEmail, cleanPhone, String(city).trim(), String(district).trim(), String(ward).trim(), String(address).trim(), passwordHash, now);
-    userId = Number(info.lastInsertRowid);
+    return res.status(409).json({
+      ok: false,
+      error: 'Email hoặc số điện thoại này đã được đăng ký. Vui lòng đăng nhập hoặc dùng Quên mật khẩu.',
+    });
   }
+
+  const info = db.prepare(`
+    INSERT INTO users (name, email, phone, city, district, ward, address, password_hash, role, created_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'customer', ?)
+  `).run(cleanName, cleanEmail, cleanPhone, String(city).trim(), String(district).trim(), String(ward).trim(), String(address).trim(), passwordHash, now);
+  const userId = Number(info.lastInsertRowid);
 
   const user = db.prepare('SELECT id, name, email, phone, city, district, ward, address, role FROM users WHERE id = ?').get(userId);
   setSessionCookie(res, { userId: user.id, role: 'customer', name: user.name, email: user.email });
@@ -526,23 +525,16 @@ app.post('/api/auth/register', (req, res) => {
 app.post('/api/auth/login', (req, res) => {
   const { email, identifier, password, pass } = req.body || {};
   const idVal = String(identifier || email || '').trim();
-  const rawPass = password !== undefined ? password : pass;
+  const rawPass = String(password !== undefined ? password : (pass ?? ''));
 
-  if (!idVal) {
-    return res.status(400).json({ ok: false, error: 'Vui lòng nhập email hoặc số điện thoại.' });
+  if (!idVal || !rawPass) {
+    return res.status(400).json({ ok: false, error: 'Vui lòng nhập đầy đủ Email/SĐT và mật khẩu.' });
   }
 
-  const user = db.prepare('SELECT * FROM users WHERE LOWER(email) = LOWER(?) OR phone = ?').get(idVal, normalizePhone(idVal));
-  if (!user) {
-    // Allow login.html localStorage accounts to still work smoothly
-    if (identifier && rawPass === undefined) {
-      return res.json({ ok: true, user: null });
-    }
-    return res.status(401).json({ ok: false, error: 'Email hoặc mật khẩu không đúng.' });
-  }
-
-  if (rawPass !== undefined && !verifyPassword(rawPass, user.password_hash)) {
-    return res.status(401).json({ ok: false, error: 'Email hoặc mật khẩu không đúng.' });
+  const cleanPhone = normalizePhone(idVal);
+  const user = db.prepare("SELECT * FROM users WHERE LOWER(email) = LOWER(?) OR (phone <> '' AND phone = ?)").get(idVal, cleanPhone);
+  if (!user || !verifyPassword(rawPass, user.password_hash)) {
+    return res.status(401).json({ ok: false, error: 'Email, số điện thoại hoặc mật khẩu không đúng.' });
   }
 
   setSessionCookie(res, { userId: user.id, role: user.role, name: user.name, email: user.email });

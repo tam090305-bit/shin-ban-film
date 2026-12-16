@@ -187,6 +187,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <span>Tạo tài khoản &amp; lưu thông tin</span>
         </button>
 
+        <p id="register-error" hidden role="alert" class="p-gutter-sm rounded-md bg-light-error-container border border-light-error/30 text-center font-body text-body-md text-light-on-error-container"></p>
+
         <div id="register-notice" hidden class="p-gutter-sm rounded-md bg-card-mint border border-light-outline-variant text-center font-body text-body-md text-light-on-surface flex flex-col items-center gap-gutter-xs">
           <span>Đăng ký thành công! Thông tin của bạn đã được lưu để mua film.</span>
           <a href="index.html#menu" class="font-label text-label-lg text-light-primary hover:underline">Đi chọn film ngay →</a>
@@ -245,6 +247,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
       document.getElementById('register-form').addEventListener('submit', async function (e) {
         e.preventDefault();
+        const regError = document.getElementById('register-error');
+        const regNotice = document.getElementById('register-notice');
+        if (regError) regError.hidden = true;
+        if (regNotice) regNotice.hidden = true;
+
         const name = document.getElementById('reg-name').value.trim();
         const phone = regPhoneInput.value.trim();
         if (!/^\d{10}$/.test(phone)) {
@@ -256,28 +263,33 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         const pass = regPassInput.value;
 
         try {
-          await fetch('/api/auth/register', {
+          const res = await fetch('/api/auth/register', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ name, phone, email, pass })
           });
+          const data = await res.json().catch(() => null);
+          if (!res.ok || !data || !data.ok || !data.user) {
+            if (regError) {
+              regError.textContent = (data && data.error) || 'Không thể đăng ký tài khoản. Vui lòng kiểm tra lại.';
+              regError.hidden = false;
+            }
+            return;
+          }
+
+          try {
+            localStorage.setItem(STORAGE_CURRENT_USER_KEY, JSON.stringify(data.user));
+          } catch {
+            // Ignore storage errors in restricted environments
+          }
         } catch {
-          // Ignore when running without backend
+          if (regError) {
+            regError.textContent = 'Không thể kết nối máy chủ để đăng ký. Vui lòng thử lại.';
+            regError.hidden = false;
+          }
+          return;
         }
 
-        const accounts = readAccounts().filter(
-          (acc) => acc.email.toLowerCase() !== email.toLowerCase() && acc.phone !== phone
-        );
-        accounts.push({ name, phone, email, pass });
-
-        try {
-          localStorage.setItem(STORAGE_ACCOUNTS_KEY, JSON.stringify(accounts));
-          localStorage.setItem(STORAGE_CURRENT_USER_KEY, JSON.stringify({ name, email, phone }));
-        } catch {
-          // Ignore storage errors in restricted environments
-        }
-
-        const regNotice = document.getElementById('register-notice');
         if (nextUrl) {
           const noticeLink = regNotice.querySelector('a');
           if (noticeLink) {

@@ -41,36 +41,40 @@
     const navHtml = NAV_ITEMS.map((item) => {
       const isActive = item.key === activeKey;
       const cls = isActive
-        ? 'inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm whitespace-nowrap'
-        : 'inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant hover:bg-light-primary-container font-label text-label-sm whitespace-nowrap transition-colors';
-      return `<a href="${item.href}" class="${cls}"><span class="material-symbols-outlined text-body-md" aria-hidden="true">${item.icon}</span><span>${item.label}</span></a>`;
+        ? 'inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg shadow-sm whitespace-nowrap shrink-0'
+        : 'inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant hover:bg-light-primary-container font-label text-label-lg whitespace-nowrap shrink-0 transition-colors';
+      return `<a href="${item.href}" class="${cls}"><span class="material-symbols-outlined text-title-md" aria-hidden="true">${item.icon}</span><span>${item.label}</span></a>`;
     }).join('');
 
     host.innerHTML = `
       <header class="sticky top-0 z-30 bg-light-surface-container-lowest border-b border-light-outline-variant">
-        <div class="max-w-7xl mx-auto px-page-margin py-3 flex flex-wrap items-center justify-between gap-3">
-          <a href="/admin.html" class="flex items-center gap-3 shrink-0">
-            <div class="w-10 h-10 rounded-full overflow-hidden border border-light-outline-variant shrink-0">
+        <div class="max-w-7xl mx-auto px-page-margin py-3.5 flex flex-wrap sm:flex-nowrap items-center justify-between gap-3">
+          <a href="/admin.html" class="flex items-center gap-3 min-w-0">
+            <div class="w-11 h-11 rounded-full overflow-hidden border border-light-outline-variant shrink-0">
               <img src="/images/logo_shin.jpg" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src='/images/logo.jpg';}" alt="Logo" class="w-full h-full object-cover">
             </div>
-            <div class="flex flex-col">
-              <span class="font-headline text-title-md text-light-primary leading-tight">SHIN BÁN FILM • ADMIN</span>
-              <span class="font-label text-label-sm text-light-on-surface-variant">Quản trị cửa hàng</span>
+            <div class="flex flex-col min-w-0">
+              <span class="font-headline text-title-md sm:text-headline-sm text-light-primary leading-tight truncate">SHIN BÁN FILM • ADMIN</span>
+              <span class="font-label text-label-sm sm:text-body-md text-light-on-surface-variant truncate">Quản trị cửa hàng</span>
             </div>
           </a>
 
-          <nav id="admin-nav-links" aria-label="Điều hướng quản trị" class="hidden md:flex items-center gap-2">
-            ${navHtml}
-          </nav>
-
-          <div class="flex items-center gap-2 shrink-0">
-            <a href="/" class="px-3.5 py-2 rounded-full border border-light-outline-variant bg-light-surface-container-lowest font-label text-label-sm hover:bg-light-primary-container whitespace-nowrap">Xem cửa hàng</a>
-            <button id="admin-logout-btn" hidden type="button" class="px-3.5 py-2 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm hover:opacity-90 whitespace-nowrap">Đăng xuất</button>
+          <div class="flex items-center gap-2.5 shrink-0">
+            <a href="/" class="inline-flex items-center gap-1.5 px-4 sm:px-5 py-2 sm:py-2.5 rounded-full border border-light-outline-variant bg-light-surface-container-lowest font-label text-label-sm sm:text-label-lg hover:bg-light-primary-container whitespace-nowrap">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">storefront</span>
+              <span>Xem cửa hàng</span>
+            </a>
+            <button id="admin-logout-btn" hidden type="button" class="inline-flex items-center gap-1.5 px-4 sm:px-5 py-2 sm:py-2.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm sm:text-label-lg hover:opacity-90 whitespace-nowrap">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">logout</span>
+              <span>Đăng xuất</span>
+            </button>
           </div>
         </div>
-        <div id="admin-mobile-nav" class="md:hidden border-t border-light-outline-variant px-page-margin py-2 flex items-center gap-2 overflow-x-auto">
-          ${navHtml}
-        </div>
+        <nav id="admin-nav-links" aria-label="Điều hướng quản trị" class="border-t border-light-outline-variant/70 bg-light-surface-container-low/50">
+          <div class="max-w-7xl mx-auto px-page-margin py-3 flex items-center gap-2.5 overflow-x-auto">
+            ${navHtml}
+          </div>
+        </nav>
       </header>
     `;
   }

@@ -90,6 +90,27 @@ db.exec(`
     key TEXT PRIMARY KEY,
     value TEXT NOT NULL
   );
+
+  CREATE TABLE IF NOT EXISTS chat_threads (
+    thread_id TEXT PRIMARY KEY,
+    customer_name TEXT NOT NULL DEFAULT 'Khách hàng',
+    customer_contact TEXT NOT NULL DEFAULT '',
+    unread_admin INTEGER NOT NULL DEFAULT 0,
+    last_message TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+  );
+
+  CREATE TABLE IF NOT EXISTS chat_messages (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    thread_id TEXT NOT NULL,
+    sender TEXT NOT NULL,
+    is_auto INTEGER NOT NULL DEFAULT 0,
+    text TEXT NOT NULL,
+    rolls_json TEXT NOT NULL DEFAULT '[]',
+    created_at TEXT NOT NULL,
+    FOREIGN KEY (thread_id) REFERENCES chat_threads(thread_id) ON DELETE CASCADE
+  );
 `);
 
 // Safe migration for existing databases missing city/district/ward on users

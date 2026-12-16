@@ -16,6 +16,7 @@ const {
   isMailerConfigured,
   sendOrderNotifications,
   sendTestEmail,
+  sendChatNotification,
 } = require('./src/mailer');
 
 const app = express();
@@ -633,6 +634,108 @@ app.post('/api/newsletter', (req, res) => {
   res.json({ ok: true, message: 'Cảm ơn bạn đã đăng ký nhận tin từ Shin Bán Film!' });
 });
 
+// Customer 2-way consultation chat
+app.get('/api/chat/messages', (req, res) => {
+  const threadId = String(req.query.threadId || '').trim();
+  if (!threadId || !/^[A-Za-z0-9_-]{4,64}$/.test(threadId)) {
+    return res.json({ ok: true, thread: null, messages: [] });
+  }
+  const thread = db.prepare('SELECT * FROM chat_threads WHERE thread_id = ?').get(threadId);
+  if (!thread) {
+    return res.json({ ok: true, thread: null, messages: [] });
+  }
+  const rows = db.prepare('SELECT * FROM chat_messages WHERE thread_id = ? ORDER BY id ASC').all(threadId);
+  res.json({
+    ok: true,
+    thread,
+    messages: rows.map((m) => ({
+      id: m.id,
+      sender: m.sender,
+      is_auto: Boolean(m.is_auto),
+      text: m.text,
+      rolls: JSON.parse(m.rolls_json || '[]'),
+      created_at: m.created_at,
+    })),
+  });
+});
+
+app.post('/api/chat/messages', async (req, res) => {
+  try {
+    const body = req.body || {};
+    const threadId = String(body.threadId || '').trim();
+    const text = String(body.text || '').trim();
+    const customerName = String(body.customerName || 'Khách hàng').trim().slice(0, 80);
+    const customerContact = String(body.customerContact || '').trim().slice(0, 120);
+    const autoReply = body.autoReply && typeof body.autoReply === 'object' ? body.autoReply : null;
+
+    if (!threadId || !/^[A-Za-z0-9_-]{4,64}$/.test(threadId)) {
+      return res.status(400).json({ ok: false, error: 'Mã phiên trò chuyện không hợp lệ.' });
+    }
+    if (!text) {
+      return res.status(400).json({ ok: false, error: 'Vui lòng nhập nội dung tin nhắn.' });
+    }
+
+    const now = new Date().toISOString();
+    const existingThread = db.prepare('SELECT * FROM chat_threads WHERE thread_id = ?').get(threadId);
+    const isNewThread = !existingThread;
+
+    if (!existingThread) {
+      db.prepare(`
+        INSERT INTO chat_threads (thread_id, customer_name, customer_contact, unread_admin, last_message, created_at, updated_at)
+        VALUES (?, ?, ?, 1, ?, ?, ?)
+      `).run(threadId, customerName || 'Khách hàng', customerContact, text.slice(0, 140), now, now);
+    } else {
+      db.prepare(`
+        UPDATE chat_threads
+        SET customer_name = CASE WHEN ? <> 'Khách hàng' THEN ? ELSE customer_name END,
+            customer_contact = CASE WHEN ? <> '' THEN ? ELSE customer_contact END,
+            unread_admin = unread_admin + 1,
+            last_message = ?,
+            updated_at = ?
+        WHERE thread_id = ?
+      `).run(customerName, customerName, customerContact, customerContact, text.slice(0, 140), now, threadId);
+    }
+
+    db.prepare(`
+      INSERT INTO chat_messages (thread_id, sender, is_auto, text, rolls_json, created_at)
+      VALUES (?, 'user', 0, ?, '[]', ?)
+    `).run(threadId, text, now);
+
+    if (autoReply && autoReply.text) {
+      const replyRolls = Array.isArray(autoReply.rolls) ? autoReply.rolls : [];
+      db.prepare(`
+        INSERT INTO chat_messages (thread_id, sender, is_auto, text, rolls_json, created_at)
+        VALUES (?, 'shin', 1, ?, ?, ?)
+      `).run(threadId, String(autoReply.text), JSON.stringify(replyRolls), new Date(Date.now() + 10).toISOString());
+    }
+
+    const updatedThread = db.prepare('SELECT * FROM chat_threads WHERE thread_id = ?').get(threadId);
+    const rows = db.prepare('SELECT * FROM chat_messages WHERE thread_id = ? ORDER BY id ASC').all(threadId);
+
+    // Send Gmail alert on real customer messages (skip spam for instant FAQ clicks unless first message)
+    if (!autoReply || isNewThread) {
+      const settings = getSettings();
+      sendChatNotification(updatedThread, text, settings.notify_email).catch(() => {});
+    }
+
+    res.status(201).json({
+      ok: true,
+      thread: updatedThread,
+      messages: rows.map((m) => ({
+        id: m.id,
+        sender: m.sender,
+        is_auto: Boolean(m.is_auto),
+        text: m.text,
+        rolls: JSON.parse(m.rolls_json || '[]'),
+        created_at: m.created_at,
+      })),
+    });
+  } catch (err) {
+    console.error('[CHAT POST]', err);
+    res.status(500).json({ ok: false, error: 'Không thể gửi tin nhắn lúc này.' });
+  }
+});
+
 // Admin auth
 app.post('/api/admin/login', (req, res) => {
   const { username, password } = req.body || {};
@@ -660,6 +763,7 @@ app.get('/api/admin/overview', requireAdmin, (_req, res) => {
   const productCount = db.prepare('SELECT COUNT(*) AS count FROM products WHERE is_active = 1').get().count;
   const lowStockCount = db.prepare('SELECT COUNT(*) AS count FROM products WHERE is_active = 1 AND stock <= 5').get().count;
   const subscriberCount = db.prepare('SELECT COUNT(*) AS count FROM newsletter_subscribers').get().count;
+  const unreadChats = db.prepare('SELECT COUNT(*) AS count FROM chat_threads WHERE unread_admin > 0').get().count;
 
   res.json({
     total_orders: orderStats.total_orders || 0,
@@ -668,8 +772,78 @@ app.get('/api/admin/overview', requireAdmin, (_req, res) => {
     active_products: productCount || 0,
     low_stock_products: lowStockCount || 0,
     subscribers: subscriberCount || 0,
+    unread_chats: unreadChats || 0,
     mailer_configured: isMailerConfigured(),
     notify_email: settings.notify_email || process.env.NOTIFY_EMAIL || 'tam090305@gmail.com',
+  });
+});
+
+// Admin 2-way chat management
+app.get('/api/admin/chats', requireAdmin, (_req, res) => {
+  const threads = db.prepare(`
+    SELECT * FROM chat_threads
+    ORDER BY (CASE WHEN unread_admin > 0 THEN 0 ELSE 1 END) ASC, updated_at DESC
+  `).all();
+  const totalUnread = threads.reduce((s, t) => s + (t.unread_admin || 0), 0);
+  res.json({ ok: true, threads, total_unread: totalUnread });
+});
+
+app.get('/api/admin/chats/:threadId', requireAdmin, (req, res) => {
+  const threadId = String(req.params.threadId || '').trim();
+  const thread = db.prepare('SELECT * FROM chat_threads WHERE thread_id = ?').get(threadId);
+  if (!thread) {
+    return res.status(404).json({ ok: false, error: 'Không tìm thấy cuộc trò chuyện.' });
+  }
+  db.prepare('UPDATE chat_threads SET unread_admin = 0 WHERE thread_id = ?').run(threadId);
+  const rows = db.prepare('SELECT * FROM chat_messages WHERE thread_id = ? ORDER BY id ASC').all(threadId);
+  res.json({
+    ok: true,
+    thread: { ...thread, unread_admin: 0 },
+    messages: rows.map((m) => ({
+      id: m.id,
+      sender: m.sender,
+      is_auto: Boolean(m.is_auto),
+      text: m.text,
+      rolls: JSON.parse(m.rolls_json || '[]'),
+      created_at: m.created_at,
+    })),
+  });
+});
+
+app.post('/api/admin/chats/:threadId/reply', requireAdmin, (req, res) => {
+  const threadId = String(req.params.threadId || '').trim();
+  const text = String(req.body?.text || '').trim();
+  const rolls = Array.isArray(req.body?.rolls) ? req.body.rolls : [];
+
+  const thread = db.prepare('SELECT * FROM chat_threads WHERE thread_id = ?').get(threadId);
+  if (!thread) {
+    return res.status(404).json({ ok: false, error: 'Không tìm thấy cuộc trò chuyện.' });
+  }
+  if (!text) {
+    return res.status(400).json({ ok: false, error: 'Vui lòng nhập nội dung trả lời.' });
+  }
+
+  const now = new Date().toISOString();
+  const info = db.prepare(`
+    INSERT INTO chat_messages (thread_id, sender, is_auto, text, rolls_json, created_at)
+    VALUES (?, 'shin', 0, ?, ?, ?)
+  `).run(threadId, text, JSON.stringify(rolls), now);
+
+  db.prepare(`
+    UPDATE chat_threads SET unread_admin = 0, last_message = ?, updated_at = ? WHERE thread_id = ?
+  `).run(`Shin: ${text.slice(0, 120)}`, now, threadId);
+
+  const created = db.prepare('SELECT * FROM chat_messages WHERE id = ?').get(Number(info.lastInsertRowid));
+  res.status(201).json({
+    ok: true,
+    message: {
+      id: created.id,
+      sender: created.sender,
+      is_auto: false,
+      text: created.text,
+      rolls: JSON.parse(created.rolls_json || '[]'),
+      created_at: created.created_at,
+    },
   });
 });
 

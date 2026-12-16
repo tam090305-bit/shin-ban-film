@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tin Nhắn Tư Vấn — Shin Bán Film Admin</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="/assets/tailwind-config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Be+Vietnam+Pro:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>[hidden] { display: none !important; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col bg-light-surface-container-low">
+    <div id="admin-header-host"></div>
+
+    <main class="flex-1 max-w-7xl w-full mx-auto px-page-margin py-gutter-xl">
+      <section id="admin-login-section" hidden></section>
+
+      <section id="admin-page-content" hidden class="flex flex-col gap-gutter-lg">
+        <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+          <div>
+            <h1 class="font-headline text-headline-lg-mobile md:text-headline-lg text-light-on-surface">Tin nhắn Tư vấn Khách hàng</h1>
+            <p class="font-body text-body-md text-light-on-surface-variant">Trả lời trực tiếp khách đang nhắn ở trang Tư vấn và đính kèm gợi ý cuộn film.</p>
+          </div>
+          <button id="refresh-chats-btn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-light-outline-variant bg-light-surface-container-lowest hover:bg-light-primary-container font-label text-label-sm">
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">refresh</span>
+            <span>Làm mới</span>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-stretch">
+          <!-- Left: Threads List -->
+          <aside class="lg:col-span-4 rounded-xl bg-light-surface-container-lowest border border-light-outline-variant shadow-sm p-gutter-md flex flex-col gap-2 max-h-[640px] overflow-y-auto">
+            <h2 class="font-headline text-title-md px-2 py-1">Cuộc trò chuyện</h2>
+            <div id="threads-list" class="flex flex-col gap-2"></div>
+          </aside>
+
+          <!-- Right: Conversation & Reply -->
+          <section class="lg:col-span-8 rounded-xl bg-light-surface-container-lowest border border-light-outline-variant shadow-sm flex flex-col h-[640px] overflow-hidden">
+            <header class="px-gutter-lg py-gutter-md border-b border-light-outline-variant flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <h2 id="active-thread-title" class="font-headline text-title-md truncate">Chọn một cuộc trò chuyện</h2>
+                <p id="active-thread-sub" class="font-label text-label-sm text-light-on-surface-variant truncate"></p>
+              </div>
+            </header>
+
+            <div id="admin-chat-feed" class="flex-1 overflow-y-auto p-gutter-lg flex flex-col gap-3 bg-light-surface/50">
+              <p class="text-center text-body-md text-light-on-surface-variant py-12">Chọn khách hàng ở danh sách bên trái để xem tin nhắn và trả lời.</p>
+            </div>
+
+            <form id="admin-reply-form" hidden class="p-gutter-md border-t border-light-outline-variant bg-light-surface-container-lowest flex flex-col gap-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="font-label text-xs text-light-on-surface-variant">Đính kèm gợi ý film (tuỳ chọn):</span>
+                <select id="reply-roll-picker" multiple class="flex-1 min-w-[200px] max-h-20 text-xs rounded-md bg-light-surface border border-light-outline-variant p-1">
+                  <option value="kodak-gold-200">Kodak Gold 200 (255k)</option>
+                  <option value="fuji-c200">Fuji C200 (265k)</option>
+                  <option value="kodak-colorplus">Kodak ColorPlus (255k)</option>
+                  <option value="fuji-c400">Fuji C400 (285k)</option>
+                  <option value="kodak-ultramax">UltraMax 400 (275k)</option>
+                  <option value="rosfilm-400">Rosfilm 400 (205k)</option>
+                  <option value="yesstar-400">Yes!Star 400 (275k)</option>
+                  <option value="yesstar-200">Yes!Star 200 (265k)</option>
+                  <option value="instax-mini-white">Instax Mini Trắng (225k)</option>
+                  <option value="instax-mini-rainbow">Instax Mini Rainbow (280k)</option>
+                </select>
+              </div>
+              <div class="flex items-center gap-2">
+                <input id="admin-reply-input" type="text" required placeholder="Nhập tin nhắn tư vấn trả lời khách..." class="flex-1 min-w-0 px-4 py-2.5 rounded-full bg-light-surface border border-light-outline-variant text-body-md">
+                <button type="submit" class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm hover:opacity-90 shrink-0">
+                  <span>Gửi trả lời</span>
+                  <span class="material-symbols-outlined text-body-md" aria-hidden="true">send</span>
+                </button>
+              </div>
+            </form>
+          </section>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/assets/admin-common.js"></script>
+  <script>
+    (function () {
+      let threads = [];
+      let activeThreadId = '';
+      let activeMessageCount = 0;
+
+      function renderThreads() {
+        const list = document.getElementById('threads-list');
+        if (!threads.length) {
+          list.innerHTML = '<p class="text-sm text-light-on-surface-variant px-2 py-6 text-center">Chưa có tin nhắn tư vấn nào từ khách.</p>';
+          return;
+        }
+        list.innerHTML = threads
+          .map((t) => {
+            const isActive = t.thread_id === activeThreadId;
+            const hasUnread = Number(t.unread_admin) > 0;
+            return `
+              <button type="button" data-thread="${ShinAdmin.escapeHtml(t.thread_id)}" class="w-full text-left p-3 rounded-lg border transition-colors ${isActive ? 'bg-card-cream border-light-primary' : 'bg-light-surface border-light-outline-variant hover:bg-light-primary-container/40'}">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-title text-sm truncate">${ShinAdmin.escapeHtml(t.customer_name || 'Khách hàng')}</span>
+                  ${hasUnread ? `<span class="px-2 py-0.5 rounded-full bg-light-primary text-light-on-primary text-[11px] font-label">${t.unread_admin} mới</span>` : ''}
+                </div>
+                ${t.customer_contact ? `<p class="text-xs text-light-primary truncate">${ShinAdmin.escapeHtml(t.customer_contact)}</p>` : ''}
+                <p class="text-xs text-light-on-surface-variant truncate mt-1">${ShinAdmin.escapeHtml(t.last_message || '')}</p>
+              </button>
+            `;
+          })
+          .join('');
+      }
+
+      function renderMessages(messages) {
+        const feed = document.getElementById('admin-chat-feed');
+        if (!messages.length) {
+          feed.innerHTML = '<p class="text-center text-body-md text-light-on-surface-variant py-8">Chưa có tin nhắn trong cuộc trò chuyện này.</p>';
+          return;
+        }
+        feed.innerHTML = messages
+          .map((m) => {
+            const isShin = m.sender === 'shin';
+            const timeStr = m.created_at ? new Date(m.created_at).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) : '';
+            const rollsTag = (m.rolls && m.rolls.length)
+              ? `<p class="text-[11px] mt-1 opacity-80">Đính kèm gợi ý: ${m.rolls.map(ShinAdmin.escapeHtml).join(', ')}</p>`
+              : '';
+            if (isShin) {
+              return `
+                <div class="self-end max-w-[80%] flex flex-col items-end gap-1">
+                  <div class="p-3 rounded-lg rounded-tr-sm bg-light-primary text-light-on-primary text-body-md">
+                    <p class="whitespace-pre-line">${ShinAdmin.escapeHtml(m.text)}</p>
+                    ${rollsTag}
+                  </div>
+                  <span class="text-[11px] text-light-on-surface-variant">${m.is_auto ? 'Gợi ý tự động • ' : 'Shin • '}${timeStr}</span>
+                </div>
+              `;
+            }
+            return `
+              <div class="self-start max-w-[80%] flex flex-col items-start gap-1">
+                <div class="p-3 rounded-lg rounded-tl-sm bg-light-surface-container-lowest border border-light-outline-variant text-body-md">
+                  <p class="whitespace-pre-line">${ShinAdmin.escapeHtml(m.text)}</p>
+                </div>
+                <span class="text-[11px] text-light-on-surface-variant">Khách • ${timeStr}</span>
+              </div>
+            `;
+          })
+          .join('');
+        feed.scrollTop = feed.scrollHeight;
+      }
+
+      async function openThread(threadId, forceRender) {
+        activeThreadId = threadId;
+        const data = await ShinAdmin.apiJson(`/api/admin/chats/${encodeURIComponent(threadId)}`);
+        document.getElementById('active-thread-title').textContent = data.thread.customer_name || 'Khách hàng';
+        document.getElementById('active-thread-sub').textContent = data.thread.customer_contact || `Mã phiên: ${data.thread.thread_id}`;
+        document.getElementById('admin-reply-form').hidden = false;
+
+        if (forceRender || data.messages.length !== activeMessageCount) {
+          activeMessageCount = data.messages.length;
+          renderMessages(data.messages);
+        }
+        renderThreads();
+      }
+
+      async function loadThreads(autoSelectFirst) {
+        const data = await ShinAdmin.apiJson('/api/admin/chats');
+        threads = data.threads || [];
+        renderThreads();
+        if (autoSelectFirst && !activeThreadId && threads.length > 0) {
+          await openThread(threads[0].thread_id, true);
+        } else if (activeThreadId) {
+          await openThread(activeThreadId, false);
+        }
+      }
+
+      document.getElementById('threads-list').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-thread]');
+        if (!btn) return;
+        openThread(btn.dataset.thread, true);
+      });
+
+      document.getElementById('refresh-chats-btn').addEventListener('click', () => loadThreads(false));
+
+      document.getElementById('admin-reply-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!activeThreadId) return;
+        const input = document.getElementById('admin-reply-input');
+        const picker = document.getElementById('reply-roll-picker');
+        const text = input.value.trim();
+        if (!text) return;
+        const rolls = Array.from(picker.selectedOptions).map((opt) => opt.value);
+
+        try {
+          await ShinAdmin.apiJson(`/api/admin/chats/${encodeURIComponent(activeThreadId)}/reply`, {
+            method: 'POST',
+            body: JSON.stringify({ text, rolls }),
+          });
+          input.value = '';
+          Array.from(picker.options).forEach((o) => { o.selected = false; });
+          await openThread(activeThreadId, true);
+          await loadThreads(false);
+        } catch (err) {
+          alert(err.message);
+        }
+      });
+
+      ShinAdmin.init('messages', () => {
+        loadThreads(true);
+        setInterval(() => loadThreads(false), 3000);
+      });
+    })();
+  </script>
+</body>
+</html>

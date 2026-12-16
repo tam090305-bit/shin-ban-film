@@ -155,8 +155,43 @@ async function sendTestEmail(targetNotifyEmail) {
   }
 }
 
+async function sendChatNotification(thread, messageText, targetNotifyEmail) {
+  const adminEmail = targetNotifyEmail || process.env.NOTIFY_EMAIL || 'tam090305@gmail.com';
+  const transporter = createTransporter();
+  if (!transporter) {
+    return { sent: false, error: 'Chưa cấu hình GMAIL_APP_PASSWORD trong .env' };
+  }
+  try {
+    await transporter.sendMail({
+      from: `"Shin Bán Film" <${process.env.GMAIL_USER}>`,
+      to: adminEmail,
+      subject: `[Shin Bán Film] Tin nhắn tư vấn mới từ ${thread.customer_name}`,
+      html: `
+        <div style="font-family:'Be Vietnam Pro',Arial,sans-serif;padding:20px;background:#FFF0F1;color:#26181A;">
+          <div style="max-width:560px;margin:0 auto;background:#FFFFFF;border:1px solid #E0BEC2;border-radius:16px;padding:24px;">
+            <h2 style="color:#B01D49;margin-top:0;">Khách vừa nhắn tư vấn trên web</h2>
+            <p style="margin:6px 0;"><strong>Khách hàng:</strong> ${escapeHtml(thread.customer_name)}</p>
+            ${thread.customer_contact ? `<p style="margin:6px 0;"><strong>Liên hệ:</strong> ${escapeHtml(thread.customer_contact)}</p>` : ''}
+            <div style="background:#FFF6E8;border:1px solid #E0BEC2;border-radius:12px;padding:14px;margin:14px 0;">
+              <p style="margin:0;white-space:pre-line;">${escapeHtml(messageText)}</p>
+            </div>
+            <p style="font-size:13px;color:#594044;margin-bottom:0;">
+              Mở mục <strong>Tin nhắn</strong> trong trang Quản trị Admin (<code>/admin-messages.html</code>) để trả lời trực tiếp vào khung chat của khách.
+            </p>
+          </div>
+        </div>
+      `,
+    });
+    return { sent: true, error: '' };
+  } catch (err) {
+    console.error('[MAILER CHAT]', err.message);
+    return { sent: false, error: err.message };
+  }
+}
+
 module.exports = {
   isMailerConfigured,
   sendOrderNotifications,
   sendTestEmail,
+  sendChatNotification,
 };

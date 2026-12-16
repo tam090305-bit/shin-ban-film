@@ -26,11 +26,31 @@
     return data;
   }
 
+  const VN_CITIES = [
+    'Hà Nội', 'TP. Hồ Chí Minh', 'Đà Nẵng', 'Hải Phòng', 'Cần Thơ',
+    'An Giang', 'Bà Rịa - Vũng Tàu', 'Bắc Giang', 'Bắc Kạn', 'Bạc Liêu',
+    'Bắc Ninh', 'Bến Tre', 'Bình Định', 'Bình Dương', 'Bình Phước',
+    'Bình Thuận', 'Cà Mau', 'Cao Bằng', 'Đắk Lắk', 'Đắk Nông',
+    'Điện Biên', 'Đồng Nai', 'Đồng Tháp', 'Gia Lai', 'Hà Giang',
+    'Hà Nam', 'Hà Tĩnh', 'Hải Dương', 'Hậu Giang', 'Hòa Bình',
+    'Hưng Yên', 'Khánh Hòa', 'Kiên Giang', 'Kon Tum', 'Lai Châu',
+    'Lâm Đồng', 'Lạng Sơn', 'Lào Cai', 'Long An', 'Nam Định',
+    'Nghệ An', 'Ninh Bình', 'Ninh Thuận', 'Phú Thọ', 'Phú Yên',
+    'Quảng Bình', 'Quảng Nam', 'Quảng Ngãi', 'Quảng Ninh', 'Quảng Trị',
+    'Sóc Trăng', 'Sơn La', 'Tây Ninh', 'Thái Bình', 'Thái Nguyên',
+    'Thanh Hóa', 'Thừa Thiên Huế', 'Tiền Giang', 'Trà Vinh', 'Tuyên Quang',
+    'Vĩnh Long', 'Vĩnh Phúc', 'Yên Bái',
+  ];
+
+  function foldVi(str) {
+    return String(str || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
+  }
+
   const NAV_ITEMS = [
     { key: 'revenue', href: '/admin.html', label: 'Doanh thu', icon: 'monitoring' },
     { key: 'orders', href: '/admin-orders.html', label: 'Đơn hàng', icon: 'receipt_long' },
     { key: 'customers', href: '/admin-customers.html', label: 'Khách hàng', icon: 'group' },
-    { key: 'products', href: '/admin-products.html', label: 'Sản phẩm & Kho', icon: 'inventory_2' },
+    { key: 'products', href: '/admin-products.html', label: 'Sản phẩm', icon: 'inventory_2' },
     { key: 'imports', href: '/admin-imports.html', label: 'Nhập hàng', icon: 'local_shipping' },
     { key: 'messages', href: '/admin-messages.html', label: 'Tin nhắn', icon: 'chat' },
     { key: 'settings', href: '/admin-settings.html', label: 'Thông tin Tài khoản ngân hàng', icon: 'account_balance' },
@@ -124,7 +144,6 @@
         <header class="px-gutter-lg py-gutter-md border-b border-light-outline-variant flex items-center justify-between">
           <div>
             <h2 class="font-headline text-headline-sm text-light-primary">Thông tin Người quản lý</h2>
-            <p class="font-body text-xs text-light-on-surface-variant">Hồ sơ quản trị viên &amp; chủ cửa hàng Shin Bán Film</p>
           </div>
           <button type="button" id="mgr-close-btn" aria-label="Đóng" class="w-9 h-9 rounded-full bg-light-surface border border-light-outline-variant flex items-center justify-center hover:bg-light-primary-container">
             <span class="material-symbols-outlined text-title-md">close</span>
@@ -166,7 +185,7 @@
           <!-- Edit Form (with strict client + server validation) -->
           <form id="mgr-edit-form" hidden class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <label class="flex flex-col gap-1">
-              <span class="font-label text-xs">Họ và tên * (chỉ chữ cái, 2–80 ký tự)</span>
+              <span class="font-label text-xs">Họ và tên *</span>
               <input name="full_name" type="text" required minlength="2" maxlength="80" class="px-3.5 py-2 rounded-md bg-light-surface border border-light-outline-variant text-sm">
             </label>
             <label class="flex flex-col gap-1">
@@ -180,7 +199,7 @@
               </select>
             </label>
             <label class="flex flex-col gap-1">
-              <span class="font-label text-xs">Số điện thoại * (10 số, bắt đầu bằng 0)</span>
+              <span class="font-label text-xs">Số điện thoại *</span>
               <input name="phone" type="tel" required inputmode="numeric" maxlength="10" placeholder="0932511086" class="px-3.5 py-2 rounded-md bg-light-surface border border-light-outline-variant text-sm tabular-nums">
             </label>
             <label class="flex flex-col gap-1">
@@ -188,19 +207,26 @@
               <input name="email" type="email" required placeholder="tam090305@gmail.com" class="px-3.5 py-2 rounded-md bg-light-surface border border-light-outline-variant text-sm">
             </label>
             <label class="flex flex-col gap-1">
-              <span class="font-label text-xs">Số CCCD * (đúng 12 chữ số)</span>
+              <span class="font-label text-xs">Số CCCD *</span>
               <input name="cccd" type="text" required inputmode="numeric" maxlength="12" placeholder="0480xxxxxxxx" class="px-3.5 py-2 rounded-md bg-light-surface border border-light-outline-variant text-sm tabular-nums">
             </label>
             <label class="flex flex-col gap-1">
-              <span class="font-label text-xs">Ngày sinh * (tuổi từ 16–100)</span>
+              <span class="font-label text-xs">Ngày sinh *</span>
               <input name="birth_date" type="date" required class="px-3.5 py-2 rounded-md bg-light-surface border border-light-outline-variant text-sm tabular-nums">
             </label>
+            <div class="flex flex-col gap-1 sm:col-span-2 relative">
+              <span class="font-label text-xs">Quê quán *</span>
+              <div class="flex items-center gap-2">
+                <input id="mgr-hometown-input" name="hometown" type="text" required autocomplete="off" placeholder="Chọn hoặc tìm tỉnh / thành phố..." class="flex-1 min-w-0 px-3.5 py-2 rounded-md bg-light-surface border border-light-outline-variant text-sm">
+                <button id="mgr-hometown-search-btn" type="button" class="inline-flex items-center gap-1 px-3.5 py-2 rounded-full bg-light-primary text-light-on-primary font-label text-xs hover:opacity-90 shrink-0">
+                  <span class="material-symbols-outlined text-sm" aria-hidden="true">search</span>
+                  <span>Tìm kiếm</span>
+                </button>
+              </div>
+              <div id="mgr-hometown-list" hidden class="mt-1 max-h-44 overflow-y-auto rounded-lg border border-light-outline-variant bg-white shadow-lg p-1 grid grid-cols-1 sm:grid-cols-2 gap-1"></div>
+            </div>
             <label class="flex flex-col gap-1 sm:col-span-2">
-              <span class="font-label text-xs">Quê quán * (3–160 ký tự)</span>
-              <input name="hometown" type="text" required minlength="3" maxlength="160" placeholder="VD: Quận Hải Châu, TP. Đà Nẵng" class="px-3.5 py-2 rounded-md bg-light-surface border border-light-outline-variant text-sm">
-            </label>
-            <label class="flex flex-col gap-1 sm:col-span-2">
-              <span class="font-label text-xs">Nơi ở hiện tại * (5–220 ký tự)</span>
+              <span class="font-label text-xs">Nơi ở hiện tại *</span>
               <input name="current_address" type="text" required minlength="5" maxlength="220" placeholder="VD: 88/3 Phan Kế Bính, Hải Châu, Đà Nẵng" class="px-3.5 py-2 rounded-md bg-light-surface border border-light-outline-variant text-sm">
             </label>
 
@@ -222,6 +248,33 @@
     const cccdInput = modal.querySelector('input[name="cccd"]');
     phoneInput.addEventListener('input', () => { phoneInput.value = phoneInput.value.replace(/\D/g, '').slice(0, 10); });
     cccdInput.addEventListener('input', () => { cccdInput.value = cccdInput.value.replace(/\D/g, '').slice(0, 12); });
+
+    const hometownInput = modal.querySelector('#mgr-hometown-input');
+    const hometownBtn = modal.querySelector('#mgr-hometown-search-btn');
+    const hometownList = modal.querySelector('#mgr-hometown-list');
+
+    function renderHometownOptions(queryText) {
+      const q = foldVi(queryText).trim();
+      const matched = VN_CITIES.filter((c) => !q || foldVi(c).includes(q));
+      if (!matched.length) {
+        hometownList.innerHTML = '<p class="text-xs text-light-on-surface-variant p-2 sm:col-span-2">Không tìm thấy tỉnh/thành phố phù hợp.</p>';
+      } else {
+        hometownList.innerHTML = matched.map((c) => (
+          `<button type="button" data-pick-city="${escapeHtml(c)}" class="text-left px-3 py-1.5 rounded-md text-xs font-label hover:bg-light-primary-container hover:text-light-primary transition-colors">${escapeHtml(c)}</button>`
+        )).join('');
+      }
+      hometownList.hidden = false;
+    }
+
+    hometownInput.addEventListener('focus', () => renderHometownOptions(''));
+    hometownInput.addEventListener('input', () => renderHometownOptions(hometownInput.value));
+    hometownBtn.addEventListener('click', () => renderHometownOptions(hometownInput.value));
+    hometownList.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-pick-city]');
+      if (!btn) return;
+      hometownInput.value = btn.dataset.pickCity;
+      hometownList.hidden = true;
+    });
 
     const editForm = modal.querySelector('#mgr-edit-form');
     const summaryView = modal.querySelector('#mgr-summary-view');

@@ -23,8 +23,6 @@
         </div>
 
         <div class="rounded-xl bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-lg">
-          <div id="mailer-status-banner" class="p-gutter-md rounded-lg border border-light-outline-variant bg-card-cream font-label text-label-sm"></div>
-
           <form id="settings-form" class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
             <label class="flex flex-col gap-1">
               <span class="font-label text-label-sm">Gmail nhận thông báo đơn hàng</span>
@@ -79,19 +77,10 @@
   <script>
     (function () {
       async function loadSettingsAndSubs() {
-        const [{ settings, mailer_configured, gmail_user }, { subscribers }] = await Promise.all([
+        const [{ settings }, { subscribers }] = await Promise.all([
           ShinAdmin.apiJson('/api/admin/settings'),
           ShinAdmin.apiJson('/api/admin/subscribers'),
         ]);
-
-        const banner = document.getElementById('mailer-status-banner');
-        if (mailer_configured) {
-          banner.textContent = `Gmail đã sẵn sàng gửi thông báo từ ${gmail_user} tới ${settings.notify_email}.`;
-          banner.className = 'p-gutter-md rounded-lg border border-light-outline-variant bg-card-mint text-light-tertiary font-label text-label-sm';
-        } else {
-          banner.textContent = 'Chưa cấu hình GMAIL_APP_PASSWORD trong file .env nên chưa thể gửi email.';
-          banner.className = 'p-gutter-md rounded-lg border border-light-outline-variant bg-light-error-container text-light-on-error-container font-label text-label-sm';
-        }
 
         const form = document.getElementById('settings-form');
         for (const [k, v] of Object.entries(settings)) {

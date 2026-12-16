@@ -118,9 +118,16 @@ async function sendTelegramAlert(text) {
   }
 }
 
+function cleanPublicUrl(raw) {
+  let val = String(raw || '').trim();
+  const mdMatch = val.match(/^\[[^\]]*\]\((https?:\/\/[^)]+)\)$/);
+  if (mdMatch) val = mdMatch[1];
+  return val.replace(/\/+$/, '');
+}
+
 async function sendOrderNotifications(order, items, targetNotifyEmail) {
   const adminEmail = targetNotifyEmail || process.env.NOTIFY_EMAIL || 'tam090305@gmail.com';
-  const publicUrl = String(process.env.PUBLIC_URL || '').replace(/\/+$/, '');
+  const publicUrl = cleanPublicUrl(process.env.PUBLIC_URL);
   const itemsLine = (items || []).map((i) => `- ${i.product_name} x${i.quantity}`).join('\n');
   const tgText = [
     `🛒 ĐƠN HÀNG MỚI #${order.order_code}`,
@@ -198,7 +205,7 @@ async function sendTestEmail(targetNotifyEmail) {
 
 async function sendChatNotification(thread, messageText, targetNotifyEmail) {
   const adminEmail = targetNotifyEmail || process.env.NOTIFY_EMAIL || 'tam090305@gmail.com';
-  const publicUrl = String(process.env.PUBLIC_URL || '').replace(/\/+$/, '');
+  const publicUrl = cleanPublicUrl(process.env.PUBLIC_URL);
   const tgText = [
     `💬 TIN NHẮN TƯ VẤN MỚI`,
     `Khách: ${thread.customer_name}${thread.customer_contact ? ` (${thread.customer_contact})` : ''}`,

@@ -31,6 +31,7 @@
     { key: 'orders', href: '/admin-orders.html', label: 'Đơn hàng', icon: 'receipt_long' },
     { key: 'customers', href: '/admin-customers.html', label: 'Khách hàng', icon: 'group' },
     { key: 'products', href: '/admin-products.html', label: 'Sản phẩm & Kho', icon: 'inventory_2' },
+    { key: 'imports', href: '/admin-imports.html', label: 'Nhập hàng', icon: 'local_shipping' },
     { key: 'messages', href: '/admin-messages.html', label: 'Tin nhắn', icon: 'chat' },
     { key: 'settings', href: '/admin-settings.html', label: 'Cài đặt Gmail & QR', icon: 'settings' },
   ];

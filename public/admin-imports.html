@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nhập Hàng — Shin Bán Film Admin</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="/assets/tailwind-config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Be+Vietnam+Pro:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>[hidden] { display: none !important; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col bg-light-surface-container-low">
+    <div id="admin-header-host"></div>
+
+    <main class="flex-1 max-w-7xl w-full mx-auto px-page-margin py-gutter-xl">
+      <section id="admin-login-section" hidden></section>
+
+      <section id="admin-page-content" hidden class="flex flex-col gap-gutter-xl">
+        <div class="flex flex-wrap items-end justify-between gap-gutter-md">
+          <div>
+            <h1 class="font-headline text-headline-lg-mobile md:text-headline-lg text-light-on-surface">Nhập hàng vào kho</h1>
+            <p class="font-body text-body-md text-light-on-surface-variant">Tạo phiếu nhập theo ngày, mã sản phẩm và tên film — số lượng sẽ tự động cộng vào trang Sản phẩm &amp; Kho.</p>
+          </div>
+          <a href="/admin-products.html" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full border border-light-outline-variant bg-light-surface-container-lowest hover:bg-light-primary-container font-label text-label-sm">
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">inventory_2</span>
+            <span>Xem tồn kho Sản phẩm</span>
+          </a>
+        </div>
+
+        <!-- KPI Stats -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md">
+          <div class="p-gutter-lg rounded-xl bg-light-surface-container-lowest border border-light-outline-variant shadow-sm">
+            <span class="font-label text-label-sm text-light-on-surface-variant">Tổng phiếu nhập</span>
+            <p id="imp-stat-records" class="font-headline text-headline-sm text-light-primary mt-1 tabular-nums">0</p>
+          </div>
+          <div class="p-gutter-lg rounded-xl bg-light-surface-container-lowest border border-light-outline-variant shadow-sm">
+            <span class="font-label text-label-sm text-light-on-surface-variant">Tổng số lượng đã nhập</span>
+            <p id="imp-stat-qty" class="font-headline text-headline-sm text-light-tertiary mt-1 tabular-nums">0 cuộn</p>
+          </div>
+          <div class="p-gutter-lg rounded-xl bg-light-surface-container-lowest border border-light-outline-variant shadow-sm">
+            <span class="font-label text-label-sm text-light-on-surface-variant">Tổng giá trị vốn nhập</span>
+            <p id="imp-stat-cost" class="font-headline text-headline-sm text-light-on-surface mt-1 tabular-nums">0 đ</p>
+          </div>
+        </div>
+
+        <!-- Import Form Card -->
+        <div class="rounded-xl bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-light-outline-variant">
+            <h2 class="font-headline text-headline-sm text-light-primary">Tạo phiếu nhập hàng mới</h2>
+            <span id="imp-feedback" hidden class="px-3 py-1 rounded-full bg-light-tertiary-container text-light-on-tertiary-container font-label text-label-sm"></span>
+          </div>
+
+          <form id="import-stock-form" class="grid grid-cols-1 md:grid-cols-6 gap-gutter-md">
+            <label class="flex flex-col gap-1 md:col-span-2">
+              <span class="font-label text-label-sm">Ngày nhập hàng *</span>
+              <input id="imp-date" name="import_date" type="date" required class="px-4 py-2.5 rounded-md bg-light-surface border border-light-outline-variant tabular-nums">
+            </label>
+
+            <label class="flex flex-col gap-1 md:col-span-2">
+              <span class="font-label text-label-sm">Tên film *</span>
+              <select id="imp-product-select" name="product_id" required class="px-4 py-2.5 rounded-md bg-light-surface border border-light-outline-variant"></select>
+            </label>
+
+            <label class="flex flex-col gap-1 md:col-span-2">
+              <span class="font-label text-label-sm">Mã sản phẩm *</span>
+              <input id="imp-sku" name="product_sku" type="text" required placeholder="VD: SBF-001" class="px-4 py-2.5 rounded-md bg-light-surface border border-light-outline-variant uppercase font-label">
+            </label>
+
+            <label class="flex flex-col gap-1 md:col-span-2">
+              <span class="font-label text-label-sm">Số lượng nhập *</span>
+              <input id="imp-qty" name="quantity" type="number" min="1" value="10" required class="px-4 py-2.5 rounded-md bg-light-surface border border-light-outline-variant tabular-nums">
+            </label>
+
+            <label class="flex flex-col gap-1 md:col-span-2">
+              <span class="font-label text-label-sm">Đơn giá nhập (VNĐ) *</span>
+              <input id="imp-unit-cost" name="unit_cost" type="number" min="0" value="0" required class="px-4 py-2.5 rounded-md bg-light-surface border border-light-outline-variant tabular-nums">
+            </label>
+
+            <div class="flex flex-col justify-center p-3 rounded-lg bg-card-cream border border-light-outline-variant md:col-span-2">
+              <span class="font-label text-xs text-light-on-surface-variant">Thành tiền &amp; Tồn kho dự kiến</span>
+              <p id="imp-preview-total" class="font-headline text-title-md text-light-primary tabular-nums mt-0.5">0 đ</p>
+              <p id="imp-preview-stock" class="font-label text-xs text-light-tertiary mt-0.5">Tồn hiện tại: 0 → Sau nhập: 0</p>
+            </div>
+
+            <label class="flex flex-col gap-1 md:col-span-4">
+              <span class="font-label text-label-sm">Ghi chú (nhà cung cấp, hạn date...)</span>
+              <input id="imp-note" name="note" type="text" placeholder="VD: Lô hàng date 2028, đại lý Kodak..." class="px-4 py-2.5 rounded-md bg-light-surface border border-light-outline-variant">
+            </label>
+
+            <div class="flex items-end md:col-span-2">
+              <button type="submit" class="w-full py-3 px-6 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:opacity-90 active:scale-95 transition-transform">
+                + Nhập hàng &amp; Cộng kho
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Import History Table -->
+        <div id="imports-history-card" class="rounded-xl bg-light-surface-container-lowest border border-light-outline-variant shadow-sm overflow-hidden flex flex-col">
+          <div class="px-gutter-lg py-gutter-md border-b border-light-outline-variant bg-card-cream/50 flex flex-wrap items-center justify-between gap-3">
+            <h2 class="font-headline text-title-md">Lịch sử phiếu nhập hàng</h2>
+            <form id="imp-search-form" class="flex items-center gap-2">
+              <input id="imp-search-input" type="search" placeholder="Tìm mã phiếu, mã SP, tên film..." class="px-4 py-2 rounded-full bg-white border border-light-outline-variant text-sm min-w-[220px]">
+              <button type="submit" class="px-4 py-2 rounded-full bg-light-primary text-light-on-primary font-label text-xs hover:opacity-90">Tìm kiếm</button>
+            </form>
+          </div>
+
+          <div id="imports-table-wrap" class="overflow-x-auto"></div>
+
+          <!-- Pagination (10 rows/page) -->
+          <div id="imp-pagination" hidden class="px-gutter-lg py-gutter-md border-t border-light-outline-variant bg-light-surface-container-low/50 flex flex-wrap items-center justify-between gap-3">
+            <span id="imp-page-summary" class="font-body text-body-md text-light-on-surface-variant tabular-nums"></span>
+            <div class="flex items-center gap-1.5">
+              <button id="imp-prev-btn" type="button" aria-label="Trang trước" class="inline-flex items-center gap-1 px-3 py-2 rounded-full border border-light-outline-variant bg-light-surface-container-lowest hover:bg-light-primary-container disabled:opacity-40 disabled:pointer-events-none font-label text-label-sm">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">chevron_left</span>
+                <span class="hidden sm:inline">Trước</span>
+              </button>
+              <div id="imp-page-numbers" class="flex items-center gap-1"></div>
+              <button id="imp-next-btn" type="button" aria-label="Trang sau" class="inline-flex items-center gap-1 px-3 py-2 rounded-full border border-light-outline-variant bg-light-surface-container-lowest hover:bg-light-primary-container disabled:opacity-40 disabled:pointer-events-none font-label text-label-sm">
+                <span class="hidden sm:inline">Sau</span>
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">chevron_right</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/assets/admin-common.js"></script>
+  <script>
+    (function () {
+      const PAGE_SIZE = 10;
+      let productsList = [];
+      let allImports = [];
+      let currentPage = 1;
+
+      function getTodayVn() {
+        const vn = new Date(Date.now() + 7 * 60 * 60 * 1000);
+        return vn.toISOString().slice(0, 10);
+      }
+
+      function syncSelectedProductToInputs() {
+        const sel = document.getElementById('imp-product-select');
+        const skuInput = document.getElementById('imp-sku');
+        const costInput = document.getElementById('imp-unit-cost');
+        const prod = productsList.find((p) => p.id === sel.value);
+        if (!prod) return;
+        skuInput.value = prod.sku || prod.id;
+        if (Number(costInput.value || 0) === 0) {
+          costInput.value = Math.round(Number(prod.price || 0) * 0.7);
+        }
+        updatePreview();
+      }
+
+      function updatePreview() {
+        const sel = document.getElementById('imp-product-select');
+        const qty = Math.max(0, Number(document.getElementById('imp-qty').value || 0));
+        const unitCost = Math.max(0, Number(document.getElementById('imp-unit-cost').value || 0));
+        const prod = productsList.find((p) => p.id === sel.value);
+        const curStock = prod ? Number(prod.stock || 0) : 0;
+
+        document.getElementById('imp-preview-total').textContent = ShinAdmin.formatVND(qty * unitCost);
+        document.getElementById('imp-preview-stock').textContent = `Tồn hiện tại: ${curStock} → Sau nhập: ${curStock + qty}`;
+      }
+
+      function renderImportsTable() {
+        const wrap = document.getElementById('imports-table-wrap');
+        const pager = document.getElementById('imp-pagination');
+        const pageSummary = document.getElementById('imp-page-summary');
+        const pageNumbersEl = document.getElementById('imp-page-numbers');
+        const prevBtn = document.getElementById('imp-prev-btn');
+        const nextBtn = document.getElementById('imp-next-btn');
+
+        const total = allImports.length;
+        if (total === 0) {
+          pager.hidden = true;
+          wrap.innerHTML = '<p class="py-10 text-center text-body-md text-light-on-surface-variant">Chưa có phiếu nhập hàng nào.</p>';
+          return;
+        }
+
+        const totalPages = Math.ceil(total / PAGE_SIZE);
+        currentPage = Math.min(Math.max(1, currentPage), totalPages);
+        const start = (currentPage - 1) * PAGE_SIZE;
+        const pageItems = allImports.slice(start, start + PAGE_SIZE);
+
+        const rows = pageItems.map((imp) => {
+          const [y, m, d] = String(imp.import_date || '').split('-');
+          const dateLabel = (y && m && d) ? `${d}/${m}/${y}` : imp.import_date;
+          return `
+            <tr class="border-b border-light-outline-variant/60 odd:bg-light-surface-container-lowest even:bg-light-surface-container-low/30 hover:bg-light-primary-container/20 transition-colors">
+              <td class="py-3 px-3 font-headline text-label-lg text-light-primary whitespace-nowrap">#${ShinAdmin.escapeHtml(imp.import_code)}</td>
+              <td class="py-3 px-3 text-sm tabular-nums whitespace-nowrap">${ShinAdmin.escapeHtml(dateLabel)}</td>
+              <td class="py-3 px-3 whitespace-nowrap">
+                <span class="px-2.5 py-0.5 rounded-full bg-card-cream border border-light-outline-variant font-label text-xs text-light-primary">${ShinAdmin.escapeHtml(imp.product_sku)}</span>
+              </td>
+              <td class="py-3 px-3 font-title text-light-on-surface min-w-[160px]">${ShinAdmin.escapeHtml(imp.product_name)}</td>
+              <td class="py-3 px-3 text-center font-label text-light-tertiary tabular-nums whitespace-nowrap">+${imp.quantity}</td>
+              <td class="py-3 px-3 text-right tabular-nums whitespace-nowrap">${ShinAdmin.formatVND(imp.unit_cost)}</td>
+              <td class="py-3 px-3 text-right font-headline text-light-primary tabular-nums whitespace-nowrap">${ShinAdmin.formatVND(imp.total_cost)}</td>
+              <td class="py-3 px-3 text-sm text-light-on-surface-variant min-w-[160px]">${ShinAdmin.escapeHtml(imp.note || '—')}</td>
+              <td class="py-3 px-3 text-right whitespace-nowrap">
+                <button type="button" data-del-import="${imp.id}" class="px-2.5 py-1 rounded-full border border-light-outline-variant text-light-error text-xs font-label hover:bg-light-error-container">Xóa</button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        wrap.innerHTML = `
+          <table class="w-full text-left border-collapse text-body-md">
+            <thead>
+              <tr class="border-b border-light-outline-variant bg-light-surface-container-low text-label-sm text-light-on-surface-variant">
+                <th class="py-3 px-3">Mã phiếu</th>
+                <th class="py-3 px-3">Ngày nhập hàng</th>
+                <th class="py-3 px-3">Mã sản phẩm</th>
+                <th class="py-3 px-3">Tên film</th>
+                <th class="py-3 px-3 text-center">Số lượng</th>
+                <th class="py-3 px-3 text-right">Đơn giá</th>
+                <th class="py-3 px-3 text-right">Thành tiền</th>
+                <th class="py-3 px-3">Ghi chú</th>
+                <th class="py-3 px-3 text-right">Xóa</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        `;
+
+        if (totalPages > 1) {
+          pager.hidden = false;
+          pageSummary.textContent = `Trang ${currentPage} / ${totalPages} (${total} phiếu)`;
+          prevBtn.disabled = currentPage <= 1;
+          nextBtn.disabled = currentPage >= totalPages;
+          let html = '';
+          for (let p = 1; p <= totalPages; p++) {
+            const cls = p === currentPage
+              ? 'w-9 h-9 rounded-full bg-light-primary text-light-on-primary font-label text-sm tabular-nums'
+              : 'w-9 h-9 rounded-full bg-light-surface-container-lowest border border-light-outline-variant font-label text-sm hover:bg-light-primary-container tabular-nums';
+            html += `<button type="button" data-page="${p}" class="${cls}">${p}</button>`;
+          }
+          pageNumbersEl.innerHTML = html;
+        } else {
+          pager.hidden = true;
+        }
+      }
+
+      async function loadData(resetPage) {
+        if (resetPage) currentPage = 1;
+        const q = document.getElementById('imp-search-input').value.trim();
+        const [prodData, impData] = await Promise.all([
+          ShinAdmin.apiJson('/api/admin/products'),
+          ShinAdmin.apiJson(`/api/admin/imports?q=${encodeURIComponent(q)}`),
+        ]);
+
+        productsList = prodData.products || [];
+        const sel = document.getElementById('imp-product-select');
+        const prevSelected = sel.value;
+        sel.innerHTML = productsList.map((p) => (
+          `<option value="${ShinAdmin.escapeHtml(p.id)}">${ShinAdmin.escapeHtml(p.name)} (Tồn: ${p.stock})</option>`
+        )).join('');
+
+        const urlSku = new URLSearchParams(window.location.search).get('sku');
+        if (!prevSelected && urlSku) {
+          const found = productsList.find((p) => (p.sku || '').toUpperCase() === urlSku.toUpperCase() || p.id === urlSku);
+          if (found) sel.value = found.id;
+        } else if (prevSelected && productsList.some((p) => p.id === prevSelected)) {
+          sel.value = prevSelected;
+        }
+
+        syncSelectedProductToInputs();
+
+        const s = impData.summary || {};
+        document.getElementById('imp-stat-records').textContent = String(s.total_records || 0);
+        document.getElementById('imp-stat-qty').textContent = `${s.total_quantity || 0} cuộn`;
+        document.getElementById('imp-stat-cost').textContent = ShinAdmin.formatVND(s.total_cost || 0);
+
+        allImports = impData.imports || [];
+        renderImportsTable();
+      }
+
+      document.getElementById('imp-date').value = getTodayVn();
+
+      document.getElementById('imp-product-select').addEventListener('change', () => {
+        document.getElementById('imp-unit-cost').value = '0';
+        syncSelectedProductToInputs();
+      });
+
+      document.getElementById('imp-sku').addEventListener('change', () => {
+        const typed = document.getElementById('imp-sku').value.trim().toUpperCase();
+        const match = productsList.find((p) => String(p.sku || '').toUpperCase() === typed);
+        if (match) {
+          document.getElementById('imp-product-select').value = match.id;
+          updatePreview();
+        }
+      });
+
+      document.getElementById('imp-qty').addEventListener('input', updatePreview);
+      document.getElementById('imp-unit-cost').addEventListener('input', updatePreview);
+
+      document.getElementById('import-stock-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const feedback = document.getElementById('imp-feedback');
+        feedback.hidden = true;
+        try {
+          const res = await ShinAdmin.apiJson('/api/admin/imports', {
+            method: 'POST',
+            body: JSON.stringify({
+              import_date: fd.get('import_date'),
+              product_id: fd.get('product_id'),
+              product_sku: fd.get('product_sku'),
+              quantity: Number(fd.get('quantity')),
+              unit_cost: Number(fd.get('unit_cost')),
+              note: fd.get('note'),
+            }),
+          });
+          feedback.textContent = `Đã cộng +${res.import_record.quantity} cuộn "${res.product.name}" (Tồn mới: ${res.product.stock})`;
+          feedback.hidden = false;
+          document.getElementById('imp-note').value = '';
+          await loadData(true);
+        } catch (err) {
+          alert(err.message);
+        }
+      });
+
+      document.getElementById('imp-search-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        loadData(true);
+      });
+
+      document.getElementById('imports-table-wrap').addEventListener('click', async (e) => {
+        const delBtn = e.target.closest('[data-del-import]');
+        if (!delBtn) return;
+        if (!confirm('Xóa phiếu nhập này và trừ lại số lượng đã cộng vào kho?')) return;
+        try {
+          await ShinAdmin.apiJson(`/api/admin/imports/${delBtn.dataset.delImport}`, { method: 'DELETE' });
+          await loadData(false);
+        } catch (err) {
+          alert(err.message);
+        }
+      });
+
+      document.getElementById('imp-prev-btn').addEventListener('click', () => {
+        if (currentPage > 1) { currentPage -= 1; renderImportsTable(); }
+      });
+      document.getElementById('imp-next-btn').addEventListener('click', () => {
+        const totalPages = Math.ceil(allImports.length / PAGE_SIZE);
+        if (currentPage < totalPages) { currentPage += 1; renderImportsTable(); }
+      });
+      document.getElementById('imp-page-numbers').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-page]');
+        if (!btn) return;
+        currentPage = Number(btn.dataset.page);
+        renderImportsTable();
+      });
+
+      ShinAdmin.init('imports', () => loadData(true));
+    })();
+  </script>
+</body>
+</html>

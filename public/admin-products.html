@@ -23,16 +23,26 @@
             <h1 class="font-headline text-headline-lg-mobile md:text-headline-lg text-light-on-surface">Sản phẩm &amp; Kho hàng</h1>
             <p id="products-subtitle" class="font-body text-body-md text-light-on-surface-variant">Thêm cuộn film mới, cập nhật giá bán và kiểm soát số lượng tồn kho.</p>
           </div>
-          <button id="toggle-add-form-btn" type="button" class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm hover:opacity-90">
-            <span class="material-symbols-outlined text-body-md" aria-hidden="true">add</span>
-            <span>Thêm sản phẩm mới</span>
-          </button>
+            <div class="flex flex-wrap items-center gap-2">
+              <a href="/admin-imports.html" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full border border-light-outline-variant bg-light-surface-container-lowest hover:bg-light-primary-container font-label text-label-sm">
+                <span class="material-symbols-outlined text-body-md" aria-hidden="true">local_shipping</span>
+                <span>Nhập hàng vào kho</span>
+              </a>
+              <button id="toggle-add-form-btn" type="button" class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm hover:opacity-90">
+                <span class="material-symbols-outlined text-body-md" aria-hidden="true">add</span>
+                <span>Thêm sản phẩm mới</span>
+              </button>
+            </div>
         </div>
 
         <!-- Add Product Form (collapsible) -->
         <div id="add-product-panel" hidden class="rounded-xl bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
           <h2 class="font-headline text-headline-sm">Thêm sản phẩm film mới</h2>
           <form id="add-product-form" class="grid grid-cols-1 md:grid-cols-3 gap-gutter-md">
+            <label class="flex flex-col gap-1">
+              <span class="font-label text-label-sm">Mã sản phẩm riêng (để trống sẽ tự tạo)</span>
+              <input name="sku" type="text" placeholder="VD: SBF-019" class="px-gutter-md py-2.5 rounded-md bg-light-surface border border-light-outline-variant uppercase">
+            </label>
             <label class="flex flex-col gap-1">
               <span class="font-label text-label-sm">Tên sản phẩm *</span>
               <input name="name" type="text" required placeholder="VD: Kodak Portra 400" class="px-gutter-md py-2.5 rounded-md bg-light-surface border border-light-outline-variant">
@@ -118,7 +128,10 @@
         const q = document.getElementById('prod-search-input').value.trim().toLowerCase();
         const brand = document.getElementById('prod-brand-filter').value;
         return allProducts.filter((p) => {
-          const matchQ = !q || p.name.toLowerCase().includes(q) || p.id.toLowerCase().includes(q);
+          const matchQ = !q
+            || p.name.toLowerCase().includes(q)
+            || p.id.toLowerCase().includes(q)
+            || String(p.sku || '').toLowerCase().includes(q);
           if (!matchQ) return false;
           if (brand === 'all') return true;
           if (brand === 'low_stock') return Number(p.stock) <= 5;
@@ -153,7 +166,8 @@
                 <div class="flex items-center gap-3 min-w-0">
                   <img src="${ShinAdmin.escapeHtml(p.image_url)}" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src='/images/kodak_gold_200.jpg';}" alt="${ShinAdmin.escapeHtml(p.name)}" class="w-14 h-14 rounded-sm object-contain bg-white p-1 border border-light-outline-variant shrink-0">
                   <div class="min-w-0">
-                    <div class="flex items-center gap-2">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="px-2 py-0.5 rounded-full bg-card-cream border border-light-outline-variant text-[11px] font-label text-light-primary">${ShinAdmin.escapeHtml(p.sku || p.id)}</span>
                       <h3 class="font-headline text-title-md truncate">${ShinAdmin.escapeHtml(p.name)}</h3>
                       ${lowStock ? `<span class="px-2 py-0.5 rounded-full bg-light-error-container text-light-on-error-container text-[11px] font-label">${p.stock <= 0 ? 'Hết hàng' : 'Sắp hết'}</span>` : ''}
                     </div>
@@ -161,6 +175,9 @@
                   </div>
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
+                  <label class="text-xs font-label">Mã SP:
+                    <input type="text" data-prod-sku="${p.id}" value="${ShinAdmin.escapeHtml(p.sku || '')}" class="w-24 ml-1 px-2 py-1.5 rounded border border-light-outline-variant bg-white uppercase font-label">
+                  </label>
                   <label class="text-xs font-label">Giá (đ):
                     <input type="number" data-prod-price="${p.id}" value="${p.price}" class="w-28 ml-1 px-2.5 py-1.5 rounded border border-light-outline-variant bg-white">
                   </label>
@@ -170,6 +187,9 @@
                   <label class="inline-flex items-center gap-1.5 text-xs font-label px-2">
                     <input type="checkbox" data-prod-active="${p.id}" ${p.is_active ? 'checked' : ''} class="rounded text-light-primary"> Đang bán
                   </label>
+                  <a href="/admin-imports.html?sku=${encodeURIComponent(p.sku || p.id)}" class="px-3 py-1.5 rounded-full border border-light-outline-variant bg-white hover:bg-card-cream font-label text-label-sm">
+                    + Nhập
+                  </a>
                   <button type="button" data-save-prod="${p.id}" class="px-4 py-1.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm hover:opacity-90">
                     Lưu
                   </button>
@@ -227,6 +247,7 @@
           await ShinAdmin.apiJson('/api/admin/products', {
             method: 'POST',
             body: JSON.stringify({
+              sku: fd.get('sku'),
               name: fd.get('name'),
               brand: fd.get('brand'),
               iso: Number(fd.get('iso')),
@@ -249,13 +270,14 @@
         const btn = e.target.closest('[data-save-prod]');
         if (!btn) return;
         const id = btn.dataset.saveProd;
+        const sku = document.querySelector(`[data-prod-sku="${id}"]`).value.trim();
         const price = Number(document.querySelector(`[data-prod-price="${id}"]`).value);
         const stock = Number(document.querySelector(`[data-prod-stock="${id}"]`).value);
         const is_active = document.querySelector(`[data-prod-active="${id}"]`).checked;
         try {
           await ShinAdmin.apiJson(`/api/admin/products/${id}`, {
             method: 'PATCH',
-            body: JSON.stringify({ price, stock, is_active }),
+            body: JSON.stringify({ sku, price, stock, is_active }),
           });
           btn.textContent = 'Đã lưu!';
           setTimeout(() => { btn.textContent = 'Lưu'; }, 1200);

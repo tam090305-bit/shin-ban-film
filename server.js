@@ -893,9 +893,9 @@ app.get('/api/admin/overview', requireAdmin, (_req, res) => {
   const settings = getSettings();
   const orderStats = db.prepare(`
     SELECT
-      COUNT(*) AS total_orders,
+      SUM(CASE WHEN order_status NOT IN ('draft') THEN 1 ELSE 0 END) AS total_orders,
       SUM(CASE WHEN order_status = 'pending' THEN 1 ELSE 0 END) AS pending_orders,
-      SUM(CASE WHEN order_status != 'cancelled' THEN total ELSE 0 END) AS total_revenue
+      SUM(CASE WHEN order_status NOT IN ('cancelled', 'returned', 'draft') THEN total ELSE 0 END) AS total_revenue
     FROM orders
   `).get();
   const productCount = db.prepare('SELECT COUNT(*) AS count FROM products WHERE is_active = 1').get().count;
@@ -1019,18 +1019,18 @@ app.get('/api/admin/revenue', requireAdmin, (req, res) => {
   const endDateStr = vnDateStr(endDt);
   const numDays = Math.round((endDt.getTime() - startDt.getTime()) / (24 * 60 * 60 * 1000)) + 1;
 
-  const whereClause = "WHERE DATE(datetime(created_at, '+7 hours')) BETWEEN ? AND ?";
+  const whereClause = "WHERE order_status != 'draft' AND DATE(datetime(created_at, '+7 hours')) BETWEEN ? AND ?";
   const whereArgs = [startDateStr, endDateStr];
 
   const summary = db.prepare(`
     SELECT
       COUNT(*) AS total_orders,
-      COALESCE(SUM(CASE WHEN order_status != 'cancelled' THEN total ELSE 0 END), 0) AS total_revenue,
-      COALESCE(SUM(CASE WHEN order_status != 'cancelled' AND payment_status = 'paid' THEN total ELSE 0 END), 0) AS paid_revenue,
-      COALESCE(SUM(CASE WHEN order_status != 'cancelled' AND payment_status != 'paid' THEN total ELSE 0 END), 0) AS unpaid_revenue,
+      COALESCE(SUM(CASE WHEN order_status NOT IN ('cancelled', 'returned', 'draft') THEN total ELSE 0 END), 0) AS total_revenue,
+      COALESCE(SUM(CASE WHEN order_status NOT IN ('cancelled', 'returned', 'draft') AND payment_status = 'paid' THEN total ELSE 0 END), 0) AS paid_revenue,
+      COALESCE(SUM(CASE WHEN order_status NOT IN ('cancelled', 'returned', 'draft') AND payment_status != 'paid' THEN total ELSE 0 END), 0) AS unpaid_revenue,
       COALESCE(SUM(CASE WHEN order_status = 'completed' THEN 1 ELSE 0 END), 0) AS completed_orders,
       COALESCE(SUM(CASE WHEN order_status = 'pending' THEN 1 ELSE 0 END), 0) AS pending_orders,
-      COALESCE(SUM(CASE WHEN order_status = 'cancelled' THEN 1 ELSE 0 END), 0) AS cancelled_orders
+      COALESCE(SUM(CASE WHEN order_status IN ('cancelled', 'returned') THEN 1 ELSE 0 END), 0) AS cancelled_orders
     FROM orders
     ${whereClause}
   `).get(...whereArgs);
@@ -1042,7 +1042,7 @@ app.get('/api/admin/revenue', requireAdmin, (req, res) => {
     SELECT COALESCE(SUM(oi.quantity), 0) AS total_items_sold
     FROM order_items oi
     JOIN orders o ON o.id = oi.order_id
-    WHERE o.order_status != 'cancelled' AND DATE(datetime(o.created_at, '+7 hours')) BETWEEN ? AND ?
+    WHERE o.order_status NOT IN ('cancelled', 'returned', 'draft') AND DATE(datetime(o.created_at, '+7 hours')) BETWEEN ? AND ?
   `).get(...whereArgs);
 
   const timeline = [];
@@ -1054,7 +1054,7 @@ app.get('/api/admin/revenue', requireAdmin, (req, res) => {
         COALESCE(SUM(total), 0) AS revenue,
         COALESCE(SUM(CASE WHEN payment_status = 'paid' THEN total ELSE 0 END), 0) AS paid_revenue
       FROM orders
-      WHERE order_status != 'cancelled' AND DATE(datetime(created_at, '+7 hours')) = ?
+      WHERE order_status NOT IN ('cancelled', 'returned', 'draft') AND DATE(datetime(created_at, '+7 hours')) = ?
       GROUP BY hour
       ORDER BY hour ASC
     `).all(startDateStr);
@@ -1080,7 +1080,7 @@ app.get('/api/admin/revenue', requireAdmin, (req, res) => {
         COALESCE(SUM(total), 0) AS revenue,
         COALESCE(SUM(CASE WHEN payment_status = 'paid' THEN total ELSE 0 END), 0) AS paid_revenue
       FROM orders
-      WHERE order_status != 'cancelled' AND DATE(datetime(created_at, '+7 hours')) BETWEEN ? AND ?
+      WHERE order_status NOT IN ('cancelled', 'returned', 'draft') AND DATE(datetime(created_at, '+7 hours')) BETWEEN ? AND ?
       GROUP BY date
       ORDER BY date ASC
     `).all(...whereArgs);
@@ -1112,7 +1112,7 @@ app.get('/api/admin/revenue', requireAdmin, (req, res) => {
     FROM order_items oi
     JOIN orders o ON o.id = oi.order_id
     LEFT JOIN products p ON p.id = oi.product_id
-    WHERE o.order_status != 'cancelled' AND DATE(datetime(o.created_at, '+7 hours')) BETWEEN ? AND ?
+    WHERE o.order_status NOT IN ('cancelled', 'returned', 'draft') AND DATE(datetime(o.created_at, '+7 hours')) BETWEEN ? AND ?
     GROUP BY oi.product_id, oi.product_name
     ORDER BY qty_sold DESC, revenue DESC
     LIMIT 10
@@ -1124,7 +1124,7 @@ app.get('/api/admin/revenue', requireAdmin, (req, res) => {
       COUNT(*) AS count,
       COALESCE(SUM(total), 0) AS revenue
     FROM orders
-    WHERE order_status != 'cancelled' AND DATE(datetime(created_at, '+7 hours')) BETWEEN ? AND ?
+    WHERE order_status NOT IN ('cancelled', 'returned', 'draft') AND DATE(datetime(created_at, '+7 hours')) BETWEEN ? AND ?
     GROUP BY payment_method
   `).all(...whereArgs);
 
@@ -1142,7 +1142,7 @@ app.get('/api/admin/revenue', requireAdmin, (req, res) => {
     }
   }
 
-  const byStatus = { pending: 0, confirmed: 0, shipping: 0, completed: 0, cancelled: 0 };
+  const byStatus = { pending: 0, confirmed: 0, shipping: 0, completed: 0, returned: 0, cancelled: 0 };
   for (const r of statusRows) {
     if (Object.prototype.hasOwnProperty.call(byStatus, r.order_status)) {
       byStatus[r.order_status] = r.count || 0;
@@ -1153,14 +1153,14 @@ app.get('/api/admin/revenue', requireAdmin, (req, res) => {
   const rangeOrders = db.prepare(`
     SELECT id, customer_name, customer_phone, shipping_address, total, created_at
     FROM orders
-    WHERE order_status != 'cancelled' AND DATE(datetime(created_at, '+7 hours')) BETWEEN ? AND ?
+    WHERE order_status NOT IN ('cancelled', 'returned', 'draft') AND DATE(datetime(created_at, '+7 hours')) BETWEEN ? AND ?
     ORDER BY created_at DESC
   `).all(...whereArgs);
 
   const allTimeCountsRows = db.prepare(`
     SELECT customer_phone, COUNT(*) AS cnt
     FROM orders
-    WHERE order_status != 'cancelled'
+    WHERE order_status NOT IN ('cancelled', 'returned', 'draft')
     GROUP BY customer_phone
   `).all();
   const allTimeCountByPhone = new Map(allTimeCountsRows.map((r) => [r.customer_phone, r.cnt]));
@@ -1237,16 +1237,48 @@ app.get('/api/admin/revenue', requireAdmin, (req, res) => {
   });
 });
 
-// Admin orders
+// Admin orders (Sapo-style views: all_orders, draft, returned, incomplete + sub-status filters)
+const ACTIVE_STOCK_STATUSES = new Set(['pending', 'confirmed', 'shipping', 'completed']);
+const VALID_ORDER_STATUSES = ['draft', 'pending', 'confirmed', 'shipping', 'completed', 'returned', 'cancelled'];
+
 app.get('/api/admin/orders', requireAdmin, (req, res) => {
-  const { status, q } = req.query;
+  const { view = 'all_orders', status = 'all', q = '' } = req.query;
+
+  const countsRow = db.prepare(`
+    SELECT
+      SUM(CASE WHEN order_status NOT IN ('draft') THEN 1 ELSE 0 END) AS all_orders,
+      SUM(CASE WHEN order_status = 'draft' THEN 1 ELSE 0 END) AS draft,
+      SUM(CASE WHEN order_status = 'returned' THEN 1 ELSE 0 END) AS returned,
+      SUM(CASE WHEN order_status IN ('pending', 'confirmed', 'shipping') THEN 1 ELSE 0 END) AS incomplete,
+      SUM(CASE WHEN order_status = 'pending' THEN 1 ELSE 0 END) AS pending,
+      SUM(CASE WHEN order_status IN ('confirmed', 'shipping') THEN 1 ELSE 0 END) AS trading,
+      SUM(CASE WHEN order_status = 'completed' THEN 1 ELSE 0 END) AS completed,
+      SUM(CASE WHEN order_status = 'cancelled' THEN 1 ELSE 0 END) AS cancelled
+    FROM orders
+  `).get();
+
   let sql = 'SELECT * FROM orders WHERE 1=1';
   const params = [];
 
-  if (status && status !== 'all') {
-    sql += ' AND order_status = ?';
-    params.push(String(status));
+  if (view === 'draft') {
+    sql += " AND order_status = 'draft'";
+  } else if (view === 'returned') {
+    sql += " AND order_status = 'returned'";
+  } else if (view === 'incomplete') {
+    sql += " AND order_status IN ('pending', 'confirmed', 'shipping')";
+  } else {
+    sql += " AND order_status != 'draft'";
   }
+
+  if (status && status !== 'all') {
+    if (status === 'trading') {
+      sql += " AND order_status IN ('confirmed', 'shipping')";
+    } else if (VALID_ORDER_STATUSES.includes(String(status))) {
+      sql += ' AND order_status = ?';
+      params.push(String(status));
+    }
+  }
+
   if (q && String(q).trim()) {
     sql += ' AND (LOWER(order_code) LIKE ? OR LOWER(customer_name) LIKE ? OR customer_phone LIKE ?)';
     const term = `%${String(q).trim().toLowerCase()}%`;
@@ -1257,8 +1289,107 @@ app.get('/api/admin/orders', requireAdmin, (req, res) => {
   const orders = db.prepare(sql).all(...params);
   const getItems = db.prepare('SELECT * FROM order_items WHERE order_id = ?');
   res.json({
+    counts: {
+      all_orders: countsRow?.all_orders || 0,
+      draft: countsRow?.draft || 0,
+      returned: countsRow?.returned || 0,
+      incomplete: countsRow?.incomplete || 0,
+      pending: countsRow?.pending || 0,
+      trading: countsRow?.trading || 0,
+      completed: countsRow?.completed || 0,
+      cancelled: countsRow?.cancelled || 0,
+    },
     orders: orders.map((o) => ({ ...o, items: getItems.all(o.id) })),
   });
+});
+
+app.post('/api/admin/orders', requireAdmin, (req, res) => {
+  const body = req.body || {};
+  const customerName = String(body.customer_name || '').trim() || 'Khách lẻ tại quầy';
+  const customerPhone = normalizePhone(body.customer_phone || '');
+  const customerEmail = String(body.customer_email || '').trim().toLowerCase();
+  const shippingAddress = String(body.shipping_address || '').trim() || 'Mua trực tiếp / Tư vấn Admin';
+  const note = String(body.note || '').trim();
+  const paymentMethod = body.payment_method === 'vietqr' ? 'vietqr' : 'cod';
+  const paymentStatus = body.payment_status === 'paid' ? 'paid' : 'unpaid';
+  const orderStatus = body.order_status === 'draft'
+    ? 'draft'
+    : (VALID_ORDER_STATUSES.includes(body.order_status) ? body.order_status : 'confirmed');
+  const rawItems = Array.isArray(body.items) ? body.items : [];
+  const shippingFee = Math.max(0, Math.floor(Number(body.shipping_fee ?? 0)));
+
+  if (!rawItems.length) {
+    return res.status(400).json({ error: 'Vui lòng chọn ít nhất 1 sản phẩm cho đơn hàng.' });
+  }
+
+  const getProdById = db.prepare('SELECT * FROM products WHERE id = ?');
+  const getProdBySku = db.prepare('SELECT * FROM products WHERE UPPER(sku) = UPPER(?)');
+
+  const resolvedItems = [];
+  let subtotal = 0;
+
+  for (const row of rawItems) {
+    const qty = Math.max(1, Math.floor(Number(row.quantity || 1)));
+    const prod = (row.product_id && getProdById.get(String(row.product_id)))
+      || (row.sku && getProdBySku.get(String(row.sku)));
+    if (!prod) {
+      return res.status(400).json({ error: 'Có sản phẩm không tồn tại trong kho.' });
+    }
+    if (ACTIVE_STOCK_STATUSES.has(orderStatus) && prod.stock < qty) {
+      return res.status(400).json({ error: `"${prod.name}" chỉ còn ${prod.stock} cuộn trong kho.` });
+    }
+    const lineTotal = prod.price * qty;
+    subtotal += lineTotal;
+    resolvedItems.push({
+      product_id: prod.id,
+      product_name: prod.name,
+      unit_price: prod.price,
+      quantity: qty,
+      line_total: lineTotal,
+    });
+  }
+
+  const total = subtotal + shippingFee;
+  const orderCode = generateOrderCode();
+  const now = new Date().toISOString();
+  let newOrderId = 0;
+
+  db.exec('BEGIN');
+  try {
+    const info = db.prepare(`
+      INSERT INTO orders (
+        order_code, user_id, customer_name, customer_phone, customer_email,
+        shipping_address, note, payment_method, payment_status, order_status,
+        order_source, subtotal, shipping_fee, total, email_sent, email_error, created_at, updated_at
+      ) VALUES (?, NULL, ?, ?, ?, ?, ?, ?, ?, ?, 'Admin', ?, ?, ?, 0, '', ?, ?)
+    `).run(
+      orderCode, customerName, customerPhone, customerEmail,
+      shippingAddress, note, paymentMethod, paymentStatus, orderStatus,
+      subtotal, shippingFee, total, now, now
+    );
+    newOrderId = Number(info.lastInsertRowid);
+
+    const insItem = db.prepare(`
+      INSERT INTO order_items (order_id, product_id, product_name, unit_price, quantity, line_total)
+      VALUES (?, ?, ?, ?, ?, ?)
+    `);
+    const decStock = db.prepare('UPDATE products SET stock = stock - ? WHERE id = ?');
+
+    for (const item of resolvedItems) {
+      insItem.run(newOrderId, item.product_id, item.product_name, item.unit_price, item.quantity, item.line_total);
+      if (ACTIVE_STOCK_STATUSES.has(orderStatus)) {
+        decStock.run(item.quantity, item.product_id);
+      }
+    }
+    db.exec('COMMIT');
+  } catch (err) {
+    db.exec('ROLLBACK');
+    return res.status(500).json({ error: err.message || 'Không thể tạo đơn hàng.' });
+  }
+
+  const created = db.prepare('SELECT * FROM orders WHERE id = ?').get(newOrderId);
+  const items = db.prepare('SELECT * FROM order_items WHERE order_id = ?').all(newOrderId);
+  res.status(201).json({ ok: true, order: { ...created, items } });
 });
 
 app.patch('/api/admin/orders/:id', requireAdmin, (req, res) => {
@@ -1270,39 +1401,37 @@ app.patch('/api/admin/orders/:id', requireAdmin, (req, res) => {
     return res.status(404).json({ error: 'Không tìm thấy đơn hàng.' });
   }
 
-  const validStatuses = ['pending', 'confirmed', 'shipping', 'completed', 'cancelled'];
   const validPayments = ['unpaid', 'paid'];
-
   const nextStatus = order_status ?? existing.order_status;
   const nextPayment = payment_status ?? existing.payment_status;
 
-  if (!validStatuses.includes(nextStatus)) {
+  if (!VALID_ORDER_STATUSES.includes(nextStatus)) {
     return res.status(400).json({ error: 'Trạng thái đơn không hợp lệ.' });
   }
   if (!validPayments.includes(nextPayment)) {
     return res.status(400).json({ error: 'Trạng thái thanh toán không hợp lệ.' });
   }
 
+  const wasHoldingStock = ACTIVE_STOCK_STATUSES.has(existing.order_status);
+  const willHoldStock = ACTIVE_STOCK_STATUSES.has(nextStatus);
+
   const now = new Date().toISOString();
   db.exec('BEGIN');
   try {
-    // Restore stock if newly cancelled
-    if (existing.order_status !== 'cancelled' && nextStatus === 'cancelled') {
+    if (wasHoldingStock && !willHoldStock) {
       const items = db.prepare('SELECT product_id, quantity FROM order_items WHERE order_id = ?').all(orderId);
       const restoreStock = db.prepare('UPDATE products SET stock = stock + ? WHERE id = ?');
       for (const item of items) {
         restoreStock.run(item.quantity, item.product_id);
       }
-    }
-    // Re-deduct stock if un-cancelling
-    if (existing.order_status === 'cancelled' && nextStatus !== 'cancelled') {
+    } else if (!wasHoldingStock && willHoldStock) {
       const items = db.prepare('SELECT product_id, product_name, quantity FROM order_items WHERE order_id = ?').all(orderId);
       const getProd = db.prepare('SELECT stock FROM products WHERE id = ?');
       const decStock = db.prepare('UPDATE products SET stock = stock - ? WHERE id = ?');
       for (const item of items) {
         const prod = getProd.get(item.product_id);
         if (!prod || prod.stock < item.quantity) {
-          throw new Error(`Không đủ tồn kho để khôi phục đơn cho "${item.product_name}".`);
+          throw new Error(`Không đủ tồn kho cho "${item.product_name}".`);
         }
         decStock.run(item.quantity, item.product_id);
       }
@@ -1323,6 +1452,19 @@ app.patch('/api/admin/orders/:id', requireAdmin, (req, res) => {
   res.json({ order: { ...updated, items } });
 });
 
+app.delete('/api/admin/orders/:id', requireAdmin, (req, res) => {
+  const orderId = Number(req.params.id);
+  const existing = db.prepare('SELECT * FROM orders WHERE id = ?').get(orderId);
+  if (!existing) {
+    return res.status(404).json({ error: 'Không tìm thấy đơn hàng.' });
+  }
+  if (existing.order_status !== 'draft') {
+    return res.status(400).json({ error: 'Chỉ có thể xóa đơn hàng nháp.' });
+  }
+  db.prepare('DELETE FROM orders WHERE id = ?').run(orderId);
+  res.json({ ok: true });
+});
+
 // Admin customers management
 app.get('/api/admin/customers', requireAdmin, (req, res) => {
   const q = String(req.query.q || '').trim().toLowerCase();
@@ -1338,7 +1480,7 @@ app.get('/api/admin/customers', requireAdmin, (req, res) => {
   const orders = db.prepare(`
     SELECT id, order_code, user_id, customer_name, customer_phone, customer_email, shipping_address, payment_method, payment_status, order_status, total, created_at
     FROM orders
-    WHERE order_status != 'cancelled'
+    WHERE order_status NOT IN ('cancelled', 'returned', 'draft')
     ORDER BY created_at DESC
   `).all();
 
@@ -1465,6 +1607,19 @@ app.get('/api/admin/customers', requireAdmin, (req, res) => {
 });
 
 // Admin products
+function generateNextSku() {
+  const existingSkus = new Set(
+    db.prepare("SELECT UPPER(sku) AS sku FROM products WHERE TRIM(sku) <> ''").all().map((r) => r.sku)
+  );
+  let idx = existingSkus.size + 1;
+  let candidate = '';
+  do {
+    candidate = `SBF-${String(idx).padStart(3, '0')}`;
+    idx += 1;
+  } while (existingSkus.has(candidate));
+  return candidate;
+}
+
 app.get('/api/admin/products', requireAdmin, (_req, res) => {
   const products = db.prepare('SELECT * FROM products ORDER BY sort_order ASC, created_at ASC').all();
   res.json({ products });
@@ -1473,6 +1628,7 @@ app.get('/api/admin/products', requireAdmin, (_req, res) => {
 app.post('/api/admin/products', requireAdmin, (req, res) => {
   const {
     name,
+    sku = '',
     brand = 'kodak',
     iso = 200,
     exposures = 36,
@@ -1487,9 +1643,16 @@ app.post('/api/admin/products', requireAdmin, (req, res) => {
   const cleanName = String(name || '').trim();
   const cleanPrice = Math.floor(Number(price || 0));
   const cleanStock = Math.max(0, Math.floor(Number(stock || 0)));
+  let cleanSku = String(sku || '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+  if (!cleanSku) cleanSku = generateNextSku();
 
   if (!cleanName || cleanPrice <= 0) {
     return res.status(400).json({ error: 'Vui lòng nhập tên sản phẩm và giá hợp lệ.' });
+  }
+
+  const dupSku = db.prepare('SELECT id, name FROM products WHERE UPPER(sku) = UPPER(?)').get(cleanSku);
+  if (dupSku) {
+    return res.status(400).json({ error: `Mã sản phẩm "${cleanSku}" đã được dùng cho "${dupSku.name}".` });
   }
 
   let id = slugifyId(cleanName);
@@ -1502,11 +1665,12 @@ app.post('/api/admin/products', requireAdmin, (req, res) => {
 
   db.prepare(`
     INSERT INTO products (
-      id, name, brand, iso, exposures, format, price, stock,
+      id, sku, name, brand, iso, exposures, format, price, stock,
       description, bg_class, image_url, is_active, sort_order, created_at
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?)
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?)
   `).run(
     id,
+    cleanSku,
     cleanName,
     String(brand).toLowerCase(),
     Number(iso) || 200,
@@ -1532,7 +1696,19 @@ app.patch('/api/admin/products/:id', requireAdmin, (req, res) => {
   }
 
   const body = req.body || {};
+  const nextSku = body.sku !== undefined
+    ? String(body.sku).trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '')
+    : existing.sku;
+  if (!nextSku) {
+    return res.status(400).json({ error: 'Mã sản phẩm không được để trống.' });
+  }
+  const dupSku = db.prepare('SELECT id, name FROM products WHERE UPPER(sku) = UPPER(?) AND id != ?').get(nextSku, existing.id);
+  if (dupSku) {
+    return res.status(400).json({ error: `Mã sản phẩm "${nextSku}" đã thuộc về "${dupSku.name}".` });
+  }
+
   const next = {
+    sku: nextSku,
     name: body.name !== undefined ? String(body.name).trim() : existing.name,
     brand: body.brand !== undefined ? String(body.brand).toLowerCase() : existing.brand,
     iso: body.iso !== undefined ? Number(body.iso) : existing.iso,
@@ -1551,10 +1727,11 @@ app.patch('/api/admin/products/:id', requireAdmin, (req, res) => {
 
   db.prepare(`
     UPDATE products
-    SET name = ?, brand = ?, iso = ?, exposures = ?, price = ?, stock = ?,
+    SET sku = ?, name = ?, brand = ?, iso = ?, exposures = ?, price = ?, stock = ?,
         description = ?, bg_class = ?, image_url = ?, is_active = ?
     WHERE id = ?
   `).run(
+    next.sku,
     next.name,
     next.brand,
     next.iso,
@@ -1570,6 +1747,116 @@ app.patch('/api/admin/products/:id', requireAdmin, (req, res) => {
 
   const updated = db.prepare('SELECT * FROM products WHERE id = ?').get(existing.id);
   res.json({ product: updated });
+});
+
+// Admin stock imports (Nhập hàng -> cộng vào tồn kho sản phẩm)
+function generateImportCode() {
+  const now = new Date();
+  const y = String(now.getFullYear()).slice(-2);
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  const rand = crypto.randomBytes(2).toString('hex').toUpperCase();
+  return `IMP-${y}${m}${d}-${rand}`;
+}
+
+app.get('/api/admin/imports', requireAdmin, (req, res) => {
+  const q = String(req.query.q || '').trim().toLowerCase();
+  let sql = 'SELECT * FROM stock_imports WHERE 1=1';
+  const params = [];
+  if (q) {
+    sql += ' AND (LOWER(import_code) LIKE ? OR LOWER(product_sku) LIKE ? OR LOWER(product_name) LIKE ? OR LOWER(note) LIKE ?)';
+    const term = `%${q}%`;
+    params.push(term, term, term, term);
+  }
+  sql += ' ORDER BY import_date DESC, id DESC';
+  const imports = db.prepare(sql).all(...params);
+  const summary = db.prepare(`
+    SELECT
+      COUNT(*) AS total_records,
+      COALESCE(SUM(quantity), 0) AS total_quantity,
+      COALESCE(SUM(total_cost), 0) AS total_cost
+    FROM stock_imports
+  `).get();
+
+  res.json({
+    ok: true,
+    summary: {
+      total_records: summary?.total_records || 0,
+      total_quantity: summary?.total_quantity || 0,
+      total_cost: summary?.total_cost || 0,
+    },
+    imports,
+  });
+});
+
+app.post('/api/admin/imports', requireAdmin, (req, res) => {
+  const body = req.body || {};
+  const importDate = /^\d{4}-\d{2}-\d{2}$/.test(String(body.import_date || ''))
+    ? String(body.import_date)
+    : new Date(Date.now() + 7 * 60 * 60 * 1000).toISOString().slice(0, 10);
+  const quantity = Math.floor(Number(body.quantity || 0));
+  const unitCost = Math.max(0, Math.floor(Number(body.unit_cost || 0)));
+  const note = String(body.note || '').trim().slice(0, 200);
+  const productId = String(body.product_id || '').trim();
+  const productSku = String(body.product_sku || '').trim();
+
+  if (quantity <= 0) {
+    return res.status(400).json({ error: 'Số lượng nhập hàng phải lớn hơn 0.' });
+  }
+
+  const product = (productId && db.prepare('SELECT * FROM products WHERE id = ?').get(productId))
+    || (productSku && db.prepare('SELECT * FROM products WHERE UPPER(sku) = UPPER(?)').get(productSku));
+
+  if (!product) {
+    return res.status(400).json({ error: 'Không tìm thấy sản phẩm khớp với tên film hoặc mã sản phẩm này.' });
+  }
+
+  const totalCost = quantity * unitCost;
+  const importCode = generateImportCode();
+  const now = new Date().toISOString();
+  let insertedId = 0;
+
+  db.exec('BEGIN');
+  try {
+    const info = db.prepare(`
+      INSERT INTO stock_imports (
+        import_code, import_date, product_id, product_sku, product_name,
+        quantity, unit_cost, total_cost, note, created_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `).run(
+      importCode, importDate, product.id, product.sku || productSku, product.name,
+      quantity, unitCost, totalCost, note, now
+    );
+    insertedId = Number(info.lastInsertRowid);
+
+    db.prepare('UPDATE products SET stock = stock + ? WHERE id = ?').run(quantity, product.id);
+    db.exec('COMMIT');
+  } catch (err) {
+    db.exec('ROLLBACK');
+    return res.status(500).json({ error: err.message || 'Không thể lưu phiếu nhập hàng.' });
+  }
+
+  const importRecord = db.prepare('SELECT * FROM stock_imports WHERE id = ?').get(insertedId);
+  const updatedProduct = db.prepare('SELECT * FROM products WHERE id = ?').get(product.id);
+  res.status(201).json({ ok: true, import_record: importRecord, product: updatedProduct });
+});
+
+app.delete('/api/admin/imports/:id', requireAdmin, (req, res) => {
+  const id = Number(req.params.id);
+  const existing = db.prepare('SELECT * FROM stock_imports WHERE id = ?').get(id);
+  if (!existing) {
+    return res.status(404).json({ error: 'Không tìm thấy phiếu nhập.' });
+  }
+  db.exec('BEGIN');
+  try {
+    db.prepare('UPDATE products SET stock = MAX(0, stock - ?) WHERE id = ?').run(existing.quantity, existing.product_id);
+    db.prepare('DELETE FROM stock_imports WHERE id = ?').run(id);
+    db.exec('COMMIT');
+  } catch (err) {
+    db.exec('ROLLBACK');
+    return res.status(500).json({ error: err.message });
+  }
+  res.json({ ok: true });
 });
 
 // Admin settings & test email

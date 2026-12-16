@@ -18,6 +18,7 @@ db.exec(`
 
   CREATE TABLE IF NOT EXISTS products (
     id TEXT PRIMARY KEY,
+    sku TEXT NOT NULL DEFAULT '',
     name TEXT NOT NULL,
     brand TEXT NOT NULL,
     iso INTEGER NOT NULL,
@@ -31,6 +32,21 @@ db.exec(`
     is_active INTEGER NOT NULL DEFAULT 1,
     sort_order INTEGER NOT NULL DEFAULT 0,
     created_at TEXT NOT NULL
+  );
+
+  CREATE TABLE IF NOT EXISTS stock_imports (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    import_code TEXT NOT NULL UNIQUE,
+    import_date TEXT NOT NULL,
+    product_id TEXT NOT NULL,
+    product_sku TEXT NOT NULL,
+    product_name TEXT NOT NULL,
+    quantity INTEGER NOT NULL,
+    unit_cost INTEGER NOT NULL DEFAULT 0,
+    total_cost INTEGER NOT NULL DEFAULT 0,
+    note TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL,
+    FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE
   );
 
   CREATE TABLE IF NOT EXISTS users (
@@ -124,6 +140,16 @@ for (const col of ['city', 'district', 'ward']) {
   if (!userCols.includes(col)) {
     db.exec(`ALTER TABLE users ADD COLUMN ${col} TEXT NOT NULL DEFAULT ''`);
   }
+}
+
+// Safe migration for existing databases missing sku on products and source on orders
+const productCols = db.prepare('PRAGMA table_info(products)').all().map((c) => c.name);
+if (!productCols.includes('sku')) {
+  db.exec(`ALTER TABLE products ADD COLUMN sku TEXT NOT NULL DEFAULT ''`);
+}
+const orderCols = db.prepare('PRAGMA table_info(orders)').all().map((c) => c.name);
+if (!orderCols.includes('order_source')) {
+  db.exec(`ALTER TABLE orders ADD COLUMN order_source TEXT NOT NULL DEFAULT 'Website'`);
 }
 
 // Safe migration for existing databases missing media columns on chat_messages
@@ -417,6 +443,27 @@ function seedInitialData() {
   }
   db.prepare(`UPDATE products SET price = 265000 WHERE id = 'fuji-c200' AND price = 260000`).run();
   db.prepare(`UPDATE products SET price = 285000 WHERE id = 'fuji-c400' AND price = 275000`).run();
+
+  // Ensure every product has its own unique SKU code
+  const productsWithoutSku = db.prepare(`
+    SELECT id FROM products WHERE sku IS NULL OR TRIM(sku) = '' ORDER BY sort_order ASC, created_at ASC
+  `).all();
+  if (productsWithoutSku.length > 0) {
+    const existingSkus = new Set(
+      db.prepare(`SELECT sku FROM products WHERE TRIM(sku) <> ''`).all().map((r) => r.sku.toUpperCase())
+    );
+    let nextNum = 1;
+    const setSkuStmt = db.prepare('UPDATE products SET sku = ? WHERE id = ?');
+    for (const row of productsWithoutSku) {
+      let candidate = '';
+      do {
+        candidate = `SBF-${String(nextNum).padStart(3, '0')}`;
+        nextNum += 1;
+      } while (existingSkus.has(candidate));
+      existingSkus.add(candidate);
+      setSkuStmt.run(candidate, row.id);
+    }
+  }
 
   const defaultSettings = {
     store_name: 'SHIN BÁN FILM',

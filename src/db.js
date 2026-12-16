@@ -325,7 +325,7 @@ function seedInitialData() {
       11,
     ],
     [
-      'instax-mini-pink',
+      'instax-mini-pink-lemonade',
       'Instax Mini Pink Lemonade',
       'instax',
       800,
@@ -339,7 +339,7 @@ function seedInitialData() {
       12,
     ],
     [
-      'instax-mini-lavender',
+      'instax-mini-soft-lavender',
       'Instax Mini Soft Lavender',
       'instax',
       800,
@@ -367,7 +367,7 @@ function seedInitialData() {
       14,
     ],
     [
-      'instax-mini-mermaid',
+      'instax-mini-mermaid-tail',
       'Instax Mini Mermaid Tail',
       'instax',
       800,
@@ -423,6 +423,40 @@ function seedInitialData() {
       18,
     ],
   ];
+
+  // Migrate legacy shortened Instax IDs to match storefront IDs while preserving stock & SKUs
+  const LEGACY_ID_MAP = [
+    ['instax-mini-pink', 'instax-mini-pink-lemonade'],
+    ['instax-mini-lavender', 'instax-mini-soft-lavender'],
+    ['instax-mini-mermaid', 'instax-mini-mermaid-tail'],
+  ];
+  for (const [oldId, newId] of LEGACY_ID_MAP) {
+    const oldRow = db.prepare('SELECT * FROM products WHERE id = ?').get(oldId);
+    if (!oldRow) continue;
+    const newRow = db.prepare('SELECT * FROM products WHERE id = ?').get(newId);
+    db.exec('BEGIN');
+    try {
+      if (!newRow) {
+        db.prepare(`
+          INSERT INTO products (
+            id, sku, name, brand, iso, exposures, format, price, stock,
+            description, bg_class, image_url, is_active, sort_order, created_at
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        `).run(
+          newId, oldRow.sku, oldRow.name, oldRow.brand, oldRow.iso, oldRow.exposures,
+          oldRow.format, oldRow.price, oldRow.stock, oldRow.description, oldRow.bg_class,
+          oldRow.image_url, oldRow.is_active, oldRow.sort_order, oldRow.created_at
+        );
+      }
+      db.prepare('UPDATE order_items SET product_id = ? WHERE product_id = ?').run(newId, oldId);
+      db.prepare('UPDATE stock_imports SET product_id = ? WHERE product_id = ?').run(newId, oldId);
+      db.prepare('DELETE FROM products WHERE id = ?').run(oldId);
+      db.exec('COMMIT');
+    } catch (err) {
+      db.exec('ROLLBACK');
+      throw err;
+    }
+  }
 
   const insertOrSyncSeed = db.prepare(`
     INSERT INTO products (

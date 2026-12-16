@@ -964,7 +964,8 @@
       if (!res.ok) return false;
       const data = await res.json();
       if (!data || !Array.isArray(data.products)) return false;
-      const map = { ...DEFAULT_STOCK };
+      const map = {};
+      Object.keys(DEFAULT_STOCK).forEach((k) => { map[k] = 0; });
       data.products.forEach((p) => {
         if (!p || !p.slug) return;
         const active = p.is_active !== false && p.is_active !== 0;

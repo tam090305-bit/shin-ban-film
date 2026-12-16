@@ -25,31 +25,36 @@
         <div class="rounded-xl bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-lg">
           <form id="settings-form" class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
             <label class="flex flex-col gap-1">
-              <span class="font-label text-label-sm">Gmail nhận thông báo đơn hàng</span>
-              <input name="notify_email" type="email" required class="px-gutter-md py-2.5 rounded-md bg-light-surface border border-light-outline-variant">
+              <span class="font-label text-label-sm">Gmail</span>
+              <input name="notify_email" type="email" required placeholder="tam090305@gmail.com" class="px-gutter-md py-2.5 rounded-md bg-light-surface border border-light-outline-variant">
             </label>
             <label class="flex flex-col gap-1">
-              <span class="font-label text-label-sm">Tên cửa hàng</span>
-              <input name="store_name" type="text" required class="px-gutter-md py-2.5 rounded-md bg-light-surface border border-light-outline-variant">
+              <span class="font-label text-label-sm">Ngân hàng</span>
+              <input name="bank_id" type="text" list="bank-suggestions" placeholder="VD: MB, VietinBank, VCB..." class="px-gutter-md py-2.5 rounded-md bg-light-surface border border-light-outline-variant">
+              <datalist id="bank-suggestions">
+                <option value="MB">MB Bank</option>
+                <option value="ICB">VietinBank</option>
+                <option value="VCB">Vietcombank</option>
+                <option value="TCB">Techcombank</option>
+                <option value="ACB">ACB</option>
+                <option value="BIDV">BIDV</option>
+                <option value="VPB">VPBank</option>
+                <option value="TPB">TPBank</option>
+                <option value="STB">Sacombank</option>
+                <option value="VBA">Agribank</option>
+                <option value="VIB">VIB</option>
+                <option value="MSB">MSB</option>
+                <option value="HDB">HDBank</option>
+                <option value="OCB">OCB</option>
+                <option value="SHB">SHB</option>
+              </datalist>
             </label>
             <label class="flex flex-col gap-1">
-              <span class="font-label text-label-sm">Phí giao hàng mặc định (VNĐ)</span>
-              <input name="shipping_fee" type="number" required class="px-gutter-md py-2.5 rounded-md bg-light-surface border border-light-outline-variant">
-            </label>
-            <label class="flex flex-col gap-1">
-              <span class="font-label text-label-sm">Đơn tối thiểu được miễn phí ship (VNĐ)</span>
-              <input name="free_ship_min" type="number" required class="px-gutter-md py-2.5 rounded-md bg-light-surface border border-light-outline-variant">
-            </label>
-            <label class="flex flex-col gap-1">
-              <span class="font-label text-label-sm">Mã ngân hàng VietQR (VD: MB, VCB, TCB, ACB)</span>
-              <input name="bank_id" type="text" class="px-gutter-md py-2.5 rounded-md bg-light-surface border border-light-outline-variant">
-            </label>
-            <label class="flex flex-col gap-1">
-              <span class="font-label text-label-sm">Số tài khoản nhận tiền</span>
+              <span class="font-label text-label-sm">Số tài khoản</span>
               <input name="bank_account_no" type="text" placeholder="VD: 0932511086" class="px-gutter-md py-2.5 rounded-md bg-light-surface border border-light-outline-variant">
             </label>
-            <label class="flex flex-col gap-1 md:col-span-2">
-              <span class="font-label text-label-sm">Tên chủ tài khoản (không dấu)</span>
+            <label class="flex flex-col gap-1">
+              <span class="font-label text-label-sm">Tên tài khoản</span>
               <input name="bank_account_name" type="text" placeholder="NGUYEN THANH TAM" class="px-gutter-md py-2.5 rounded-md bg-light-surface border border-light-outline-variant">
             </label>
 

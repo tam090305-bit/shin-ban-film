@@ -188,14 +188,25 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <section class="flex flex-col gap-gutter-lg">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
             <div class="flex items-center gap-gutter-md">
-              <div class="w-16 h-16 rounded-full overflow-hidden bg-light-surface-container-lowest border-2 border-light-outline-variant shrink-0">
-                <img src="images/logo_shin.jpg" alt="Avatar thành viên" class="w-full h-full object-cover">
+              <div class="relative shrink-0">
+                <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full overflow-hidden bg-light-surface-container border-2 border-light-outline-variant flex items-center justify-center">
+                  <span id="profile-avatar-placeholder" class="material-symbols-outlined text-display-lg-mobile text-light-outline" aria-hidden="true">person</span>
+                  <img id="profile-avatar-img" src="" alt="Ảnh đại diện" hidden class="w-full h-full object-cover">
+                </div>
+                <input id="profile-avatar-file" type="file" accept="image/*" hidden>
+                <button id="upload-avatar-btn" type="button" title="Tải ảnh đại diện lên" aria-label="Tải ảnh đại diện lên" class="absolute -bottom-1 -right-1 w-8 h-8 rounded-full bg-light-primary text-light-on-primary border-2 border-light-surface-container-lowest shadow flex items-center justify-center hover:opacity-90">
+                  <span class="material-symbols-outlined text-body-md" aria-hidden="true">photo_camera</span>
+                </button>
               </div>
               <div>
                 <h1 id="profile-greeting" class="font-display text-headline-lg-mobile md:text-headline-lg text-light-on-surface leading-tight">
                   Tài khoản của bạn
                 </h1>
                 <p id="profile-sub-email" class="font-body text-body-md text-light-on-surface-variant"></p>
+                <div class="flex flex-wrap items-center gap-2 mt-1.5">
+                  <button id="upload-avatar-text-btn" type="button" class="text-xs font-label text-light-primary hover:underline">Tải ảnh đại diện</button>
+                  <button id="remove-avatar-btn" type="button" hidden class="text-xs font-label text-light-on-surface-variant hover:text-light-error">• Xóa ảnh</button>
+                </div>
               </div>
             </div>
 
@@ -458,6 +469,21 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         document.getElementById('profile-greeting').textContent = 'Xin chào, ' + user.name;
         document.getElementById('profile-sub-email').textContent = [user.email, user.phone].filter(Boolean).join(' • ') || 'Thành viên nhà Shin';
 
+        const avatarImg = document.getElementById('profile-avatar-img');
+        const avatarPlaceholder = document.getElementById('profile-avatar-placeholder');
+        const removeAvatarBtn = document.getElementById('remove-avatar-btn');
+        if (user.avatar_url) {
+          avatarImg.src = user.avatar_url;
+          avatarImg.hidden = false;
+          avatarPlaceholder.hidden = true;
+          if (removeAvatarBtn) removeAvatarBtn.hidden = false;
+        } else {
+          avatarImg.hidden = true;
+          avatarImg.src = '';
+          avatarPlaceholder.hidden = false;
+          if (removeAvatarBtn) removeAvatarBtn.hidden = true;
+        }
+
         document.getElementById('prof-name').value = user.name || '';
         document.getElementById('prof-phone').value = user.phone || '';
         document.getElementById('prof-email').value = user.email || '';
@@ -707,6 +733,93 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
       syncCartBadge();
       renderProfile();
+
+      // Avatar upload & removal
+      const avatarFileInput = document.getElementById('profile-avatar-file');
+      function openAvatarPicker() { avatarFileInput.click(); }
+      document.getElementById('upload-avatar-btn').addEventListener('click', openAvatarPicker);
+      document.getElementById('upload-avatar-text-btn').addEventListener('click', openAvatarPicker);
+
+      function updateLocalAvatar(nextUrl) {
+        try {
+          const cur = readUser();
+          if (cur) {
+            cur.avatar_url = nextUrl;
+            localStorage.setItem(STORAGE_USER_KEY, JSON.stringify(cur));
+          }
+          const accounts = JSON.parse(localStorage.getItem(STORAGE_ACCOUNTS_KEY) || '[]');
+          if (cur && Array.isArray(accounts)) {
+            const nextAccounts = accounts.map((acc) => {
+              const sameEmail = cur.email && acc.email && acc.email.toLowerCase() === cur.email.toLowerCase();
+              const samePhone = cur.phone && acc.phone && acc.phone === cur.phone;
+              return (sameEmail || samePhone) ? { ...acc, avatar_url: nextUrl } : acc;
+            });
+            localStorage.setItem(STORAGE_ACCOUNTS_KEY, JSON.stringify(nextAccounts));
+          }
+        } catch {
+          // Ignore storage errors
+        }
+        renderProfile();
+      }
+
+      avatarFileInput.addEventListener('change', async (e) => {
+        const file = e.target.files && e.target.files[0];
+        avatarFileInput.value = '';
+        if (!file) return;
+        if (file.size > 8 * 1024 * 1024) {
+          alert('Ảnh đại diện tối đa 8 MB.');
+          return;
+        }
+        const cur = readUser() || {};
+        try {
+          const dataBase64 = await new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(String(reader.result || ''));
+            reader.onerror = () => reject(new Error('Không đọc được tệp ảnh.'));
+            reader.readAsDataURL(file);
+          });
+          const res = await fetch('/api/profile/avatar', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              fileName: file.name,
+              mimeType: file.type,
+              dataBase64,
+              email: cur.email || '',
+              phone: cur.phone || '',
+            }),
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || !data.ok) throw new Error(data.error || 'Tải ảnh lên thất bại.');
+          updateLocalAvatar(data.avatar_url);
+        } catch (err) {
+          alert(err.message || 'Không thể tải ảnh đại diện lên.');
+        }
+      });
+
+      document.getElementById('remove-avatar-btn').addEventListener('click', async () => {
+        const cur = readUser() || {};
+        try {
+          await fetch('/api/profile/avatar', {
+            method: 'DELETE',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email: cur.email || '', phone: cur.phone || '' }),
+          });
+        } catch {}
+        updateLocalAvatar('');
+      });
+
+      fetch('/api/auth/me', { cache: 'no-store' })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d) => {
+          if (d && d.user && d.user.role === 'customer') {
+            const cur = readUser() || {};
+            const merged = { ...cur, ...d.user };
+            localStorage.setItem(STORAGE_USER_KEY, JSON.stringify(merged));
+            renderProfile();
+          }
+        })
+        .catch(() => {});
     })();
   </script>
 </body>

@@ -58,6 +58,7 @@ db.exec(`
     district TEXT NOT NULL DEFAULT '',
     ward TEXT NOT NULL DEFAULT '',
     address TEXT NOT NULL DEFAULT '',
+    avatar_url TEXT NOT NULL DEFAULT '',
     password_hash TEXT NOT NULL,
     role TEXT NOT NULL DEFAULT 'customer',
     created_at TEXT NOT NULL
@@ -136,7 +137,7 @@ db.exec(`
 
 // Safe migration for existing databases missing city/district/ward on users
 const userCols = db.prepare('PRAGMA table_info(users)').all().map((c) => c.name);
-for (const col of ['city', 'district', 'ward']) {
+for (const col of ['city', 'district', 'ward', 'avatar_url']) {
   if (!userCols.includes(col)) {
     db.exec(`ALTER TABLE users ADD COLUMN ${col} TEXT NOT NULL DEFAULT ''`);
   }

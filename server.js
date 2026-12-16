@@ -36,6 +36,10 @@ const productUploadsDir = path.join(dataDir, 'product-uploads');
 if (!fs.existsSync(productUploadsDir)) {
   fs.mkdirSync(productUploadsDir, { recursive: true });
 }
+const avatarUploadsDir = path.join(dataDir, 'avatar-uploads');
+if (!fs.existsSync(avatarUploadsDir)) {
+  fs.mkdirSync(avatarUploadsDir, { recursive: true });
+}
 
 // Clean URL routes without .html suffix for all HTML pages in public/
 app.use((req, res, next) => {
@@ -489,7 +493,7 @@ app.get('/api/auth/me', (req, res) => {
       },
     });
   }
-  const user = db.prepare('SELECT id, name, email, phone, city, district, ward, address, role, created_at FROM users WHERE id = ?').get(req.session.userId);
+  const user = db.prepare('SELECT id, name, email, phone, city, district, ward, address, avatar_url, role, created_at FROM users WHERE id = ?').get(req.session.userId);
   res.json({ user: user || null });
 });
 
@@ -527,7 +531,7 @@ app.post('/api/auth/register', (req, res) => {
   `).run(cleanName, cleanEmail, cleanPhone, String(city).trim(), String(district).trim(), String(ward).trim(), String(address).trim(), passwordHash, now);
   const userId = Number(info.lastInsertRowid);
 
-  const user = db.prepare('SELECT id, name, email, phone, city, district, ward, address, role FROM users WHERE id = ?').get(userId);
+  const user = db.prepare('SELECT id, name, email, phone, city, district, ward, address, avatar_url, role FROM users WHERE id = ?').get(userId);
   setSessionCookie(res, { userId: user.id, role: 'customer', name: user.name, email: user.email });
   res.status(200).json({ ok: true, user });
 });
@@ -559,6 +563,7 @@ app.post('/api/auth/login', (req, res) => {
       district: user.district,
       ward: user.ward,
       address: user.address,
+      avatar_url: user.avatar_url || '',
       role: user.role,
     },
   });
@@ -608,8 +613,94 @@ app.put('/api/profile', (req, res) => {
     userId = Number(info.lastInsertRowid);
   }
 
-  const user = db.prepare('SELECT id, name, email, phone, city, district, ward, address FROM users WHERE id = ?').get(userId);
+  const user = db.prepare('SELECT id, name, email, phone, city, district, ward, address, avatar_url FROM users WHERE id = ?').get(userId);
   res.json({ ok: true, user });
+});
+
+app.post('/api/profile/avatar', express.json({ limit: '12mb' }), (req, res) => {
+  try {
+    const body = req.body || {};
+    const origName = String(body.fileName || 'avatar.jpg').trim().slice(0, 140);
+    const mimeRaw = String(body.mimeType || 'image/jpeg').split(';')[0].trim().toLowerCase();
+    let base64Str = String(body.dataBase64 || '').trim();
+    const commaIdx = base64Str.indexOf(',');
+    if (commaIdx !== -1 && base64Str.slice(0, commaIdx).includes(';base64')) {
+      base64Str = base64Str.slice(commaIdx + 1);
+    }
+    if (!base64Str) {
+      return res.status(400).json({ ok: false, error: 'Chưa có dữ liệu ảnh đại diện.' });
+    }
+    const buf = Buffer.from(base64Str, 'base64');
+    if (!buf.length) {
+      return res.status(400).json({ ok: false, error: 'Không đọc được tệp ảnh.' });
+    }
+    if (buf.length > 8 * 1024 * 1024) {
+      return res.status(400).json({ ok: false, error: 'Ảnh đại diện tối đa 8 MB.' });
+    }
+    let ext = path.extname(origName).toLowerCase().replace(/[^a-z0-9.]/g, '');
+    if (!IMAGE_EXT_SET.has(ext) && MIME_TO_EXT[mimeRaw] && IMAGE_EXT_SET.has(MIME_TO_EXT[mimeRaw])) {
+      ext = MIME_TO_EXT[mimeRaw];
+    }
+    if (!IMAGE_EXT_SET.has(ext)) {
+      return res.status(400).json({ ok: false, error: 'Chỉ hỗ trợ ảnh JPG, PNG, WEBP hoặc GIF.' });
+    }
+
+    const emailVal = String(body.email || '').trim().toLowerCase();
+    const phoneVal = normalizePhone(body.phone || '');
+    let userRow = null;
+    if (req.session && req.session.userId) {
+      userRow = db.prepare('SELECT id FROM users WHERE id = ?').get(req.session.userId);
+    }
+    if (!userRow && (emailVal || phoneVal)) {
+      userRow = db.prepare("SELECT id FROM users WHERE (email <> '' AND LOWER(email) = ?) OR (phone <> '' AND phone = ?)").get(emailVal, phoneVal);
+    }
+    if (!userRow) {
+      return res.status(401).json({ ok: false, error: 'Vui lòng đăng nhập để đổi ảnh đại diện.' });
+    }
+
+    const storedName = `avatar-${userRow.id}-${Date.now()}-${crypto.randomBytes(3).toString('hex')}${ext}`;
+    fs.writeFileSync(path.join(avatarUploadsDir, storedName), buf);
+    const avatarUrl = `/api/avatar-uploads/${storedName}`;
+    db.prepare('UPDATE users SET avatar_url = ? WHERE id = ?').run(avatarUrl, userRow.id);
+    res.status(201).json({ ok: true, avatar_url: avatarUrl });
+  } catch (err) {
+    console.error('[AVATAR UPLOAD]', err);
+    res.status(500).json({ ok: false, error: 'Không thể tải ảnh đại diện lên.' });
+  }
+});
+
+app.delete('/api/profile/avatar', (req, res) => {
+  const body = req.body || {};
+  const emailVal = String(body.email || '').trim().toLowerCase();
+  const phoneVal = normalizePhone(body.phone || '');
+  let userRow = null;
+  if (req.session && req.session.userId) {
+    userRow = db.prepare('SELECT id FROM users WHERE id = ?').get(req.session.userId);
+  }
+  if (!userRow && (emailVal || phoneVal)) {
+    userRow = db.prepare("SELECT id FROM users WHERE (email <> '' AND LOWER(email) = ?) OR (phone <> '' AND phone = ?)").get(emailVal, phoneVal);
+  }
+  if (!userRow) {
+    return res.status(401).json({ ok: false, error: 'Vui lòng đăng nhập.' });
+  }
+  db.prepare("UPDATE users SET avatar_url = '' WHERE id = ?").run(userRow.id);
+  res.json({ ok: true, avatar_url: '' });
+});
+
+app.get('/api/avatar-uploads/:filename', (req, res) => {
+  const filename = String(req.params.filename || '').trim();
+  if (!/^[A-Za-z0-9._-]+$/.test(filename)) {
+    return res.status(400).send('Invalid filename');
+  }
+  const fullPath = path.join(avatarUploadsDir, filename);
+  if (!fs.existsSync(fullPath) || !fs.statSync(fullPath).isFile()) {
+    return res.status(404).send('Not found');
+  }
+  const ext = path.extname(filename).toLowerCase();
+  const mime = EXT_TO_MIME[ext] || 'image/jpeg';
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Content-Type', mime);
+  res.sendFile(fullPath);
 });
 
 app.post('/api/auth/logout', (_req, res) => {

@@ -157,16 +157,6 @@
                 <p class="font-label text-label-sm text-light-on-surface-variant">Chỉnh sửa thông tin, giá bán và tồn kho sản phẩm</p>
               </div>
             </div>
-            <div class="flex items-center gap-2">
-              <a id="edit-quick-import-link" href="/admin-imports.html" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full border border-light-outline-variant bg-light-surface-container-lowest hover:bg-card-cream font-label text-label-sm">
-                <span class="material-symbols-outlined text-body-md" aria-hidden="true">local_shipping</span>
-                <span>Nhập hàng cho SP này</span>
-              </a>
-              <button type="submit" form="edit-product-form" class="inline-flex items-center gap-1.5 px-6 py-2.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:opacity-90 shadow-sm">
-                <span class="material-symbols-outlined text-title-md" aria-hidden="true">save</span>
-                <span>Lưu thay đổi</span>
-              </button>
-            </div>
           </div>
 
           <form id="edit-product-form" class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
@@ -251,6 +241,16 @@
                   <span>Đang mở bán trên website</span>
                 </label>
               </div>
+            </div>
+
+            <div class="lg:col-span-12 flex items-center justify-end gap-3 pt-4 border-t border-light-outline-variant">
+              <button id="edit-cancel-btn" type="button" class="px-5 py-2.5 rounded-full border border-light-outline-variant bg-light-surface-container-lowest hover:bg-light-primary-container font-label text-label-lg">
+                Hủy
+              </button>
+              <button type="submit" class="inline-flex items-center gap-1.5 px-6 py-2.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:opacity-90 shadow-sm">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">save</span>
+                <span>Lưu thay đổi</span>
+              </button>
             </div>
           </form>
         </div>
@@ -392,7 +392,6 @@
         document.getElementById('edit-is-active').checked = Boolean(p.is_active);
         document.getElementById('edit-img-preview').src = p.image_url || '/images/kodak_gold_200.jpg';
         document.getElementById('edit-upload-status').hidden = true;
-        document.getElementById('edit-quick-import-link').href = `/admin-imports.html?sku=${encodeURIComponent(p.sku || p.id)}`;
 
         document.getElementById('products-list-view').hidden = true;
         document.getElementById('product-edit-view').hidden = false;
@@ -471,6 +470,7 @@
       }
 
       document.getElementById('edit-back-btn').addEventListener('click', closeEditView);
+      document.getElementById('edit-cancel-btn').addEventListener('click', closeEditView);
 
       document.getElementById('edit-upload-img-btn').addEventListener('click', () => {
         document.getElementById('edit-image-file').click();

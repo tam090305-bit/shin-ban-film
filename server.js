@@ -101,6 +101,22 @@ app.get('/api/health', (_req, res) => {
   res.json({ ok: true, time: new Date().toISOString() });
 });
 
+// Dynamic sitemap.xml for Google Search Console
+app.get('/sitemap.xml', (req, res) => {
+  const baseUrl = `${req.protocol}://${req.get('host')}`;
+  const staticPages = ['', '/products.html', '/news.html', '/contact.html', '/consult.html'];
+  const detailPages = fs.readdirSync(path.join(__dirname, 'public'))
+    .filter((f) => f.startsWith('detail-') && f.endsWith('.html'))
+    .map((f) => `/${f}`);
+  const urls = [...staticPages, ...detailPages]
+    .map((p) => `<url><loc>${baseUrl}${p}</loc></url>`)
+    .join('');
+
+  res.type('application/xml').send(
+    `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls}</urlset>`
+  );
+});
+
 // Public store config
 app.get('/api/store-info', (_req, res) => {
   const settings = getSettings();

@@ -1,0 +1,15 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /admin.html
+Disallow: /admin-orders
+Disallow: /admin-orders.html
+Disallow: /admin-products
+Disallow: /admin-products.html
+Disallow: /admin-settings
+Disallow: /admin-settings.html
+Disallow: /api/
+Disallow: /checkout
+Disallow: /qr
+Disallow: /success
+Disallow: /profile

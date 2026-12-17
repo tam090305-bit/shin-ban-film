@@ -481,6 +481,12 @@
       #shin-mobile-nav {
         display: none;
       }
+      #open-cart-btn,
+      #cart-drawer,
+      .add-to-cart-btn,
+      .buy-now-btn {
+        display: none !important;
+      }
       @media (max-width: 1023px) {
         #shin-mobile-nav {
           display: flex;
@@ -651,11 +657,13 @@
     if (headerActions) {
       const favBtn = document.getElementById('open-fav-btn');
       const cartBtn = headerActions.querySelector('#open-cart-btn, a[href="checkout.html"]');
+      if (cartBtn) cartBtn.remove();
       if (favBtn && favBtn.parentElement === headerActions) headerActions.appendChild(favBtn);
-      if (cartBtn && cartBtn.parentElement === headerActions) headerActions.appendChild(cartBtn);
       if (loginBtn && loginBtn.parentElement === headerActions) headerActions.appendChild(loginBtn);
       if (logoutBtn && logoutBtn.parentElement === headerActions) headerActions.appendChild(logoutBtn);
     }
+    const existingCartDrawer = document.getElementById('cart-drawer');
+    if (existingCartDrawer) existingCartDrawer.hidden = true;
 
     if (!document.getElementById('fav-drawer')) {
       const dialog = document.createElement('dialog');
@@ -676,7 +684,7 @@
           <div id="fav-items-container" class="flex-1 overflow-y-auto py-gutter-md flex flex-col gap-gutter-md"></div>
           <footer class="pt-gutter-md border-t border-light-outline-variant flex items-center justify-between gap-gutter-sm">
             <a href="products.html" class="flex-1 inline-flex items-center justify-center px-gutter-md py-2.5 rounded-full bg-light-surface text-light-on-surface border border-light-outline-variant font-label text-label-lg hover:bg-light-primary-container">Xem tất cả film</a>
-            <a href="checkout.html" class="flex-1 inline-flex items-center justify-center px-gutter-md py-2.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:opacity-90">Thanh toán</a>
+            <a href="contact.html" class="flex-1 inline-flex items-center justify-center px-gutter-md py-2.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:opacity-90">Liên hệ tư vấn</a>
           </footer>
         </div>
       `;
@@ -693,17 +701,6 @@
         const removeBtn = e.target.closest('[data-fav-remove]');
         if (removeBtn) {
           toggleFavorite(removeBtn.dataset.favRemove, null);
-          return;
-        }
-        const addBtn = e.target.closest('[data-fav-add-cart]');
-        if (addBtn) {
-          if (!requireAuth()) return;
-          const item = CATALOG[addBtn.dataset.favAddCart];
-          if (!item) return;
-          if (!addToCartFromFav(item)) return;
-          const orig = addBtn.textContent;
-          addBtn.textContent = 'Đã thêm!';
-          setTimeout(() => { addBtn.textContent = orig; }, 1000);
         }
       });
     } else {
@@ -752,7 +749,7 @@
         </div>
         <div class="flex items-center gap-gutter-xs">
           <a href="${item.detailPage}" class="flex-1 inline-flex items-center justify-center py-2 rounded-full bg-light-surface-container-lowest border border-light-outline-variant font-label text-label-sm text-light-on-surface hover:bg-light-primary-container">Xem chi tiết</a>
-          <button type="button" data-fav-add-cart="${item.id}" ${outOfStock ? 'disabled' : ''} class="flex-1 inline-flex items-center justify-center py-2 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm ${outOfStock ? 'opacity-50 cursor-not-allowed' : 'hover:opacity-90'}">${outOfStock ? 'Hết hàng' : 'Thêm vào giỏ'}</button>
+          <a href="contact.html" class="flex-1 inline-flex items-center justify-center py-2 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm hover:opacity-90">Liên hệ</a>
         </div>
       `;
       favListContainer.appendChild(row);

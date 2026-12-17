@@ -179,11 +179,6 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <button id="nav-logout-btn" type="button" hidden aria-label="Đăng xuất" title="Đăng xuất" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-container-lowest text-light-on-surface-variant border border-light-outline-variant shrink-0 hover:bg-light-primary-container hover:text-light-primary transition-colors duration-state-change ease-state-change">
             <span class="material-symbols-outlined text-body-md sm:text-title-md" aria-hidden="true">logout</span>
           </button>
-          <button id="open-cart-btn" type="button" class="inline-flex items-center justify-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-full bg-light-primary text-light-on-primary border-2 border-light-primary font-label text-label-sm sm:text-label-lg whitespace-nowrap shrink-0 hover:opacity-90 active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary transition-transform duration-state-change ease-state-change">
-            <span class="material-symbols-outlined text-body-md sm:text-title-md shrink-0" aria-hidden="true">shopping_bag</span>
-            <span>Giỏ hàng</span>
-            <span id="cart-count-badge" class="inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full bg-light-surface-container-lowest text-light-primary font-label text-label-sm tabular-nums shrink-0">0</span>
-          </button>
         </div>
       </div>
     </header>
@@ -727,6 +722,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       function formatVND(n) { return (n * 1000).toLocaleString('vi-VN') + ' đ'; }
 
       function renderCart() {
+        if (!cartBadge || !cartTotalEl || !checkoutBtn || !cartContainer) return;
         let totalQty = 0;
         let totalPrice = 0;
         cart.forEach((item) => {
@@ -808,23 +804,31 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         }
       });
 
-      openCartBtn.addEventListener('click', () => {
-        cartContainer.hidden = false;
-        cartFooter.hidden = false;
-        renderCart();
-        drawer.showModal();
-      });
+      if (openCartBtn && drawer) {
+        openCartBtn.addEventListener('click', () => {
+          cartContainer.hidden = false;
+          cartFooter.hidden = false;
+          renderCart();
+          drawer.showModal();
+        });
+      }
 
-      closeCartBtn.addEventListener('click', () => drawer.close());
-      drawer.addEventListener('click', (e) => {
-        if (e.target === drawer) drawer.close();
-      });
+      if (closeCartBtn && drawer) {
+        closeCartBtn.addEventListener('click', () => drawer.close());
+      }
+      if (drawer) {
+        drawer.addEventListener('click', (e) => {
+          if (e.target === drawer) drawer.close();
+        });
+      }
 
-      checkoutBtn.addEventListener('click', () => {
-        if (window.ShinAuth && !window.ShinAuth.requireAuth('checkout.html')) return;
-        saveCart();
-        window.location.href = 'checkout.html';
-      });
+      if (checkoutBtn) {
+        checkoutBtn.addEventListener('click', () => {
+          if (window.ShinAuth && !window.ShinAuth.requireAuth('checkout.html')) return;
+          saveCart();
+          window.location.href = 'checkout.html';
+        });
+      }
 
       // Filter chips + unified pagination (4 items per page, Instax last)
       const PAGE_SIZE = 4;

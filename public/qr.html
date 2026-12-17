@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Thanh Toán QR — Shin Bán Film</title>
+  <title>Giới Thiệu Sản Phẩm — Shin Bán Film</title>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <script id="tailwind-config">
 /** @type {import('tailwindcss').Config} */
@@ -157,193 +157,48 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </div>
         </a>
 
-        <a href="checkout.html" class="inline-flex items-center gap-1.5 font-label text-label-lg text-light-on-surface-variant hover:text-light-primary whitespace-nowrap transition-colors">
-          <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
-          <span>Quay lại đơn hàng</span>
-        </a>
+        <a href="contact.html" class="inline-flex items-center gap-1.5 font-label text-label-lg text-light-on-surface hover:text-light-primary"><span>Liên hệ</span></a>
       </div>
     </header>
 
-    <main class="flex-1 max-w-5xl w-full mx-auto px-page-margin py-gutter-xl flex items-center justify-center">
-      <div class="w-full rounded-xl bg-light-surface-container-lowest border border-light-outline-variant shadow-sm p-gutter-lg md:p-gutter-xl grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
-
-        <!-- Left: QR Code Frame -->
-        <div class="lg:col-span-5 flex flex-col items-center gap-gutter-md p-gutter-lg rounded-lg bg-card-blush border border-light-outline-variant text-center">
-          <span class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-lowest font-label text-label-sm text-light-primary">
-            <span class="material-symbols-outlined text-body-md" aria-hidden="true">qr_code_2</span>
-            <span>VIETQR • NAPAS 24/7</span>
-          </span>
-
-          <div class="p-gutter-md rounded-lg bg-light-surface-container-lowest border border-light-outline-variant shadow-sm cursor-pointer hover:shadow-md transition-shadow focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary" id="qr-box" role="button" tabindex="0" title="Nhấn nếu bạn muốn chuyển sang trang thành công ngay">
-            <img id="qr-image" src="images/vietqr_shin.jpg" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src='images/vietqr_shin.jpg';}" alt="Mã QR VietQR MB Bank NGUYEN THANH TAM 0932511086" class="w-56 h-56 object-contain bg-white rounded-md">
-          </div>
+        <main class="flex-1 max-w-3xl w-full mx-auto px-page-margin py-gutter-xl flex items-center justify-center">
+      <section class="w-full p-gutter-lg md:p-gutter-xl rounded-xl bg-light-surface-container-lowest border border-light-outline-variant shadow-sm text-center flex flex-col items-center gap-gutter-md">
+        <div class="w-16 h-16 rounded-full bg-card-blush border border-light-outline-variant flex items-center justify-center text-light-primary">
+          <span class="material-symbols-outlined text-display-lg-mobile" aria-hidden="true">photo_camera</span>
         </div>
-
-        <!-- Right: Bank Info -->
-        <div class="lg:col-span-7 flex flex-col gap-gutter-md">
-          <div class="flex flex-col gap-gutter-xs">
-            <h1 class="font-headline text-headline-lg-mobile md:text-headline-lg text-light-on-surface">
-              Quét mã để thanh toán
-            </h1>
-            <p class="font-body text-body-md text-light-on-surface-variant">
-              Mở ứng dụng ngân hàng bất kỳ và quét mã QR bên cạnh — hệ thống đã điền sẵn <strong>đúng số tiền</strong> và <strong>nội dung chuyển khoản</strong>.
-            </p>
-          </div>
-
-          <div class="flex flex-col gap-gutter-sm p-gutter-lg rounded-lg bg-light-surface border border-light-outline-variant">
-            <div class="flex items-center justify-between gap-gutter-sm pb-gutter-sm border-b border-light-outline-variant">
-              <span class="font-body text-body-md text-light-on-surface-variant">Ngân hàng</span>
-              <span id="qr-bank-name" class="font-title text-title-md text-light-on-surface">MB Bank (Quân Đội)</span>
-            </div>
-            <div class="flex items-center justify-between gap-gutter-sm pb-gutter-sm border-b border-light-outline-variant">
-              <span class="font-body text-body-md text-light-on-surface-variant">Tên tài khoản</span>
-              <span id="qr-account-name" class="font-title text-title-md text-light-on-surface">NGUYEN THANH TAM</span>
-            </div>
-            <div class="flex items-center justify-between gap-gutter-sm pb-gutter-sm border-b border-light-outline-variant">
-              <span class="font-body text-body-md text-light-on-surface-variant">Số tài khoản</span>
-              <div class="flex items-center gap-gutter-xs">
-                <span id="qr-account-no" class="font-label text-label-lg text-light-on-surface tabular-nums">0932511086</span>
-                <button id="qr-copy-acc-btn" type="button" data-copy="0932511086" class="copy-btn px-gutter-sm py-1 rounded-full bg-light-primary-container text-light-on-primary-container font-label text-label-sm hover:opacity-80">Sao chép</button>
-              </div>
-            </div>
-            <div class="flex items-center justify-between gap-gutter-sm pb-gutter-sm border-b border-light-outline-variant">
-              <span class="font-body text-body-md text-light-on-surface-variant">Số tiền</span>
-              <span id="qr-amount" class="font-headline text-title-md text-light-primary tabular-nums">530.000 đ</span>
-            </div>
-            <div class="flex items-center justify-between gap-gutter-sm">
-              <span class="font-body text-body-md text-light-on-surface-variant">Nội dung CK</span>
-              <div class="flex items-center gap-gutter-xs">
-                <span id="qr-note" class="font-label text-label-lg text-light-on-surface tabular-nums">SHIN-202612</span>
-                <button id="qr-copy-note-btn" type="button" data-copy="SHIN-202612" class="copy-btn px-gutter-sm py-1 rounded-full bg-light-primary-container text-light-on-primary-container font-label text-label-sm hover:opacity-80">Sao chép</button>
-              </div>
-            </div>
-          </div>
-
-          <div class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-lg bg-card-mint border border-light-outline-variant text-light-tertiary">
-            <span class="material-symbols-outlined text-title-md animate-spin" aria-hidden="true">sync</span>
-            <span id="qr-poll-status" class="font-body text-body-md">Đang chờ nhận chuyển khoản... Trang sẽ tự chuyển sang Thanh toán thành công ngay khi xác nhận tiền vào.</span>
-          </div>
+        <h1 class="font-display text-headline-lg-mobile md:text-headline-lg text-light-on-surface">
+          Website giới thiệu sản phẩm
+        </h1>
+        <p class="font-body text-body-lg text-light-on-surface-variant max-w-lg">
+          Hiện tại Shin Bán Film tạm ngưng tính năng đặt hàng &amp; thanh toán trực tuyến trên web. Website chỉ giới thiệu thông tin các dòng film và thông tin liên hệ cửa hàng.
+        </p>
+        <div class="p-gutter-md rounded-lg bg-light-surface border border-light-outline-variant text-left w-full max-w-md flex flex-col gap-gutter-xs font-body text-body-md text-light-on-surface-variant">
+          <p><strong class="text-light-on-surface">Địa chỉ:</strong> 88/3 Phan Kế Bính, Thuận Phước, Hải Châu, Đà Nẵng</p>
+          <p><strong class="text-light-on-surface">Điện thoại:</strong> <a href="tel:0932511086" class="text-light-primary font-bold hover:underline">0932511086</a></p>
+          <p><strong class="text-light-on-surface">Instagram:</strong> <a href="https://www.instagram.com/shinchan.filmm/" target="_blank" rel="noopener noreferrer" class="text-light-primary font-bold hover:underline">@shinchan.filmm</a></p>
         </div>
-
-      </div>
+        <div class="flex flex-wrap items-center justify-center gap-gutter-sm pt-gutter-xs">
+          <a href="products.html" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-3 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:opacity-90">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">photo_library</span>
+            <span>Xem sản phẩm</span>
+          </a>
+          <a href="contact.html" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-3 rounded-full bg-light-surface text-light-on-surface border border-light-outline-variant font-label text-label-lg hover:bg-light-primary-container">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">call</span>
+            <span>Thông tin liên hệ</span>
+          </a>
+        </div>
+      </section>
     </main>
+
+    <footer class="bg-light-surface-container-lowest border-t border-light-outline-variant py-gutter-lg">
+      <div class="max-w-6xl mx-auto px-page-margin flex flex-col sm:flex-row items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="font-headline text-title-md text-light-primary">SHIN BÁN FILM</span>
+          <span class="font-body text-body-md text-light-on-surface-variant">• @Shinchan.filmm</span>
+        </div>
+      </div>
+    </footer>
   </div>
-
-  <script>
-    (function () {
-      const BANK_LABELS = {
-        MB: 'MB Bank (Quân Đội)',
-        VCB: 'Vietcombank',
-        TCB: 'Techcombank',
-        ACB: 'ACB (Á Châu)',
-        BIDV: 'BIDV',
-        TPB: 'TPBank',
-        VPB: 'VPBank',
-        ICB: 'VietinBank',
-      };
-
-      let cleanOrderCode = '';
-
-      async function setupDynamicQr() {
-        let order = null;
-        try {
-          const raw = localStorage.getItem('shinbanfilm_last_order');
-          order = raw ? JSON.parse(raw) : null;
-        } catch {
-          order = null;
-        }
-
-        let amountNum = Number(order?.totalAmount || 0);
-        if (!amountNum && order?.totalText) {
-          amountNum = Number(String(order.totalText).replace(/\D/g, '')) || 0;
-        }
-
-        if (order?.totalText) {
-          document.getElementById('qr-amount').textContent = order.totalText;
-        } else if (amountNum > 0) {
-          document.getElementById('qr-amount').textContent = amountNum.toLocaleString('vi-VN') + ' đ';
-        }
-
-        if (order?.orderCode) {
-          cleanOrderCode = String(order.orderCode).replace(/^#/, '').trim();
-          document.getElementById('qr-note').textContent = cleanOrderCode;
-          document.getElementById('qr-copy-note-btn').dataset.copy = cleanOrderCode;
-        }
-
-        let bankInfo = order?.bankInfo || null;
-        if (!bankInfo || !bankInfo.bank_account_no) {
-          try {
-            const storeRes = await fetch('/api/store-info', { cache: 'no-store' });
-            if (storeRes.ok) bankInfo = await storeRes.json();
-          } catch {}
-        }
-
-        const bankId = bankInfo?.bank_id || 'MB';
-        const accNo = bankInfo?.bank_account_no || '0932511086';
-        const accName = bankInfo?.bank_account_name || 'NGUYEN THANH TAM';
-
-        document.getElementById('qr-bank-name').textContent = BANK_LABELS[bankId.toUpperCase()] || bankId;
-        document.getElementById('qr-account-name').textContent = accName;
-        document.getElementById('qr-account-no').textContent = accNo;
-        document.getElementById('qr-copy-acc-btn').dataset.copy = accNo;
-
-        const qrImg = document.getElementById('qr-image');
-        if (order?.vietqrUrl) {
-          qrImg.src = order.vietqrUrl;
-        } else if (accNo && amountNum > 0 && cleanOrderCode) {
-          const params = new URLSearchParams({
-            amount: String(amountNum),
-            addInfo: cleanOrderCode,
-            accountName: accName,
-          });
-          qrImg.src = `https://img.vietqr.io/image/${encodeURIComponent(bankId)}-${encodeURIComponent(accNo)}-compact2.png?${params.toString()}`;
-        }
-      }
-
-      function startPaymentPolling() {
-        if (!cleanOrderCode) return;
-        const timer = setInterval(async () => {
-          try {
-            const res = await fetch(`/api/orders/payment-status?code=${encodeURIComponent(cleanOrderCode)}`, { cache: 'no-store' });
-            if (!res.ok) return;
-            const data = await res.json();
-            if (data && data.paid) {
-              clearInterval(timer);
-              window.location.href = 'success.html';
-            }
-          } catch {}
-        }, 3000);
-      }
-
-      setupDynamicQr().then(startPaymentPolling);
-
-      document.querySelectorAll('.copy-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const text = btn.dataset.copy || '';
-          if (navigator.clipboard && text) {
-            navigator.clipboard.writeText(text).catch(() => {});
-          }
-          const orig = btn.textContent;
-          btn.textContent = 'Đã chép';
-          setTimeout(() => { btn.textContent = orig; }, 1500);
-        });
-      });
-
-      const qrBox = document.getElementById('qr-box');
-      if (qrBox) {
-        const goSuccess = () => {
-          window.location.href = 'success.html';
-        };
-        qrBox.addEventListener('click', goSuccess);
-        qrBox.addEventListener('keydown', (e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            goSuccess();
-          }
-        });
-      }
-    })();
-  </script>
   <script src="favorites.js"></script>
 </body>
 </html>

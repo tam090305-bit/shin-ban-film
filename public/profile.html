@@ -172,11 +172,6 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <button id="nav-logout-btn" type="button" hidden aria-label="Đăng xuất" title="Đăng xuất" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-container-lowest text-light-on-surface-variant border border-light-outline-variant shrink-0 hover:bg-light-primary-container hover:text-light-primary transition-colors duration-state-change ease-state-change">
             <span class="material-symbols-outlined text-body-md sm:text-title-md" aria-hidden="true">logout</span>
           </button>
-          <a href="checkout.html" class="inline-flex items-center justify-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-full bg-light-primary text-light-on-primary border-2 border-light-primary font-label text-label-sm sm:text-label-lg whitespace-nowrap shrink-0 hover:opacity-90 active:scale-95 transition-transform duration-state-change ease-state-change">
-            <span class="material-symbols-outlined text-body-md sm:text-title-md shrink-0" aria-hidden="true">shopping_bag</span>
-            <span>Giỏ hàng</span>
-            <span id="cart-count-badge" class="inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full bg-light-surface-container-lowest text-light-primary font-label text-label-sm tabular-nums shrink-0">0</span>
-          </a>
         </div>
       </div>
     </header>
@@ -216,8 +211,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             </button>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md">
-            <div class="p-gutter-lg rounded-lg bg-light-surface-container-lowest border border-light-outline-variant shadow-sm flex items-center gap-gutter-md">
+          <div class="grid grid-cols-1 gap-gutter-md">
+            <div hidden class="p-gutter-lg rounded-lg bg-light-surface-container-lowest border border-light-outline-variant shadow-sm flex items-center gap-gutter-md">
               <div class="w-12 h-12 rounded-full bg-card-blush text-light-primary flex items-center justify-center shrink-0">
                 <span class="material-symbols-outlined text-title-md" aria-hidden="true">receipt_long</span>
               </div>
@@ -227,7 +222,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               </div>
             </div>
 
-            <div class="p-gutter-lg rounded-lg bg-light-surface-container-lowest border border-light-outline-variant shadow-sm flex items-center gap-gutter-md">
+            <div hidden class="p-gutter-lg rounded-lg bg-light-surface-container-lowest border border-light-outline-variant shadow-sm flex items-center gap-gutter-md">
               <div class="w-12 h-12 rounded-full bg-card-cream text-light-primary flex items-center justify-center shrink-0">
                 <span class="material-symbols-outlined text-title-md" aria-hidden="true">camera_roll</span>
               </div>
@@ -335,15 +330,39 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             </p>
           </section>
 
-          <!-- Right: Order History -->
+          <!-- Right: Showcase Contact & Consultation Info -->
           <section class="lg:col-span-7 flex flex-col gap-gutter-md">
             <div class="flex items-center justify-between gap-gutter-sm">
-              <h2 class="font-headline text-headline-sm text-light-on-surface">Đơn hàng đã mua</h2>
-              <a href="products.html" class="font-label text-label-sm text-light-primary hover:underline">+ Đặt thêm film</a>
+              <h2 class="font-headline text-headline-sm text-light-on-surface">Thông tin liên hệ &amp; tư vấn film</h2>
+              <a href="products.html" class="font-label text-label-sm text-light-primary hover:underline">Xem sản phẩm</a>
             </div>
 
-            <div id="orders-list" class="flex flex-col gap-gutter-md">
-              <!-- Populated by JS -->
+            <div class="p-gutter-lg rounded-xl bg-light-surface-container-lowest border border-light-outline-variant shadow-sm flex flex-col gap-gutter-md">
+              <p class="font-body text-body-md text-light-on-surface-variant">
+                Website hiện chỉ giới thiệu các dòng film 35mm, Instax và thông tin cửa hàng. Cần tư vấn chọn film hợp máy hoặc liên hệ trực tiếp với Shin, bạn có thể nhắn hoặc gọi qua các kênh dưới đây nhé!
+              </p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm font-body text-body-md">
+                <div class="p-gutter-md rounded-lg bg-light-surface border border-light-outline-variant">
+                  <span class="font-label text-label-sm text-light-on-surface-variant block">Điện thoại</span>
+                  <a href="tel:0932511086" class="font-title text-title-md text-light-primary hover:underline">0932511086</a>
+                </div>
+                <div class="p-gutter-md rounded-lg bg-light-surface border border-light-outline-variant">
+                  <span class="font-label text-label-sm text-light-on-surface-variant block">Instagram</span>
+                  <a href="https://www.instagram.com/shinchan.filmm/" target="_blank" rel="noopener noreferrer" class="font-title text-title-md text-light-primary hover:underline">@shinchan.filmm</a>
+                </div>
+                <div class="p-gutter-md rounded-lg bg-light-surface border border-light-outline-variant sm:col-span-2">
+                  <span class="font-label text-label-sm text-light-on-surface-variant block">Địa chỉ</span>
+                  <span class="font-body text-body-md text-light-on-surface">88/3 Phan Kế Bính, Thuận Phước, Hải Châu, Đà Nẵng</span>
+                </div>
+              </div>
+              <div class="flex flex-wrap gap-gutter-sm">
+                <a href="consult.html" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-2.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:opacity-90">Nhắn Shin tư vấn</a>
+                <a href="contact.html" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-2.5 rounded-full bg-light-surface text-light-on-surface border border-light-outline-variant font-label text-label-lg hover:bg-light-primary-container">Trang Liên hệ</a>
+              </div>
+            </div>
+
+            <div id="orders-list" hidden class="flex flex-col gap-gutter-md">
+              <!-- Legacy hidden -->
             </div>
           </section>
         </div>
@@ -590,19 +609,14 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         });
       }
 
-      document.getElementById('orders-list').addEventListener('click', (e) => {
-        const reorderBtn = e.target.closest('[data-reorder-idx]');
-        if (!reorderBtn) return;
-        const orders = readOrders();
-        const ord = orders[Number(reorderBtn.dataset.reorderIdx)];
-        if (!ord || !Array.isArray(ord.items)) return;
-        try {
-          localStorage.setItem(STORAGE_CART_KEY, JSON.stringify(ord.items));
-        } catch {
-          // Ignore storage errors
-        }
-        window.location.href = 'checkout.html';
-      });
+      const ordersListEl = document.getElementById('orders-list');
+      if (ordersListEl) {
+        ordersListEl.addEventListener('click', (e) => {
+          const reorderBtn = e.target.closest('[data-reorder-idx]');
+          if (!reorderBtn) return;
+          window.location.href = 'contact.html';
+        });
+      }
 
       profPhoneInput.addEventListener('input', () => {
         profPhoneInput.value = profPhoneInput.value.replace(/\D/g, '').slice(0, 10);

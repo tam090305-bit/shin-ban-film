@@ -172,10 +172,6 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <button id="nav-logout-btn" type="button" hidden aria-label="Đăng xuất" title="Đăng xuất" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-container-lowest text-light-on-surface-variant border border-light-outline-variant shrink-0 hover:bg-light-primary-container hover:text-light-primary transition-colors duration-state-change ease-state-change">
             <span class="material-symbols-outlined text-body-md sm:text-title-md" aria-hidden="true">logout</span>
           </button>
-          <a href="checkout.html" class="inline-flex items-center justify-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-full bg-light-primary text-light-on-primary border-2 border-light-primary font-label text-label-sm sm:text-label-lg whitespace-nowrap shrink-0 hover:opacity-90 active:scale-95 transition-transform duration-state-change ease-state-change">
-            <span class="material-symbols-outlined text-body-md sm:text-title-md shrink-0" aria-hidden="true">shopping_bag</span>
-            <span>Thanh toán</span>
-          </a>
         </div>
       </div>
     </header>
@@ -263,16 +259,16 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             </div>
           </div>
 
-          <!-- Purchase Actions -->
+          <!-- Showcase Actions -->
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm pt-gutter-xs">
-            <button id="detail-add-btn" type="button" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-3 rounded-full bg-light-surface text-light-on-surface border border-light-outline-variant font-label text-label-lg hover:bg-light-primary-container active:scale-95 transition-transform duration-state-change ease-state-change">
-              <span class="material-symbols-outlined text-title-md" aria-hidden="true">add_shopping_cart</span>
-              <span>Thêm vào giỏ</span>
-            </button>
-            <button id="detail-buy-btn" type="button" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-3 rounded-full bg-light-primary text-light-on-primary border border-light-primary font-label text-label-lg hover:opacity-90 active:scale-95 transition-transform duration-state-change ease-state-change">
-              <span class="material-symbols-outlined text-title-md" aria-hidden="true">shopping_bag</span>
-              <span>Mua ngay</span>
-            </button>
+            <a href="consult.html" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-3 rounded-full bg-light-surface text-light-on-surface border border-light-outline-variant font-label text-label-lg hover:bg-light-primary-container active:scale-95 transition-transform duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">chat</span>
+              <span>Tư vấn chọn film</span>
+            </a>
+            <a href="contact.html" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-3 rounded-full bg-light-primary text-light-on-primary border border-light-primary font-label text-label-lg hover:opacity-90 active:scale-95 transition-transform duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">call</span>
+              <span>Liên hệ ngay</span>
+            </a>
           </div>
           <p id="detail-added-notice" hidden class="p-gutter-sm rounded-md bg-card-mint border border-light-outline-variant text-center font-body text-body-md text-light-on-surface"></p>
         </div>

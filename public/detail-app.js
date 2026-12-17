@@ -573,24 +573,14 @@
   const addBtn = document.getElementById('detail-add-btn');
   if (addBtn) {
     addBtn.addEventListener('click', () => {
-      if (window.ShinAuth && !window.ShinAuth.requireAuth()) return;
-      const r = ROLLS[currentRollKey];
-      const totalQty = addItemToCart(r);
-      if (totalQty == null) return;
-      if (addedNotice) {
-        addedNotice.textContent = `Đã thêm ${r.title} vào giỏ!`;
-        addedNotice.hidden = false;
-      }
+      window.location.href = 'consult.html';
     });
   }
 
   const buyBtn = document.getElementById('detail-buy-btn');
   if (buyBtn) {
     buyBtn.addEventListener('click', () => {
-      if (window.ShinAuth && !window.ShinAuth.requireAuth('checkout.html')) return;
-      const totalQty = addItemToCart(ROLLS[currentRollKey]);
-      if (totalQty == null) return;
-      window.location.href = 'checkout.html';
+      window.location.href = 'contact.html';
     });
   }
 

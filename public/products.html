@@ -172,11 +172,6 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <button id="nav-logout-btn" type="button" hidden aria-label="Đăng xuất" title="Đăng xuất" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-container-lowest text-light-on-surface-variant border border-light-outline-variant shrink-0 hover:bg-light-primary-container hover:text-light-primary transition-colors duration-state-change ease-state-change">
             <span class="material-symbols-outlined text-body-md sm:text-title-md" aria-hidden="true">logout</span>
           </button>
-          <button id="open-cart-btn" type="button" class="inline-flex items-center justify-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-full bg-light-primary text-light-on-primary border-2 border-light-primary font-label text-label-sm sm:text-label-lg whitespace-nowrap shrink-0 hover:opacity-90 active:scale-95 transition-transform duration-state-change ease-state-change">
-            <span class="material-symbols-outlined text-body-md sm:text-title-md shrink-0" aria-hidden="true">shopping_bag</span>
-            <span>Giỏ hàng</span>
-            <span id="cart-count-badge" class="inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full bg-light-surface-container-lowest text-light-primary font-label text-label-sm tabular-nums shrink-0">0</span>
-          </button>
         </div>
       </div>
     </header>
@@ -265,13 +260,14 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <p class="font-body text-body-md text-light-on-surface-variant">Tông vàng mật ong ấm áp, hạt mịn, cực kỳ dễ chụp cho người mới bắt đầu.</p>
           </div>
           <div class="grid grid-cols-2 gap-gutter-sm">
-            <button type="button" data-add-id="kodak-gold-200" data-add-name="Kodak Gold 200" data-add-price="255000" data-add-img="images/kodak_gold_200.jpg" class="add-to-cart-btn inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-2.5 rounded-full bg-light-surface text-light-on-surface border border-light-outline-variant font-label text-label-sm whitespace-nowrap hover:bg-light-primary-container active:scale-95 transition-transform duration-state-change ease-state-change">
-              <span class="material-symbols-outlined text-title-md" aria-hidden="true">add_shopping_cart</span>
-              <span>Thêm giỏ</span>
-            </button>
-            <button type="button" data-buy-id="kodak-gold-200" data-buy-name="Kodak Gold 200" data-buy-price="255000" data-buy-img="images/kodak_gold_200.jpg" class="buy-now-btn inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-2.5 rounded-full bg-light-primary text-light-on-primary border border-light-primary font-label text-label-sm whitespace-nowrap hover:opacity-90 active:scale-95 transition-transform duration-state-change ease-state-change">
-              <span>Mua ngay</span>
-            </button>
+            <a href="detail-kodak-gold.html" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-2.5 rounded-full bg-light-surface text-light-on-surface border border-light-outline-variant font-label text-label-sm whitespace-nowrap hover:bg-light-primary-container active:scale-95 transition-transform duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">visibility</span>
+              <span>Chi tiết</span>
+            </a>
+            <a href="contact.html" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-2.5 rounded-full bg-light-primary text-light-on-primary border border-light-primary font-label text-label-sm whitespace-nowrap hover:opacity-90 active:scale-95 transition-transform duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">call</span>
+              <span>Liên hệ</span>
+            </a>
           </div>
         </article>
 
@@ -293,13 +289,14 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <p class="font-body text-body-md text-light-on-surface-variant">Màu xanh dịu nhẹ trong trẻo, giữ chi tiết vùng tối tốt, hợp chân dung và cây cỏ.</p>
           </div>
           <div class="grid grid-cols-2 gap-gutter-sm">
-            <button type="button" data-add-id="fuji-c200" data-add-name="Fuji C200" data-add-price="265000" data-add-img="images/fuji_c200.jpg" class="add-to-cart-btn inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-2.5 rounded-full bg-light-surface text-light-on-surface border border-light-outline-variant font-label text-label-sm whitespace-nowrap hover:bg-light-primary-container active:scale-95 transition-transform duration-state-change ease-state-change">
-              <span class="material-symbols-outlined text-title-md" aria-hidden="true">add_shopping_cart</span>
-              <span>Thêm giỏ</span>
-            </button>
-            <button type="button" data-buy-id="fuji-c200" data-buy-name="Fuji C200" data-buy-price="265000" data-buy-img="images/fuji_c200.jpg" class="buy-now-btn inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-2.5 rounded-full bg-light-primary text-light-on-primary border border-light-primary font-label text-label-sm whitespace-nowrap hover:opacity-90 active:scale-95 transition-transform duration-state-change ease-state-change">
-              <span>Mua ngay</span>
-            </button>
+            <a href="detail-fuji-c200.html" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-2.5 rounded-full bg-light-surface text-light-on-surface border border-light-outline-variant font-label text-label-sm whitespace-nowrap hover:bg-light-primary-container active:scale-95 transition-transform duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">visibility</span>
+              <span>Chi tiết</span>
+            </a>
+            <a href="contact.html" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-2.5 rounded-full bg-light-primary text-light-on-primary border border-light-primary font-label text-label-sm whitespace-nowrap hover:opacity-90 active:scale-95 transition-transform duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">call</span>
+              <span>Liên hệ</span>
+            </a>
           </div>
         </article>
 
@@ -321,13 +318,14 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <p class="font-body text-body-md text-light-on-surface-variant">Sắc màu cổ điển hoài niệm, độ tương phản vừa phải, rất hợp chụp phố xá.</p>
           </div>
           <div class="grid grid-cols-2 gap-gutter-sm">
-            <button type="button" data-add-id="kodak-colorplus" data-add-name="Kodak ColorPlus" data-add-price="255000" data-add-img="images/kodak_colorplus.jpg" class="add-to-cart-btn inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-2.5 rounded-full bg-light-surface text-light-on-surface border border-light-outline-variant font-label text-label-sm whitespace-nowrap hover:bg-light-primary-container active:scale-95 transition-transform duration-state-change ease-state-change">
-              <span class="material-symbols-outlined text-title-md" aria-hidden="true">add_shopping_cart</span>
-              <span>Thêm giỏ</span>
-            </button>
-            <button type="button" data-buy-id="kodak-colorplus" data-buy-name="Kodak ColorPlus" data-buy-price="255000" data-buy-img="images/kodak_colorplus.jpg" class="buy-now-btn inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-2.5 rounded-full bg-light-primary text-light-on-primary border border-light-primary font-label text-label-sm whitespace-nowrap hover:opacity-90 active:scale-95 transition-transform duration-state-change ease-state-change">
-              <span>Mua ngay</span>
-            </button>
+            <a href="detail-colorplus.html" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-2.5 rounded-full bg-light-surface text-light-on-surface border border-light-outline-variant font-label text-label-sm whitespace-nowrap hover:bg-light-primary-container active:scale-95 transition-transform duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">visibility</span>
+              <span>Chi tiết</span>
+            </a>
+            <a href="contact.html" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-2.5 rounded-full bg-light-primary text-light-on-primary border border-light-primary font-label text-label-sm whitespace-nowrap hover:opacity-90 active:scale-95 transition-transform duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">call</span>
+              <span>Liên hệ</span>
+            </a>
           </div>
         </article>
 
@@ -349,13 +347,14 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <p class="font-body text-body-md text-light-on-surface-variant">Nhạy sáng ISO 400 giúp chụp trong nhà, quán cà phê hay chiều muộn không bị nhòe.</p>
           </div>
           <div class="grid grid-cols-2 gap-gutter-sm">
-            <button type="button" data-add-id="fuji-c400" data-add-name="Fuji C400" data-add-price="285000" data-add-img="images/fuji_c400.jpg" class="add-to-cart-btn inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-2.5 rounded-full bg-light-surface text-light-on-surface border border-light-outline-variant font-label text-label-sm whitespace-nowrap hover:bg-light-primary-container active:scale-95 transition-transform duration-state-change ease-state-change">
-              <span class="material-symbols-outlined text-title-md" aria-hidden="true">add_shopping_cart</span>
-              <span>Thêm giỏ</span>
-            </button>
-            <button type="button" data-buy-id="fuji-c400" data-buy-name="Fuji C400" data-buy-price="285000" data-buy-img="images/fuji_c400.jpg" class="buy-now-btn inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-2.5 rounded-full bg-light-primary text-light-on-primary border border-light-primary font-label text-label-sm whitespace-nowrap hover:opacity-90 active:scale-95 transition-transform duration-state-change ease-state-change">
-              <span>Mua ngay</span>
-            </button>
+            <a href="detail-fuji-c400.html" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-2.5 rounded-full bg-light-surface text-light-on-surface border border-light-outline-variant font-label text-label-sm whitespace-nowrap hover:bg-light-primary-container active:scale-95 transition-transform duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">visibility</span>
+              <span>Chi tiết</span>
+            </a>
+            <a href="contact.html" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-2.5 rounded-full bg-light-primary text-light-on-primary border border-light-primary font-label text-label-sm whitespace-nowrap hover:opacity-90 active:scale-95 transition-transform duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">call</span>
+              <span>Liên hệ</span>
+            </a>
           </div>
         </article>
 
@@ -377,13 +376,14 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <p class="font-body text-body-md text-light-on-surface-variant">Màu sắc rực rỡ, độ tương phản cao, cực kỳ đa dụng cho mọi chuyến đi.</p>
           </div>
           <div class="grid grid-cols-2 gap-gutter-sm">
-            <button type="button" data-add-id="kodak-ultramax" data-add-name="UltraMax 400" data-add-price="275000" data-add-img="images/kodak_ultramax.jpg" class="add-to-cart-btn inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-2.5 rounded-full bg-light-surface text-light-on-surface border border-light-outline-variant font-label text-label-sm whitespace-nowrap hover:bg-light-primary-container active:scale-95 transition-transform duration-state-change ease-state-change">
-              <span class="material-symbols-outlined text-title-md" aria-hidden="true">add_shopping_cart</span>
-              <span>Thêm giỏ</span>
-            </button>
-            <button type="button" data-buy-id="kodak-ultramax" data-buy-name="UltraMax 400" data-buy-price="275000" data-buy-img="images/kodak_ultramax.jpg" class="buy-now-btn inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-2.5 rounded-full bg-light-primary text-light-on-primary border border-light-primary font-label text-label-sm whitespace-nowrap hover:opacity-90 active:scale-95 transition-transform duration-state-change ease-state-change">
-              <span>Mua ngay</span>
-            </button>
+            <a href="detail-ultramax.html" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-2.5 rounded-full bg-light-surface text-light-on-surface border border-light-outline-variant font-label text-label-sm whitespace-nowrap hover:bg-light-primary-container active:scale-95 transition-transform duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">visibility</span>
+              <span>Chi tiết</span>
+            </a>
+            <a href="contact.html" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-2.5 rounded-full bg-light-primary text-light-on-primary border border-light-primary font-label text-label-sm whitespace-nowrap hover:opacity-90 active:scale-95 transition-transform duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">call</span>
+              <span>Liên hệ</span>
+            </a>
           </div>
         </article>
 
@@ -405,13 +405,14 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <p class="font-body text-body-md text-light-on-surface-variant">Màu sắc tự nhiên, dịu nhẹ pha chút hoài niệm cho người mới, hợp chụp đường phố và trong nhà ánh sáng vừa.</p>
           </div>
           <div class="grid grid-cols-2 gap-gutter-sm">
-            <button type="button" data-add-id="rosfilm-400" data-add-name="Rosfilm 400" data-add-price="205000" data-add-img="images/rosfilm_400.jpg" class="add-to-cart-btn inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-2.5 rounded-full bg-light-surface text-light-on-surface border border-light-outline-variant font-label text-label-sm whitespace-nowrap hover:bg-light-primary-container active:scale-95 transition-transform duration-state-change ease-state-change">
-              <span class="material-symbols-outlined text-title-md" aria-hidden="true">add_shopping_cart</span>
-              <span>Thêm giỏ</span>
-            </button>
-            <button type="button" data-buy-id="rosfilm-400" data-buy-name="Rosfilm 400" data-buy-price="205000" data-buy-img="images/rosfilm_400.jpg" class="buy-now-btn inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-2.5 rounded-full bg-light-primary text-light-on-primary border border-light-primary font-label text-label-sm whitespace-nowrap hover:opacity-90 active:scale-95 transition-transform duration-state-change ease-state-change">
-              <span>Mua ngay</span>
-            </button>
+            <a href="detail-rosfilm.html" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-2.5 rounded-full bg-light-surface text-light-on-surface border border-light-outline-variant font-label text-label-sm whitespace-nowrap hover:bg-light-primary-container active:scale-95 transition-transform duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">visibility</span>
+              <span>Chi tiết</span>
+            </a>
+            <a href="contact.html" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-2.5 rounded-full bg-light-primary text-light-on-primary border border-light-primary font-label text-label-sm whitespace-nowrap hover:opacity-90 active:scale-95 transition-transform duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">call</span>
+              <span>Liên hệ</span>
+            </a>
           </div>
         </article>
 
@@ -433,13 +434,14 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <p class="font-body text-body-md text-light-on-surface-variant">Sắc màu ấm áp pha chút hoài cổ, lên khối rõ và có hạt film nổi bật hơn tạo nét mộc mạc đặc trưng.</p>
           </div>
           <div class="grid grid-cols-2 gap-gutter-sm">
-            <button type="button" data-add-id="yesstar-400" data-add-name="Yes!Star 400" data-add-price="275000" data-add-img="images/yesstar_400.jpg" class="add-to-cart-btn inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-2.5 rounded-full bg-light-surface text-light-on-surface border border-light-outline-variant font-label text-label-sm whitespace-nowrap hover:bg-light-primary-container active:scale-95 transition-transform duration-state-change ease-state-change">
-              <span class="material-symbols-outlined text-title-md" aria-hidden="true">add_shopping_cart</span>
-              <span>Thêm giỏ</span>
-            </button>
-            <button type="button" data-buy-id="yesstar-400" data-buy-name="Yes!Star 400" data-buy-price="275000" data-buy-img="images/yesstar_400.jpg" class="buy-now-btn inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-2.5 rounded-full bg-light-primary text-light-on-primary border border-light-primary font-label text-label-sm whitespace-nowrap hover:opacity-90 active:scale-95 transition-transform duration-state-change ease-state-change">
-              <span>Mua ngay</span>
-            </button>
+            <a href="detail-yesstar.html" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-2.5 rounded-full bg-light-surface text-light-on-surface border border-light-outline-variant font-label text-label-sm whitespace-nowrap hover:bg-light-primary-container active:scale-95 transition-transform duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">visibility</span>
+              <span>Chi tiết</span>
+            </a>
+            <a href="contact.html" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-2.5 rounded-full bg-light-primary text-light-on-primary border border-light-primary font-label text-label-sm whitespace-nowrap hover:opacity-90 active:scale-95 transition-transform duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">call</span>
+              <span>Liên hệ</span>
+            </a>
           </div>
         </article>
 
@@ -461,13 +463,14 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <p class="font-body text-body-md text-light-on-surface-variant">Tông màu ấm dịu ngả nhẹ vàng và đỏ hồng, tương phản vừa phải cùng hạt film rõ nét tạo cảm giác cổ điển, chân thật.</p>
           </div>
           <div class="grid grid-cols-2 gap-gutter-sm">
-            <button type="button" data-add-id="yesstar-200" data-add-name="Yes!Star 200" data-add-price="265000" data-add-img="images/yesstar_200.jpg" class="add-to-cart-btn inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-2.5 rounded-full bg-light-surface text-light-on-surface border border-light-outline-variant font-label text-label-sm whitespace-nowrap hover:bg-light-primary-container active:scale-95 transition-transform duration-state-change ease-state-change">
-              <span class="material-symbols-outlined text-title-md" aria-hidden="true">add_shopping_cart</span>
-              <span>Thêm giỏ</span>
-            </button>
-            <button type="button" data-buy-id="yesstar-200" data-buy-name="Yes!Star 200" data-buy-price="265000" data-buy-img="images/yesstar_200.jpg" class="buy-now-btn inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-2.5 rounded-full bg-light-primary text-light-on-primary border border-light-primary font-label text-label-sm whitespace-nowrap hover:opacity-90 active:scale-95 transition-transform duration-state-change ease-state-change">
-              <span>Mua ngay</span>
-            </button>
+            <a href="detail-yesstar-200.html" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-2.5 rounded-full bg-light-surface text-light-on-surface border border-light-outline-variant font-label text-label-sm whitespace-nowrap hover:bg-light-primary-container active:scale-95 transition-transform duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">visibility</span>
+              <span>Chi tiết</span>
+            </a>
+            <a href="contact.html" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-2.5 rounded-full bg-light-primary text-light-on-primary border border-light-primary font-label text-label-sm whitespace-nowrap hover:opacity-90 active:scale-95 transition-transform duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">call</span>
+              <span>Liên hệ</span>
+            </a>
           </div>
         </article>
 
@@ -489,13 +492,14 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <p class="font-body text-body-md text-light-on-surface-variant">Film chụp lấy liền hộp 10 tấm nổi bật với viền trắng cổ điển, mang lại nét gọn gàng và dễ ghi chú kỷ niệm hay trang trí sổ tay.</p>
           </div>
           <div class="grid grid-cols-2 gap-gutter-sm">
-            <button type="button" data-add-id="instax-mini-white" data-add-name="Instax Mini Trắng (10 tấm)" data-add-price="225000" data-add-img="images/instax_mini_white.jpg" class="add-to-cart-btn inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-2.5 rounded-full bg-light-surface text-light-on-surface border border-light-outline-variant font-label text-label-sm whitespace-nowrap hover:bg-light-primary-container active:scale-95 transition-transform duration-state-change ease-state-change">
-              <span class="material-symbols-outlined text-title-md" aria-hidden="true">add_shopping_cart</span>
-              <span>Thêm giỏ</span>
-            </button>
-            <button type="button" data-buy-id="instax-mini-white" data-buy-name="Instax Mini Trắng (10 tấm)" data-buy-price="225000" data-buy-img="images/instax_mini_white.jpg" class="buy-now-btn inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-2.5 rounded-full bg-light-primary text-light-on-primary border border-light-primary font-label text-label-sm whitespace-nowrap hover:opacity-90 active:scale-95 transition-transform duration-state-change ease-state-change">
-              <span>Mua ngay</span>
-            </button>
+            <a href="detail-instax-white.html" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-2.5 rounded-full bg-light-surface text-light-on-surface border border-light-outline-variant font-label text-label-sm whitespace-nowrap hover:bg-light-primary-container active:scale-95 transition-transform duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">visibility</span>
+              <span>Chi tiết</span>
+            </a>
+            <a href="contact.html" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-2.5 rounded-full bg-light-primary text-light-on-primary border border-light-primary font-label text-label-sm whitespace-nowrap hover:opacity-90 active:scale-95 transition-transform duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">call</span>
+              <span>Liên hệ</span>
+            </a>
           </div>
         </article>
 
@@ -517,13 +521,14 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <p class="font-body text-body-md text-light-on-surface-variant">Film chụp lấy liền hộp 20 tấm nổi bật với viền trắng cổ điển, mang lại nét gọn gàng và dễ ghi chú kỷ niệm hay trang trí sổ tay.</p>
           </div>
           <div class="grid grid-cols-2 gap-gutter-sm">
-            <button type="button" data-add-id="instax-mini-white-20" data-add-name="Instax Mini Trắng (20 tấm)" data-add-price="450000" data-add-img="images/instax_mini_white_20.jpg" class="add-to-cart-btn inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-2.5 rounded-full bg-light-surface text-light-on-surface border border-light-outline-variant font-label text-label-sm whitespace-nowrap hover:bg-light-primary-container active:scale-95 transition-transform duration-state-change ease-state-change">
-              <span class="material-symbols-outlined text-title-md" aria-hidden="true">add_shopping_cart</span>
-              <span>Thêm giỏ</span>
-            </button>
-            <button type="button" data-buy-id="instax-mini-white-20" data-buy-name="Instax Mini Trắng (20 tấm)" data-buy-price="450000" data-buy-img="images/instax_mini_white_20.jpg" class="buy-now-btn inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-2.5 rounded-full bg-light-primary text-light-on-primary border border-light-primary font-label text-label-sm whitespace-nowrap hover:opacity-90 active:scale-95 transition-transform duration-state-change ease-state-change">
-              <span>Mua ngay</span>
-            </button>
+            <a href="detail-instax-white-20.html" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-2.5 rounded-full bg-light-surface text-light-on-surface border border-light-outline-variant font-label text-label-sm whitespace-nowrap hover:bg-light-primary-container active:scale-95 transition-transform duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">visibility</span>
+              <span>Chi tiết</span>
+            </a>
+            <a href="contact.html" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-2.5 rounded-full bg-light-primary text-light-on-primary border border-light-primary font-label text-label-sm whitespace-nowrap hover:opacity-90 active:scale-95 transition-transform duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">call</span>
+              <span>Liên hệ</span>
+            </a>
           </div>
         </article>
 
@@ -545,13 +550,14 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <p class="font-body text-body-md text-light-on-surface-variant">Film chụp lấy liền Instax Mini hộp 10 tấm với dải viền cầu vồng rực rỡ, tạo điểm nhấn cho từng khung hình.</p>
           </div>
           <div class="grid grid-cols-2 gap-gutter-sm">
-            <button type="button" data-add-id="instax-mini-rainbow" data-add-name="Instax Mini Rainbow" data-add-price="280000" data-add-img="images/instax_mini_rainbow.jpg" class="add-to-cart-btn inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-2.5 rounded-full bg-light-surface text-light-on-surface border border-light-outline-variant font-label text-label-sm whitespace-nowrap hover:bg-light-primary-container active:scale-95 transition-transform duration-state-change ease-state-change">
-              <span class="material-symbols-outlined text-title-md" aria-hidden="true">add_shopping_cart</span>
-              <span>Thêm giỏ</span>
-            </button>
-            <button type="button" data-buy-id="instax-mini-rainbow" data-buy-name="Instax Mini Rainbow" data-buy-price="280000" data-buy-img="images/instax_mini_rainbow.jpg" class="buy-now-btn inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-2.5 rounded-full bg-light-primary text-light-on-primary border border-light-primary font-label text-label-sm whitespace-nowrap hover:opacity-90 active:scale-95 transition-transform duration-state-change ease-state-change">
-              <span>Mua ngay</span>
-            </button>
+            <a href="detail-instax-rainbow.html" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-2.5 rounded-full bg-light-surface text-light-on-surface border border-light-outline-variant font-label text-label-sm whitespace-nowrap hover:bg-light-primary-container active:scale-95 transition-transform duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">visibility</span>
+              <span>Chi tiết</span>
+            </a>
+            <a href="contact.html" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-2.5 rounded-full bg-light-primary text-light-on-primary border border-light-primary font-label text-label-sm whitespace-nowrap hover:opacity-90 active:scale-95 transition-transform duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">call</span>
+              <span>Liên hệ</span>
+            </a>
           </div>
         </article>
 
@@ -573,13 +579,14 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <p class="font-body text-body-md text-light-on-surface-variant">Film chụp lấy liền Instax Mini hộp 10 tấm nổi bật với sắc hồng pastel ngọt ngào, mang lại nét trẻ trung và xinh xắn.</p>
           </div>
           <div class="grid grid-cols-2 gap-gutter-sm">
-            <button type="button" data-add-id="instax-mini-pink-lemonade" data-add-name="Instax Mini Pink Lemonade" data-add-price="280000" data-add-img="images/instax_mini_pink_lemonade.jpg" class="add-to-cart-btn inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-2.5 rounded-full bg-light-surface text-light-on-surface border border-light-outline-variant font-label text-label-sm whitespace-nowrap hover:bg-light-primary-container active:scale-95 transition-transform duration-state-change ease-state-change">
-              <span class="material-symbols-outlined text-title-md" aria-hidden="true">add_shopping_cart</span>
-              <span>Thêm giỏ</span>
-            </button>
-            <button type="button" data-buy-id="instax-mini-pink-lemonade" data-buy-name="Instax Mini Pink Lemonade" data-buy-price="280000" data-buy-img="images/instax_mini_pink_lemonade.jpg" class="buy-now-btn inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-2.5 rounded-full bg-light-primary text-light-on-primary border border-light-primary font-label text-label-sm whitespace-nowrap hover:opacity-90 active:scale-95 transition-transform duration-state-change ease-state-change">
-              <span>Mua ngay</span>
-            </button>
+            <a href="detail-instax-pink.html" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-2.5 rounded-full bg-light-surface text-light-on-surface border border-light-outline-variant font-label text-label-sm whitespace-nowrap hover:bg-light-primary-container active:scale-95 transition-transform duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">visibility</span>
+              <span>Chi tiết</span>
+            </a>
+            <a href="contact.html" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-2.5 rounded-full bg-light-primary text-light-on-primary border border-light-primary font-label text-label-sm whitespace-nowrap hover:opacity-90 active:scale-95 transition-transform duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">call</span>
+              <span>Liên hệ</span>
+            </a>
           </div>
         </article>
 
@@ -601,13 +608,14 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <p class="font-body text-body-md text-light-on-surface-variant">Film chụp lấy liền Instax Mini hộp 10 tấm nổi bật với viền tím oải hương dịu nhẹ, mang lại nét thơ mộng và tinh tế.</p>
           </div>
           <div class="grid grid-cols-2 gap-gutter-sm">
-            <button type="button" data-add-id="instax-mini-soft-lavender" data-add-name="Instax Mini Soft Lavender" data-add-price="280000" data-add-img="images/instax_mini_soft_lavender.jpg" class="add-to-cart-btn inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-2.5 rounded-full bg-light-surface text-light-on-surface border border-light-outline-variant font-label text-label-sm whitespace-nowrap hover:bg-light-primary-container active:scale-95 transition-transform duration-state-change ease-state-change">
-              <span class="material-symbols-outlined text-title-md" aria-hidden="true">add_shopping_cart</span>
-              <span>Thêm giỏ</span>
-            </button>
-            <button type="button" data-buy-id="instax-mini-soft-lavender" data-buy-name="Instax Mini Soft Lavender" data-buy-price="280000" data-buy-img="images/instax_mini_soft_lavender.jpg" class="buy-now-btn inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-2.5 rounded-full bg-light-primary text-light-on-primary border border-light-primary font-label text-label-sm whitespace-nowrap hover:opacity-90 active:scale-95 transition-transform duration-state-change ease-state-change">
-              <span>Mua ngay</span>
-            </button>
+            <a href="detail-instax-lavender.html" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-2.5 rounded-full bg-light-surface text-light-on-surface border border-light-outline-variant font-label text-label-sm whitespace-nowrap hover:bg-light-primary-container active:scale-95 transition-transform duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">visibility</span>
+              <span>Chi tiết</span>
+            </a>
+            <a href="contact.html" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-2.5 rounded-full bg-light-primary text-light-on-primary border border-light-primary font-label text-label-sm whitespace-nowrap hover:opacity-90 active:scale-95 transition-transform duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">call</span>
+              <span>Liên hệ</span>
+            </a>
           </div>
         </article>
 
@@ -629,13 +637,14 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <p class="font-body text-body-md text-light-on-surface-variant">Film chụp lấy liền Instax Mini hộp 10 tấm nổi bật với họa tiết kẹo rắc nhiều màu, mang lại nét vui nhộn và rạng rỡ.</p>
           </div>
           <div class="grid grid-cols-2 gap-gutter-sm">
-            <button type="button" data-add-id="instax-mini-sprinkles" data-add-name="Instax Mini Sprinkles" data-add-price="280000" data-add-img="images/instax_mini_sprinkles.jpg" class="add-to-cart-btn inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-2.5 rounded-full bg-light-surface text-light-on-surface border border-light-outline-variant font-label text-label-sm whitespace-nowrap hover:bg-light-primary-container active:scale-95 transition-transform duration-state-change ease-state-change">
-              <span class="material-symbols-outlined text-title-md" aria-hidden="true">add_shopping_cart</span>
-              <span>Thêm giỏ</span>
-            </button>
-            <button type="button" data-buy-id="instax-mini-sprinkles" data-buy-name="Instax Mini Sprinkles" data-buy-price="280000" data-buy-img="images/instax_mini_sprinkles.jpg" class="buy-now-btn inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-2.5 rounded-full bg-light-primary text-light-on-primary border border-light-primary font-label text-label-sm whitespace-nowrap hover:opacity-90 active:scale-95 transition-transform duration-state-change ease-state-change">
-              <span>Mua ngay</span>
-            </button>
+            <a href="detail-instax-sprinkles.html" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-2.5 rounded-full bg-light-surface text-light-on-surface border border-light-outline-variant font-label text-label-sm whitespace-nowrap hover:bg-light-primary-container active:scale-95 transition-transform duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">visibility</span>
+              <span>Chi tiết</span>
+            </a>
+            <a href="contact.html" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-2.5 rounded-full bg-light-primary text-light-on-primary border border-light-primary font-label text-label-sm whitespace-nowrap hover:opacity-90 active:scale-95 transition-transform duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">call</span>
+              <span>Liên hệ</span>
+            </a>
           </div>
         </article>
 
@@ -657,13 +666,14 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <p class="font-body text-body-md text-light-on-surface-variant">Film chụp lấy liền Instax Mini hộp 10 tấm nổi bật với viền ánh ngọc trai chuyển sắc, mang lại nét lung linh và cuốn hút.</p>
           </div>
           <div class="grid grid-cols-2 gap-gutter-sm">
-            <button type="button" data-add-id="instax-mini-mermaid-tail" data-add-name="Instax Mini Mermaid Tail" data-add-price="280000" data-add-img="images/instax_mini_mermaid_tail.jpg" class="add-to-cart-btn inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-2.5 rounded-full bg-light-surface text-light-on-surface border border-light-outline-variant font-label text-label-sm whitespace-nowrap hover:bg-light-primary-container active:scale-95 transition-transform duration-state-change ease-state-change">
-              <span class="material-symbols-outlined text-title-md" aria-hidden="true">add_shopping_cart</span>
-              <span>Thêm giỏ</span>
-            </button>
-            <button type="button" data-buy-id="instax-mini-mermaid-tail" data-buy-name="Instax Mini Mermaid Tail" data-buy-price="280000" data-buy-img="images/instax_mini_mermaid_tail.jpg" class="buy-now-btn inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-2.5 rounded-full bg-light-primary text-light-on-primary border border-light-primary font-label text-label-sm whitespace-nowrap hover:opacity-90 active:scale-95 transition-transform duration-state-change ease-state-change">
-              <span>Mua ngay</span>
-            </button>
+            <a href="detail-instax-mermaid.html" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-2.5 rounded-full bg-light-surface text-light-on-surface border border-light-outline-variant font-label text-label-sm whitespace-nowrap hover:bg-light-primary-container active:scale-95 transition-transform duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">visibility</span>
+              <span>Chi tiết</span>
+            </a>
+            <a href="contact.html" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-2.5 rounded-full bg-light-primary text-light-on-primary border border-light-primary font-label text-label-sm whitespace-nowrap hover:opacity-90 active:scale-95 transition-transform duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">call</span>
+              <span>Liên hệ</span>
+            </a>
           </div>
         </article>
 
@@ -685,13 +695,14 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <p class="font-body text-body-md text-light-on-surface-variant">Film chụp lấy liền Instax Mini hộp 10 tấm nổi bật với viền pastel ngọt ngào, mang lại nét trẻ trung và xinh xắn.</p>
           </div>
           <div class="grid grid-cols-2 gap-gutter-sm">
-            <button type="button" data-add-id="instax-mini-macaron" data-add-name="Instax Mini Macaron" data-add-price="280000" data-add-img="images/instax_mini_macaron.jpg" class="add-to-cart-btn inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-2.5 rounded-full bg-light-surface text-light-on-surface border border-light-outline-variant font-label text-label-sm whitespace-nowrap hover:bg-light-primary-container active:scale-95 transition-transform duration-state-change ease-state-change">
-              <span class="material-symbols-outlined text-title-md" aria-hidden="true">add_shopping_cart</span>
-              <span>Thêm giỏ</span>
-            </button>
-            <button type="button" data-buy-id="instax-mini-macaron" data-buy-name="Instax Mini Macaron" data-buy-price="280000" data-buy-img="images/instax_mini_macaron.jpg" class="buy-now-btn inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-2.5 rounded-full bg-light-primary text-light-on-primary border border-light-primary font-label text-label-sm whitespace-nowrap hover:opacity-90 active:scale-95 transition-transform duration-state-change ease-state-change">
-              <span>Mua ngay</span>
-            </button>
+            <a href="detail-instax-macaron.html" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-2.5 rounded-full bg-light-surface text-light-on-surface border border-light-outline-variant font-label text-label-sm whitespace-nowrap hover:bg-light-primary-container active:scale-95 transition-transform duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">visibility</span>
+              <span>Chi tiết</span>
+            </a>
+            <a href="contact.html" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-2.5 rounded-full bg-light-primary text-light-on-primary border border-light-primary font-label text-label-sm whitespace-nowrap hover:opacity-90 active:scale-95 transition-transform duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">call</span>
+              <span>Liên hệ</span>
+            </a>
           </div>
         </article>
 
@@ -713,13 +724,14 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <p class="font-body text-body-md text-light-on-surface-variant">Film chụp lấy liền Instax Mini hộp 10 tấm nổi bật với viền khung film slide cổ điển, mang lại nét retro gọn gàng và hoài niệm.</p>
           </div>
           <div class="grid grid-cols-2 gap-gutter-sm">
-            <button type="button" data-add-id="instax-mini-photo-slide" data-add-name="Instax Mini Photo Slide" data-add-price="275000" data-add-img="images/instax_mini_photo_slide.jpg" class="add-to-cart-btn inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-2.5 rounded-full bg-light-surface text-light-on-surface border border-light-outline-variant font-label text-label-sm whitespace-nowrap hover:bg-light-primary-container active:scale-95 transition-transform duration-state-change ease-state-change">
-              <span class="material-symbols-outlined text-title-md" aria-hidden="true">add_shopping_cart</span>
-              <span>Thêm giỏ</span>
-            </button>
-            <button type="button" data-buy-id="instax-mini-photo-slide" data-buy-name="Instax Mini Photo Slide" data-buy-price="275000" data-buy-img="images/instax_mini_photo_slide.jpg" class="buy-now-btn inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-2.5 rounded-full bg-light-primary text-light-on-primary border border-light-primary font-label text-label-sm whitespace-nowrap hover:opacity-90 active:scale-95 transition-transform duration-state-change ease-state-change">
-              <span>Mua ngay</span>
-            </button>
+            <a href="detail-instax-photo-slide.html" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-2.5 rounded-full bg-light-surface text-light-on-surface border border-light-outline-variant font-label text-label-sm whitespace-nowrap hover:bg-light-primary-container active:scale-95 transition-transform duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">visibility</span>
+              <span>Chi tiết</span>
+            </a>
+            <a href="contact.html" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-2.5 rounded-full bg-light-primary text-light-on-primary border border-light-primary font-label text-label-sm whitespace-nowrap hover:opacity-90 active:scale-95 transition-transform duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">call</span>
+              <span>Liên hệ</span>
+            </a>
           </div>
         </article>
 
@@ -741,13 +753,14 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <p class="font-body text-body-md text-light-on-surface-variant">Film chụp lấy liền Instax Mini hộp 10 tấm nổi bật với viền đen tuyền cá tính, mang lại nét sang trọng và làm nổi bật màu sắc ảnh bên trong.</p>
           </div>
           <div class="grid grid-cols-2 gap-gutter-sm">
-            <button type="button" data-add-id="instax-mini-black" data-add-name="Instax Mini Black Frame" data-add-price="275000" data-add-img="images/instax_mini_black.jpg" class="add-to-cart-btn inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-2.5 rounded-full bg-light-surface text-light-on-surface border border-light-outline-variant font-label text-label-sm whitespace-nowrap hover:bg-light-primary-container active:scale-95 transition-transform duration-state-change ease-state-change">
-              <span class="material-symbols-outlined text-title-md" aria-hidden="true">add_shopping_cart</span>
-              <span>Thêm giỏ</span>
-            </button>
-            <button type="button" data-buy-id="instax-mini-black" data-buy-name="Instax Mini Black Frame" data-buy-price="275000" data-buy-img="images/instax_mini_black.jpg" class="buy-now-btn inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-2.5 rounded-full bg-light-primary text-light-on-primary border border-light-primary font-label text-label-sm whitespace-nowrap hover:opacity-90 active:scale-95 transition-transform duration-state-change ease-state-change">
-              <span>Mua ngay</span>
-            </button>
+            <a href="detail-instax-black.html" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-2.5 rounded-full bg-light-surface text-light-on-surface border border-light-outline-variant font-label text-label-sm whitespace-nowrap hover:bg-light-primary-container active:scale-95 transition-transform duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">visibility</span>
+              <span>Chi tiết</span>
+            </a>
+            <a href="contact.html" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-2.5 rounded-full bg-light-primary text-light-on-primary border border-light-primary font-label text-label-sm whitespace-nowrap hover:opacity-90 active:scale-95 transition-transform duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">call</span>
+              <span>Liên hệ</span>
+            </a>
           </div>
         </article>
       </section>
@@ -977,6 +990,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       const cartFooter = document.getElementById('cart-footer');
 
       function renderCart() {
+        if (!cartBadge || !cartTotalEl || !checkoutBtn || !cartContainer) return;
         let qty = 0, total = 0;
         cart.forEach((i) => { qty += i.qty; total += i.qty * i.price; });
         cartBadge.textContent = String(qty);
@@ -1085,21 +1099,25 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
       window.addEventListener('shinbanfilm:stock-updated', renderCart);
 
-      document.getElementById('open-cart-btn').addEventListener('click', () => {
-        cartContainer.hidden = false;
-        cartFooter.hidden = false;
-        renderCart();
-        drawer.showModal();
-      });
-      document.getElementById('close-cart-btn').addEventListener('click', () => drawer.close());
-      drawer.addEventListener('click', (e) => {
-        if (e.target === drawer) drawer.close();
-      });
-      checkoutBtn.addEventListener('click', () => {
-        if (window.ShinAuth && !window.ShinAuth.requireAuth('checkout.html')) return;
-        saveCart();
-        window.location.href = 'checkout.html';
-      });
+      const openCartBtn = document.getElementById('open-cart-btn');
+      if (openCartBtn && drawer) {
+        openCartBtn.addEventListener('click', () => {
+          cartContainer.hidden = false;
+          cartFooter.hidden = false;
+          renderCart();
+          drawer.showModal();
+        });
+      }
+      const closeCartBtn = document.getElementById('close-cart-btn');
+      if (closeCartBtn && drawer) closeCartBtn.addEventListener('click', () => drawer.close());
+      if (drawer) drawer.addEventListener('click', (e) => { if (e.target === drawer) drawer.close(); });
+      if (checkoutBtn) {
+        checkoutBtn.addEventListener('click', () => {
+          if (window.ShinAuth && !window.ShinAuth.requireAuth('checkout.html')) return;
+          saveCart();
+          window.location.href = 'checkout.html';
+        });
+      }
 
       renderCart();
 

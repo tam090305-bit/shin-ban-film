@@ -172,11 +172,6 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <button id="nav-logout-btn" type="button" hidden aria-label="Đăng xuất" title="Đăng xuất" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-container-lowest text-light-on-surface-variant border border-light-outline-variant shrink-0 hover:bg-light-primary-container hover:text-light-primary transition-colors duration-state-change ease-state-change">
             <span class="material-symbols-outlined text-body-md sm:text-title-md" aria-hidden="true">logout</span>
           </button>
-          <a href="checkout.html" class="inline-flex items-center justify-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-full bg-light-primary text-light-on-primary border-2 border-light-primary font-label text-label-sm sm:text-label-lg whitespace-nowrap shrink-0 hover:opacity-90 active:scale-95 transition-transform duration-state-change ease-state-change">
-            <span class="material-symbols-outlined text-body-md sm:text-title-md shrink-0" aria-hidden="true">shopping_bag</span>
-            <span>Giỏ hàng</span>
-            <span id="cart-count-badge" class="inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full bg-light-surface-container-lowest text-light-primary font-label text-label-sm tabular-nums shrink-0">0</span>
-          </a>
         </div>
       </div>
     </header>
@@ -707,7 +702,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                       </a>
                       <div class="flex items-center gap-1.5 shrink-0">
                         <a href="${f.detailPage}" class="px-2.5 py-1.5 rounded-full bg-light-surface-container-lowest border border-light-outline-variant font-label text-label-sm text-light-on-surface hover:bg-light-primary-container whitespace-nowrap">Chi tiết</a>
-                        <button type="button" data-chat-add="${f.id}" class="px-3 py-1.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm hover:opacity-90 whitespace-nowrap">Thêm giỏ</button>
+                        <a href="contact.html" class="px-3 py-1.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm hover:opacity-90 whitespace-nowrap">Liên hệ</a>
                       </div>
                     </div>
                   `;

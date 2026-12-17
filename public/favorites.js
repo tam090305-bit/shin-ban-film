@@ -484,6 +484,13 @@
         top: 0;
         z-index: 30;
       }
+      .shin-sticky-subbar {
+        position: -webkit-sticky;
+        position: sticky;
+        top: calc(var(--shin-header-height, 68px) + 10px);
+        z-index: 20;
+        align-self: flex-start;
+      }
       #shin-mobile-nav {
         display: none;
       }
@@ -634,8 +641,23 @@
     header.appendChild(nav);
   }
 
+  function syncHeaderHeight() {
+    const header = document.querySelector('body > div > header');
+    if (!header) return;
+    document.documentElement.style.setProperty('--shin-header-height', header.offsetHeight + 'px');
+  }
+
   function ensureHeaderAndDrawer() {
     ensureMobileNav();
+    syncHeaderHeight();
+    const headerEl = document.querySelector('body > div > header');
+    if (headerEl && !headerEl.dataset.shinResizeBound) {
+      headerEl.dataset.shinResizeBound = 'true';
+      window.addEventListener('resize', syncHeaderHeight);
+      if (typeof ResizeObserver !== 'undefined') {
+        new ResizeObserver(syncHeaderHeight).observe(headerEl);
+      }
+    }
     const loginBtn = document.getElementById('nav-login-btn');
     const logoutBtn = document.getElementById('nav-logout-btn');
     const headerActions = (loginBtn && loginBtn.parentElement) || document.querySelector('header div.flex.items-center.shrink-0');

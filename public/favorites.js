@@ -475,8 +475,14 @@
 
       /* Global Mobile Responsive Polish */
       html, body {
-        overflow-x: hidden;
+        overflow-x: clip;
         max-width: 100%;
+      }
+      body > div > header {
+        position: -webkit-sticky;
+        position: sticky;
+        top: 0;
+        z-index: 30;
       }
       #shin-mobile-nav {
         display: none;

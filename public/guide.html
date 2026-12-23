@@ -181,8 +181,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       </div>
     </header>
 
-    <main class="flex-1 max-w-6xl w-full mx-auto px-page-margin pt-10 pb-section flex flex-col gap-8">
-      <section class="flex flex-col items-center text-center gap-gutter-sm py-2">
+    <main class="flex-1 max-w-6xl w-full mx-auto px-page-margin pt-14 pb-section flex flex-col gap-6">
+      <section class="flex flex-col items-start text-left gap-gutter-xs">
         <span class="inline-flex items-center gap-1 px-gutter-md py-1 rounded-full bg-light-primary-container text-light-on-primary-container font-label text-label-sm">
           HƯỚNG DẪN THỰC HÀNH • TỪ CƠ BẢN ĐẾN CHI TIẾT
         </span>
@@ -194,17 +194,17 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       <!-- Featured Guide -->
       <article class="rounded-xl bg-light-surface-container-lowest border border-light-outline-variant shadow-sm p-gutter-lg md:p-gutter-xl grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
         <a href="huong-dan-lap-film-35mm.html" class="lg:col-span-6 block rounded-lg overflow-hidden border border-light-outline-variant bg-card-cream group">
-          <img src="images/hero_film_desk.jpg" alt="Hướng dẫn lắp và tua film 35mm" class="w-full h-72 md:h-80 object-cover group-hover:scale-105 transition-transform duration-card-hover">
+          <img src="images/pns_load_film.jpg" alt="Hướng dẫn lắp và tua film 35mm" class="w-full h-72 md:h-80 object-cover group-hover:scale-105 transition-transform duration-card-hover">
         </a>
         <div class="lg:col-span-6 flex flex-col gap-gutter-md">
           <span class="inline-flex self-start px-gutter-md py-gutter-xs rounded-full bg-card-cream border border-light-outline-variant font-label text-label-sm text-light-primary">HƯỚNG DẪN NỔI BẬT • LẮP &amp; TUA FILM</span>
           <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-light-on-surface text-balance">
             <a href="huong-dan-lap-film-35mm.html" class="hover:text-light-primary transition-colors">
-              Hướng dẫn lắp &amp; tua film 35mm trên máy PnS (Point &amp; Shoot)
+              Hướng dẫn lắp &amp; tua film 35mm
             </a>
           </h2>
           <p class="font-body text-body-lg text-light-on-surface-variant text-pretty">
-            5 bước gọn nhẹ giúp bạn lắp film đúng vạch, nghe tiếng mô-tơ cuốn về số 1 và tua film an toàn trên mọi máy ảnh du lịch Point &amp; Shoot 35mm.
+            5 bước ngắn gọn, dễ hiểu giúp bạn lắp đúng vạch và tua film an toàn.
           </p>
           <a href="huong-dan-lap-film-35mm.html" class="inline-flex self-start items-center gap-gutter-xs font-label text-label-lg text-light-primary hover:underline">
             <span>Xem hướng dẫn từng bước</span>
@@ -221,29 +221,13 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <p class="font-body text-body-md text-light-on-surface-variant">Chọn mục bạn muốn xem nhanh khi chuẩn bị chụp cuộn film mới.</p>
           </div>
           <div class="flex flex-wrap gap-gutter-sm" role="group" aria-label="Lọc chủ đề cẩm nang">
-            <button type="button" data-guide-topic="all" aria-pressed="true" class="guide-filter-btn px-4 py-2 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm whitespace-nowrap">Tất cả (5)</button>
-            <button type="button" data-guide-topic="load" aria-pressed="false" class="guide-filter-btn px-4 py-2 rounded-full bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant hover:bg-light-primary-container font-label text-label-sm whitespace-nowrap">Lắp &amp; Tua film</button>
+            <button type="button" data-guide-topic="all" aria-pressed="true" class="guide-filter-btn px-4 py-2 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm whitespace-nowrap">Tất cả (4)</button>
             <button type="button" data-guide-topic="care" aria-pressed="false" class="guide-filter-btn px-4 py-2 rounded-full bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant hover:bg-light-primary-container font-label text-label-sm whitespace-nowrap">Bảo quản &amp; ISO</button>
             <button type="button" data-guide-topic="lab" aria-pressed="false" class="guide-filter-btn px-4 py-2 rounded-full bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant hover:bg-light-primary-container font-label text-label-sm whitespace-nowrap">Máy &amp; Tráng scan</button>
           </div>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-lg items-stretch">
-          <article data-guide-topic="load" class="guide-card h-full flex flex-col justify-between gap-gutter-md p-gutter-lg rounded-lg bg-light-surface-container-lowest border border-light-outline-variant shadow-sm hover:shadow-md transition-shadow duration-card-hover">
-            <div class="flex flex-col gap-gutter-md">
-              <span class="inline-flex self-start px-gutter-md py-gutter-xs rounded-full bg-card-cream border border-light-outline-variant font-label text-label-sm text-light-primary">THỰC HÀNH</span>
-              <h3 class="font-headline text-headline-sm text-light-on-surface">
-                <a href="huong-dan-lap-film-35mm.html" class="hover:text-light-primary transition-colors">Cách lắp &amp; tua film 35mm</a>
-              </h3>
-              <p class="font-body text-body-md text-light-on-surface-variant">
-                5 bước lắp film vào vạch cam/đỏ trên máy PnS, kiểm tra bộ đếm số 1 và chờ máy tự tua hết mới mở nắp.
-              </p>
-            </div>
-            <a href="huong-dan-lap-film-35mm.html" class="inline-flex items-center gap-gutter-xs font-label text-label-sm text-light-primary hover:underline">
-              <span>Đọc hướng dẫn</span>
-              <span class="material-symbols-outlined text-body-md" aria-hidden="true">arrow_forward</span>
-            </a>
-          </article>
 
           <article data-guide-topic="care" class="guide-card h-full flex flex-col justify-between gap-gutter-md p-gutter-lg rounded-lg bg-light-surface-container-lowest border border-light-outline-variant shadow-sm hover:shadow-md transition-shadow duration-card-hover">
             <div class="flex flex-col gap-gutter-md">

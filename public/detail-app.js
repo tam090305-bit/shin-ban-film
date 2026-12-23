@@ -568,11 +568,11 @@
   const GUIDE_DETAILS = {
     'kodak-gold': {
       flavor: 'Sắc vàng mật ong ấm áp, độ bão hòa màu dịu nịnh da người châu Á, hạt film mịn tự nhiên và dải nhạy sáng (latitude) rộng nên rất khó bị hỏng ảnh ngay cả khi đo sáng lệch 1–2 stop.',
-      cameras: 'Chạy cực mượt trên các dòng máy Point & Shoot (PnS) 35mm tự động như Olympus Mju, Canon Autoboy, Nikon L35AF, Pentax Espio, Fujifilm Cardia.',
+      cameras: 'Chạy cực mượt trên các dòng máy du lịch 35mm tự động như Olympus Mju, Canon Autoboy, Nikon L35AF, Pentax Espio, Fujifilm Cardia.',
       process: 'Tráng màu hóa chất C-41 phổ biến nhất — mọi lab tại Việt Nam đều nhận tráng & scan lấy file trong ngày.',
       tips: [
         'Đẹp nhất vào khung giờ nắng sáng (7h–10h) hoặc nắng xế chiều (15h30–17h30) để lấy ánh vàng tự nhiên.',
-        'Máy PnS sẽ tự đọc mã DX Code ISO 200 trên vỏ cuộn — bạn chỉ cần đứng đủ sáng ngoài trời, giữ khoảng cách tối thiểu 0.8–1m rồi bấm chụp.',
+        'Máy sẽ tự đọc mã DX Code ISO 200 trên vỏ cuộn — bạn chỉ cần đứng đủ sáng ngoài trời, giữ khoảng cách tối thiểu 0.8–1m rồi bấm chụp.',
         'Khi bước vào quán cà phê hoặc buổi tối, nhớ bật Flash vì ISO 200 khá chậm trong môi trường thiếu sáng.',
         'Chụp hết 36 kiểu, chờ máy PnS tự tua mô-tơ dừng hẳn (bộ đếm về 0/E) rồi mới mở nắp lưng máy.'
       ],
@@ -580,23 +580,23 @@
     },
     'fuji-c200': {
       flavor: 'Thiên về tông xanh lá mát mắt, xanh dương trong trẻo và sắc hồng da tự nhiên. Độ tương phản vừa phải giúp giữ chi tiết vùng bóng râm và ánh sáng gắt rất hài hòa.',
-      cameras: 'Cực kỳ hợp các dòng máy du lịch Point & Shoot (PnS) 35mm — tự đo sáng nhanh và cho màu xanh mát dịu rất nịnh mắt.',
+      cameras: 'Cực kỳ hợp các dòng máy du lịch 35mm — tự đo sáng nhanh và cho màu xanh mát dịu rất nịnh mắt.',
       process: 'Chuẩn tráng màu C-41 tiêu chuẩn, dễ tráng scan bằng cả máy Noritsu (màu trong dịu) lẫn Frontier (màu tươi rực).',
       tips: [
         'Cực kỳ hợp bối cảnh nhiều cây xanh, công viên, đồi thông Đà Lạt, biển xanh hoặc áo dài trắng.',
         'Với máy Point & Shoot, ưu tiên đứng ngược/xiên nắng nhẹ để tóc và da bắt sáng mà không bị gắt bóng.',
         'Hạn chế chụp tối không flash; nếu chụp trong nhà nên đứng gần cửa sổ lớn có ánh sáng trời.',
-        'Cuộn có sẵn mã DX Code ISO 200, lắp vào máy PnS đúng vạch cam/đỏ và chờ bộ đếm lên số 1 là sẵn sàng chụp.'
+        'Cuộn có sẵn mã DX Code ISO 200, lắp vào máy đúng vạch cam/đỏ và chờ bộ đếm lên số 1 là sẵn sàng chụp.'
       ],
       story: 'Nhiều bạn thích Fuji C200 vì cảm giác "thanh mát kiểu Nhật": những hàng cây xanh, bầu trời sau cơn mưa hay góc phố yên tĩnh buổi sáng đều lên màu nhẹ nhàng và dễ chịu.'
     },
     'colorplus': {
       flavor: 'Hạt film mịn, sắc màu ngả hoài niệm thập niên 90 với tông vàng nâu cổ điển nhẹ nhàng, không quá rực gắt như Gold 200.',
-      cameras: 'Rất hợp máy PnS ống kính cố định 35mm/38mm hoặc PnS Zoom nhẹ để mang theo dạo phố, đi cà phê mỗi ngày.',
+      cameras: 'Rất hợp máy ống kính cố định 35mm/38mm hoặc PnS Zoom nhẹ để mang theo dạo phố, đi cà phê mỗi ngày.',
       process: 'Tráng chuẩn C-41 thông dụng tại tất cả lab film.',
       tips: [
         'Hợp ánh sáng ban ngày nắng vừa, phố cổ, tường vàng, biển hiệu cũ và các góc quán cà phê sáng.',
-        'Giữ chắc tay khoảng 1 giây khi bấm chụp lúc trời dịu nắng để máy PnS đo sáng và lấy nét sắc nét nhất.',
+        'Giữ chắc tay khoảng 1 giây khi bấm chụp lúc trời dịu nắng để máy đo sáng và lấy nét sắc nét nhất.',
         'Chụp đủ sáng hoặc dư sáng nhẹ 1/2 stop sẽ cho hạt mịn và chuyển màu mượt hơn thiếu sáng.',
         'Đừng mở nắp kiểm tra buồng film khi đang chụp dở — xem số kiểu trên đồng hồ đếm của máy.'
       ],
@@ -604,7 +604,7 @@
     },
     'fuji-c400': {
       flavor: 'Độ nhạy sáng ISO 400 gấp đôi dòng 200 giúp bắt khoảnh khắc nhanh hơn, màu sắc cân bằng tươi sáng, giữ tốt sắc xanh đặc trưng nhưng vẫn dễ chịu ở vùng tối.',
-      cameras: 'Cực kỳ đa dụng cho mọi máy PnS tự động (tự đọc DX Code ISO 400), thoải mái mang theo suốt cả ngày từ sáng đến chiều tối.',
+      cameras: 'Cực kỳ đa dụng cho mọi máy 35mm tự động (tự đọc DX Code ISO 400), thoải mái mang theo suốt cả ngày từ sáng đến chiều tối.',
       process: 'Chuẩn tráng C-41 tiêu chuẩn, tráng nhanh tại mọi lab.',
       tips: [
         'Thoải mái chụp trong ngày trời râm nhiều mây, trong nhà có đèn sáng hoặc lúc hoàng hôn dịu.',
@@ -616,7 +616,7 @@
     },
     'ultramax': {
       flavor: 'Tương phản cao, màu sắc rực rỡ nổi bật (đặc biệt sắc đỏ, xanh dương và vàng), hạt film hơi đậm cá tính mang lại chất ảnh sống động và năng lượng.',
-      cameras: 'Bạn đồng hành tuyệt vời cho máy PnS du lịch hoặc half-frame 35mm khi đi chơi xa, thời tiết thay đổi liên tục.',
+      cameras: 'Bạn đồng hành tuyệt vời cho máy du lịch hoặc half-frame 35mm khi đi chơi xa, thời tiết thay đổi liên tục.',
       process: 'Tráng C-41 tiêu chuẩn, dễ đọc màu ở mọi phòng lab.',
       tips: [
         'Lý tưởng cho những chuyến du lịch thời tiết thất thường lúc nắng lúc mây.',
@@ -628,12 +628,12 @@
     },
     'rosfilm': {
       flavor: 'Cuộn 24 kiểu chụp rất gọn — tông màu tự nhiên, hơi dịu hoài niệm, độ tương phản nhẹ giúp người mới làm quen nhanh chóng có thành quả ưng ý mà không phải chờ chụp đủ 36 tấm quá lâu.',
-      cameras: 'Phù hợp hầu hết máy ảnh du lịch Point & Shoot (PnS) 35mm có đọc DX Code.',
+      cameras: 'Phù hợp hầu hết máy ảnh du lịch 35mm có đọc DX Code.',
       process: 'Tráng theo chuẩn C-41 phổ biến tại mọi lab.',
       tips: [
         'Rất hợp cho cuộn test máy ảnh cũ vừa mua hoặc chụp gọn cho một chuyến đi cuối tuần.',
         'ISO 400 dễ chụp từ ngoài trời râm mát đến quán cà phê ánh sáng tự nhiên.',
-        'Cuộn này dài 24 kiểu: chụp hết tầm kiểu 24–25 thì máy PnS sẽ tự động tua film về vỏ — nhớ chờ mô-tơ dừng hẳn mới mở nắp.',
+        'Cuộn này dài 24 kiểu: chụp hết tầm kiểu 24–25 thì máy sẽ tự động tua film về vỏ — nhớ chờ mô-tơ dừng hẳn mới mở nắp.',
         'Chờ máy PnS tự tua cuộn film vào hẳn bên trong vỏ rồi mới mở nắp lưng lấy ra.'
       ],
       story: 'Với 24 kiểu vừa vặn cho một buổi dạo phố cuối tuần, Rosfilm 400 giúp bạn sớm được nhìn thấy thành quả cuộn film của mình mà không lo máy bị kẹt cuộn quá lâu.'
@@ -652,7 +652,7 @@
     },
     'yesstar-200': {
       flavor: 'Tông ấm dịu hơi ngả vàng và đỏ hồng nhẹ, tương phản hài hòa cùng hạt film rõ nét tạo cảm giác chân thật như ảnh gia đình thập niên trước.',
-      cameras: 'Thích hợp với các dòng máy PnS 35mm tự động đọc ISO 200 để chụp ban ngày du lịch và đời thường.',
+      cameras: 'Thích hợp với các dòng máy 35mm tự động đọc ISO 200 để chụp ban ngày du lịch và đời thường.',
       process: 'Tráng chuẩn C-41 thông dụng tại các lab.',
       tips: [
         'Phát huy đẹp nhất dưới ánh sáng ban ngày nắng vừa đến nắng đẹp.',

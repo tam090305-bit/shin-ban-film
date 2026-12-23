@@ -487,7 +487,7 @@
       .shin-sticky-subbar {
         position: -webkit-sticky;
         position: sticky;
-        top: calc(var(--shin-header-height, 68px) + 10px);
+        top: calc(var(--shin-header-height, 68px) + 12px);
         z-index: 20;
         align-self: flex-start;
       }
@@ -618,7 +618,7 @@
       { href: 'index.html', label: 'Trang chủ' },
       { href: 'products.html', label: 'Sản phẩm' },
       { href: 'news.html', label: 'Tin tức' },
-      { href: 'guide.html', label: 'Cẩm nang' },
+      { href: 'guide.html', label: 'Sổ Tay Film' },
       { href: 'consult.html', label: 'Tư vấn' },
       { href: 'contact.html', label: 'Liên hệ' },
     ];
@@ -634,7 +634,7 @@
     if (!desktopNav.querySelector('a[href="guide.html"]')) {
       const guideLink = document.createElement('a');
       guideLink.href = 'guide.html';
-      guideLink.textContent = 'Cẩm nang';
+      guideLink.textContent = 'Sổ Tay Film';
       guideLink.className = GUIDE_FILES.has(currentFile)
         ? 'font-label text-label-lg text-light-primary whitespace-nowrap transition-colors duration-state-change ease-state-change'
         : 'font-label text-label-lg text-light-on-surface hover:text-light-primary whitespace-nowrap transition-colors duration-state-change ease-state-change';

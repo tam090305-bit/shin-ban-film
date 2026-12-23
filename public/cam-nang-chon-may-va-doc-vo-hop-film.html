@@ -166,61 +166,38 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       <article class="rounded-xl bg-light-surface-container-lowest border border-light-outline-variant shadow-sm p-gutter-lg md:p-gutter-xl flex flex-col gap-gutter-xl">
         <header class="flex flex-col gap-gutter-md">
           <span class="inline-flex self-start px-gutter-md py-gutter-xs rounded-full bg-card-mint border border-light-outline-variant font-label text-label-sm text-light-primary">
-            NHẬP MÔN • MÁY & FILM
+            THÔNG SỐ FILM 35MM
           </span>
           <h1 class="font-display text-headline-lg-mobile md:text-display-lg-mobile text-light-on-surface text-balance">
-            Cách đọc thông số trên vỏ hộp film & chọn chiếc máy ảnh đầu tiên
+            Cách đọc thông số trên vỏ hộp film
           </h1>
-          <p class="font-body text-body-lg text-light-on-surface-variant text-pretty">
-            Nhìn trên vỏ cuộn film thấy 135-36, ISO 200, C-41 hay DX Code — tất cả đều có ý nghĩa rất đơn giản giúp bạn chọn đúng cuộn hợp máy ảnh của mình.
-          </p>
         </header>
 
-        
         <section class="flex flex-col gap-gutter-md pt-gutter-md border-t border-light-outline-variant">
-          <h2 class="font-headline text-headline-sm text-light-on-surface">1. Giải mã nhanh các ký hiệu trên vỏ cuộn film</h2>
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-gutter-md">
             <div class="p-gutter-md rounded-lg bg-light-surface border border-light-outline-variant flex flex-col gap-gutter-xs">
               <strong class="font-title text-title-md text-light-primary">135 / 35mm</strong>
-              <p class="font-body text-body-md text-light-on-surface-variant">Khổ film phổ biến nhất thế giới — dùng được cho hầu hết máy ảnh du lịch PnS, SLR và half-frame thông dụng.</p>
+              <p class="font-body text-body-md text-light-on-surface-variant">Khổ film phổ biến nhất, lắp vừa đa số máy ảnh film hiện nay.</p>
             </div>
             <div class="p-gutter-md rounded-lg bg-light-surface border border-light-outline-variant flex flex-col gap-gutter-xs">
               <strong class="font-title text-title-md text-light-primary">24 exp / 36 exp</strong>
-              <p class="font-body text-body-md text-light-on-surface-variant">Số kiểu chụp tiêu chuẩn trên mỗi cuộn. Máy half-frame (như Kodak Ektar H35, Pentax 17) có thể chụp gấp đôi lên 48–72 kiểu.</p>
+              <p class="font-body text-body-md text-light-on-surface-variant">Số kiểu chụp tối đa trên mỗi cuộn (half-frame chụp được gấp đôi).</p>
             </div>
             <div class="p-gutter-md rounded-lg bg-light-surface border border-light-outline-variant flex flex-col gap-gutter-xs">
-              <strong class="font-title text-title-md text-light-primary">ISO / ASA (200 – 400 – 800)</strong>
-              <p class="font-body text-body-md text-light-on-surface-variant">Độ nhạy sáng: số nhỏ chụp ngoài trời nắng đẹp mịn màng; số lớn chụp dễ hơn khi trời râm hoặc trong quán cà phê.</p>
+              <strong class="font-title text-title-md text-light-primary">ISO 200 – 400</strong>
+              <p class="font-body text-body-md text-light-on-surface-variant">200 hợp nắng đẹp ngoài trời; 400 hợp trời râm và trong nhà.</p>
             </div>
             <div class="p-gutter-md rounded-lg bg-light-surface border border-light-outline-variant flex flex-col gap-gutter-xs">
-              <strong class="font-title text-title-md text-light-primary">Chuẩn tráng C-41</strong>
-              <p class="font-body text-body-md text-light-on-surface-variant">Hóa chất tráng film màu âm bản tiêu chuẩn. Tất cả dòng Kodak Gold, ColorPlus, UltraMax, Fuji C200/C400, Rosfilm, Yes!Star đều tráng C-41.</p>
+              <strong class="font-title text-title-md text-light-primary">Chuẩn C-41</strong>
+              <p class="font-body text-body-md text-light-on-surface-variant">Chuẩn tráng màu thông dụng nhất, gửi Lab nào cũng nhận.</p>
             </div>
             <div class="p-gutter-md rounded-lg bg-light-surface border border-light-outline-variant flex flex-col gap-gutter-xs">
               <strong class="font-title text-title-md text-light-primary">Mã DX Code</strong>
-              <p class="font-body text-body-md text-light-on-surface-variant">Ô bàn cờ bạc-đen trên thân lõi kim loại giúp máy PnS tự động nhận biết ISO 200 hay 400 mà không cần chỉnh tay.</p>
+              <p class="font-body text-body-md text-light-on-surface-variant">Ô bạc-đen trên lõi film giúp máy tự nhận biết ISO.</p>
             </div>
             <div class="p-gutter-md rounded-lg bg-light-surface border border-light-outline-variant flex flex-col gap-gutter-xs">
-              <strong class="font-title text-title-md text-light-primary">Date (Hạn sử dụng)</strong>
-              <p class="font-body text-body-md text-light-on-surface-variant">Film còn hạn (fresh date) cho màu chuẩn, trong trẻo và ít bị xỉn hạt; rất quan trọng khi bạn mới tập chơi.</p>
-            </div>
-          </div>
-        </section>
-
-        <section class="flex flex-col gap-gutter-md pt-gutter-md border-t border-light-outline-variant">
-          <h2 class="font-headline text-headline-sm text-light-on-surface">2. Chọn dòng máy ảnh film nào để bắt đầu?</h2>
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-md">
-            <div class="p-gutter-md rounded-lg bg-card-cream border border-light-outline-variant flex flex-col gap-gutter-xs">
-              <h3 class="font-headline text-title-md text-light-on-surface">PnS ống kính cố định</h3>
-              <p class="font-body text-body-md text-light-on-surface-variant">Nhỏ gọn bỏ túi, khẩu mở lớn hơn (f/2.8–f/3.5), lấy nét nhanh và ảnh trong trẻo — cực hợp chụp phố xá, du lịch &amp; đời thường.</p>
-            </div>
-            <div class="p-gutter-md rounded-lg bg-card-mint border border-light-outline-variant flex flex-col gap-gutter-xs">
-              <h3 class="font-headline text-title-md text-light-on-surface">PnS Zoom tự động</h3>
-              <p class="font-body text-body-md text-light-on-surface-variant">Linh hoạt kéo xa/gần (thường 38–70mm hoặc 38–115mm), tự đo sáng, tự cuốn và tự tua film — tiện lợi cho người mới bắt đầu.</p>
-            </div>
-            <div class="p-gutter-md rounded-lg bg-card-blush border border-light-outline-variant flex flex-col gap-gutter-xs">
-              <h3 class="font-headline text-title-md text-light-on-surface">Half-frame 35mm</h3>
-              <p class="font-body text-body-md text-light-on-surface-variant">Dùng chung cuộn film 35mm nhưng chia đôi khung hình — 1 cuộn 36 kiểu chụp được tới 72 tấm, cực tiết kiệm cho chuyến đi dài.</p>
+              <strong class="font-title text-title-md text-light-primary">Date (HSD)</strong>
+              <p class="font-body text-body-md text-light-on-surface-variant">Nên chọn film còn hạn để màu lên trong và chuẩn nhất.</p>
             </div>
           </div>
         </section>

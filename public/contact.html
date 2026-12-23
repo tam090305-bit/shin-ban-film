@@ -161,6 +161,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <a href="index.html" class="font-label text-label-lg text-light-on-surface hover:text-light-primary whitespace-nowrap transition-colors duration-state-change ease-state-change">Trang chủ</a>
           <a href="products.html" class="font-label text-label-lg text-light-on-surface hover:text-light-primary whitespace-nowrap transition-colors duration-state-change ease-state-change">Sản phẩm</a>
           <a href="news.html" class="font-label text-label-lg text-light-on-surface hover:text-light-primary whitespace-nowrap transition-colors duration-state-change ease-state-change">Tin tức</a>
+          <a href="guide.html" class="font-label text-label-lg text-light-on-surface hover:text-light-primary whitespace-nowrap transition-colors duration-state-change ease-state-change">Cẩm nang</a>
           <a href="contact.html" aria-current="page" class="font-label text-label-lg text-light-primary whitespace-nowrap transition-colors duration-state-change ease-state-change">Liên hệ</a>
         </nav>
 
@@ -186,10 +187,42 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           Liên hệ với Shin
         </h1>
         <p class="font-body text-body-lg text-light-on-surface-variant max-w-2xl">
-          Cần tư vấn chọn cuộn film hợp máy hoặc đặt số lượng nhiều cho chuyến đi?<br>
-          Liên hệ hoặc nhắn Shin ngay nhé!
+          Chọn 1 trong 2 kênh bên dưới để nhắn tin mua hàng hoặc nhờ Shin tư vấn chọn cuộn film hợp máy nhé!
         </p>
       </div>
+
+      <!-- Direct Messaging Choices: Instagram or Zalo -->
+      <section class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
+        <a href="https://www.instagram.com/shinchan.filmm/" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between gap-gutter-md p-gutter-lg rounded-xl bg-card-blush border-2 border-light-outline-variant hover:border-light-primary hover:shadow-md transition-all">
+          <div class="flex items-center gap-gutter-md min-w-0">
+            <div class="w-12 h-12 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-primary flex items-center justify-center shrink-0">
+              <svg viewBox="0 0 24 24" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+                <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+                <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+              </svg>
+            </div>
+            <div class="min-w-0">
+              <p class="font-label text-label-sm text-light-on-surface-variant">Nhắn tin qua Instagram</p>
+              <p class="font-headline text-title-md text-light-primary truncate">@shinchan.filmm</p>
+            </div>
+          </div>
+          <span class="material-symbols-outlined text-title-md text-light-primary shrink-0" aria-hidden="true">open_in_new</span>
+        </a>
+
+        <a href="https://zalo.me/0932511086" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between gap-gutter-md p-gutter-lg rounded-xl bg-card-mint border-2 border-light-outline-variant hover:border-light-tertiary hover:shadow-md transition-all">
+          <div class="flex items-center gap-gutter-md min-w-0">
+            <div class="w-12 h-12 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-tertiary flex items-center justify-center shrink-0 font-headline text-label-sm font-extrabold">
+              Zalo
+            </div>
+            <div class="min-w-0">
+              <p class="font-label text-label-sm text-light-on-surface-variant">Nhắn tin qua Zalo</p>
+              <p class="font-headline text-title-md text-light-tertiary tabular-nums">0932511086</p>
+            </div>
+          </div>
+          <span class="material-symbols-outlined text-title-md text-light-tertiary shrink-0" aria-hidden="true">open_in_new</span>
+        </a>
+      </section>
 
       <section class="p-gutter-lg md:p-gutter-xl rounded-xl bg-light-surface-container-lowest border border-light-outline-variant shadow-sm grid grid-cols-1 md:grid-cols-2 gap-gutter-lg">
         <div class="flex items-start gap-gutter-md md:col-span-2 pb-gutter-md border-b border-light-outline-variant">

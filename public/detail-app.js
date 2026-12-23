@@ -546,7 +546,206 @@
     });
 
     if (addedNotice) addedNotice.hidden = true;
+    renderRollKnowledge(key, r);
     renderSlide();
+  }
+
+  function makeInstaxGuide(vibeTitle, frameDesc, bestFor) {
+    return {
+      flavor: frameDesc,
+      cameras: 'Tương thích toàn bộ máy chụp lấy liền Fujifilm Instax Mini (Mini 11, Mini 12, Mini 40, Mini 90, Mini Evo, Mini LiPlay) và máy in ảnh Instax Mini Link.',
+      process: 'Tự tráng hóa chất ngay trong tấm ảnh (~90 giây hiện rõ hình). Không lắc mạnh ảnh khi đang lên màu, giữ ảnh nơi râm mát để màu ổn định.',
+      tips: [
+        'Mở nắp máy ở nơi mát/bóng râm, căn đúng vạch màu vàng trên hộp film trùng với vạch vàng trong khoang máy.',
+        'Tuyệt đối không ấn ngón tay vào phần cửa sổ hình vuông phía sau hộp film và không mở nắp khi bộ đếm ảnh chưa về 0.',
+        'Bấm nút chụp tấm đầu tiên để đẩy miếng bìa nhựa đen bảo vệ ra trước khi bắt đầu chụp.',
+        bestFor
+      ],
+      story: `${vibeTitle}: chỉ 1–2 phút chờ đợi là bạn đã cầm trên tay tấm ảnh kỷ niệm có thể viết lời nhắn lên viền hoặc kẹp vào sổ nhật ký.`
+    };
+  }
+
+  const GUIDE_DETAILS = {
+    'kodak-gold': {
+      flavor: 'Sắc vàng mật ong ấm áp, độ bão hòa màu dịu nịnh da người châu Á, hạt film mịn tự nhiên và dải nhạy sáng (latitude) rộng nên rất khó bị hỏng ảnh ngay cả khi đo sáng lệch 1–2 stop.',
+      cameras: 'Chạy mượt trên mọi máy 35mm từ Point & Shoot tự động (Olympus Mju, Canon Autoboy, Nikon L35AF) đến máy cơ SLR (Pentax K1000, Canon AE-1, Nikon FM2).',
+      process: 'Tráng màu hóa chất C-41 phổ biến nhất — mọi lab tại Việt Nam đều nhận tráng & scan lấy file trong ngày.',
+      tips: [
+        'Đẹp nhất vào khung giờ nắng sáng (7h–10h) hoặc nắng xế chiều (15h30–17h30) để lấy ánh vàng tự nhiên.',
+        'Nếu dùng máy cơ, có thể bù sáng nhẹ (+1/2 hoặc +1 stop, hoặc set ISO 160) để vùng tối trong suốt và màu da sáng mịn hơn.',
+        'Khi bước vào quán cà phê hoặc buổi tối, nhớ bật Flash vì ISO 200 khá chậm trong môi trường thiếu sáng.',
+        'Chụp xong nhớ tua film về hết lõi trước khi mở nắp lưng máy để tránh cháy sáng.'
+      ],
+      story: 'Kodak Gold 200 thường là "cuộn film quốc dân" đầu đời của rất nhiều người chơi analog: chỉ cần một buổi chiều nắng nhẹ dạo biển hay đi dã ngoại cùng bạn bè, 36 kiểu ảnh hiện lên đều mang cảm giác ấm áp như ký ức mùa hè.'
+    },
+    'fuji-c200': {
+      flavor: 'Thiên về tông xanh lá mát mắt, xanh dương trong trẻo và sắc hồng da tự nhiên. Độ tương phản vừa phải giúp giữ chi tiết vùng bóng râm và ánh sáng gắt rất hài hòa.',
+      cameras: 'Hợp cả máy du lịch PnS lẫn máy cơ SLR, đặc biệt phát huy thế mạnh khi kết hợp với ống kính có lớp phủ dịu sáng.',
+      process: 'Chuẩn tráng màu C-41 tiêu chuẩn, dễ tráng scan bằng cả máy Noritsu (màu trong dịu) lẫn Frontier (màu tươi rực).',
+      tips: [
+        'Cực kỳ hợp bối cảnh nhiều cây xanh, công viên, đồi thông Đà Lạt, biển xanh hoặc áo dài trắng.',
+        'Với máy Point & Shoot, ưu tiên đứng ngược/xiên nắng nhẹ để tóc và da bắt sáng mà không bị gắt bóng.',
+        'Hạn chế chụp tối không flash; nếu chụp trong nhà nên đứng gần cửa sổ lớn có ánh sáng trời.',
+        'Đọc kỹ DX Code trên vỏ cuộn hoặc set ISO 200 chuẩn trên máy cơ trước khi chụp.'
+      ],
+      story: 'Nhiều bạn thích Fuji C200 vì cảm giác "thanh mát kiểu Nhật": những hàng cây xanh, bầu trời sau cơn mưa hay góc phố yên tĩnh buổi sáng đều lên màu nhẹ nhàng và dễ chịu.'
+    },
+    'colorplus': {
+      flavor: 'Hạt film mịn, sắc màu ngả hoài niệm thập niên 90 với tông vàng nâu cổ điển nhẹ nhàng, không quá rực gắt như Gold 200.',
+      cameras: 'Rất hợp các máy cơ cổ điển hoặc máy compact ống kính 35mm/38mm để chụp đường phố đời thường.',
+      process: 'Tráng chuẩn C-41 thông dụng tại tất cả lab film.',
+      tips: [
+        'Hợp ánh sáng ban ngày nắng vừa, phố cổ, tường vàng, biển hiệu cũ và các góc quán cà phê sáng.',
+        'Giữ tốc độ chụp tối thiểu 1/60s–1/125s khi cầm tay với máy cơ để ảnh sắc nét.',
+        'Chụp đủ sáng hoặc dư sáng nhẹ 1/2 stop sẽ cho hạt mịn và chuyển màu mượt hơn thiếu sáng.',
+        'Đừng mở nắp kiểm tra buồng film khi đang chụp dở — xem số kiểu trên đồng hồ đếm của máy.'
+      ],
+      story: 'Nếu Kodak Gold 200 là nắng rực ngày hè, thì ColorPlus 200 giống một buổi chiều dạo quanh khu phố cũ với nhịp sống chậm rãi và hoài niệm.'
+    },
+    'fuji-c400': {
+      flavor: 'Độ nhạy sáng ISO 400 gấp đôi dòng 200 giúp bắt khoảnh khắc nhanh hơn, màu sắc cân bằng tươi sáng, giữ tốt sắc xanh đặc trưng nhưng vẫn dễ chịu ở vùng tối.',
+      cameras: 'Cực kỳ đa dụng cho máy PnS tự động (đọc DX Code ISO 400) lẫn máy cơ SLR khi mang theo suốt cả ngày từ sáng đến chiều tối.',
+      process: 'Chuẩn tráng C-41 tiêu chuẩn, tráng nhanh tại mọi lab.',
+      tips: [
+        'Thoải mái chụp trong ngày trời râm nhiều mây, trong nhà có đèn sáng hoặc lúc hoàng hôn dịu.',
+        'Có thể dùng tốc độ màn trập nhanh hơn (1/250s–1/500s) để bắt chuyển động đi bộ, xe cộ không bị nhòe.',
+        'Nếu chụp ban đêm ngoài đường hoặc tiệc tối, vẫn nên bật Flash và đứng trong khoảng 1.5–3m.',
+        'Khi đi máy bay dài hoặc nhiều chặng, có thể xin soi kiểm tra thủ công nếu muốn cẩn thận tối đa.'
+      ],
+      story: 'Fuji C400 là lựa chọn "mang một cuộn đi cả ngày": sáng chụp dưới bóng râm công viên, trưa ghé quán cà phê ánh đèn vàng và chiều đón gió ven sông đều không phải lo lắng đổi film.'
+    },
+    'ultramax': {
+      flavor: 'Tương phản cao, màu sắc rực rỡ nổi bật (đặc biệt sắc đỏ, xanh dương và vàng), hạt film hơi đậm cá tính mang lại chất ảnh sống động và năng lượng.',
+      cameras: 'Bạn đồng hành tuyệt vời cho máy PnS du lịch, máy half-frame hoặc máy cơ SLR chuyên chụp đường phố.',
+      process: 'Tráng C-41 tiêu chuẩn, dễ đọc màu ở mọi phòng lab.',
+      tips: [
+        'Lý tưởng cho những chuyến du lịch thời tiết thất thường lúc nắng lúc mây.',
+        'Thử chụp hoàng hôn, bảng hiệu neon đầu giờ tối hoặc không gian có nhiều màu sắc rực rỡ.',
+        'Dải nhạy sáng tốt giúp ảnh vẫn cứu được chi tiết nếu lỡ chụp hơi dư sáng giữa trưa.',
+        'Với cảnh tối hẳn trong phòng, bật Flash sẽ tạo hiệu ứng retro cực kỳ bắt mắt.'
+      ],
+      story: 'UltraMax 400 sinh ra cho những chuyến đi ngẫu hứng: từ lúc bình minh vừa lên đến bữa ăn tối dưới ánh đèn đường đều cho ra màu sắc đậm đà, tràn đầy sức sống.'
+    },
+    'rosfilm': {
+      flavor: 'Cuộn 24 kiểu chụp rất gọn — tông màu tự nhiên, hơi dịu hoài niệm, độ tương phản nhẹ giúp người mới làm quen nhanh chóng có thành quả ưng ý mà không phải chờ chụp đủ 36 tấm quá lâu.',
+      cameras: 'Phù hợp máy 35mm tự động (PnS) lẫn máy cơ SLR.',
+      process: 'Tráng theo chuẩn C-41 phổ biến tại mọi lab.',
+      tips: [
+        'Rất hợp cho cuộn test máy ảnh cũ vừa mua hoặc chụp gọn cho một chuyến đi cuối tuần.',
+        'ISO 400 dễ chụp từ ngoài trời râm mát đến quán cà phê ánh sáng tự nhiên.',
+        'Chú ý cuộn này dài 24 kiểu: khi lên cò thấy nặng tay ở khoảng kiểu 24–25 thì dừng ngay, không cố kéo mạnh kẻo đứt đầu film.',
+        'Tua film về vỏ hoàn toàn trước khi mở nắp lưng.'
+      ],
+      story: 'Với 24 kiểu vừa vặn cho một buổi dạo phố cuối tuần, Rosfilm 400 giúp bạn sớm được nhìn thấy thành quả cuộn film của mình mà không lo máy bị kẹt cuộn quá lâu.'
+    },
+    'yesstar': {
+      flavor: 'Tông ấm hoài cổ, khối ảnh rõ nét và có hạt film nổi rõ mang lại vẻ mộc mạc, hơi bụi bặm cổ điển.',
+      cameras: 'Chạy tốt trên mọi máy ảnh 35mm dùng film chuẩn 135.',
+      process: 'Tráng chuẩn hóa chất C-41 thông dụng.',
+      tips: [
+        'Phù hợp chụp chân dung đời thường, kiến trúc cũ, xe cổ hoặc không gian gỗ ấm.',
+        'Chụp đủ sáng hoặc dư nhẹ 1/2 stop để kiểm soát độ hạt mịn đẹp nhất.',
+        'Trong môi trường ánh sáng yếu buổi tối nên kết hợp Flash.',
+        'Bảo quản nơi khô ráo, tránh nắng nóng trực tiếp sau khi chụp xong.'
+      ],
+      story: 'Yes!Star 400 hợp với những ai yêu thích vẻ thô mộc, chân thật của hạt film analog cổ điển khi ghi lại nhịp sống thường nhật.'
+    },
+    'yesstar-200': {
+      flavor: 'Tông ấm dịu hơi ngả vàng và đỏ hồng nhẹ, tương phản hài hòa cùng hạt film rõ nét tạo cảm giác chân thật như ảnh gia đình thập niên trước.',
+      cameras: 'Thích hợp với máy cơ chỉnh tay lẫn máy PnS tự động đọc ISO 200.',
+      process: 'Tráng chuẩn C-41 thông dụng tại các lab.',
+      tips: [
+        'Phát huy đẹp nhất dưới ánh sáng ban ngày nắng vừa đến nắng đẹp.',
+        'Rất hợp chụp chân dung ngoài trời, góc quán nhỏ hoặc kỷ niệm cùng bạn bè.',
+        'Không chụp thiếu sáng sâu nếu không bật Flash vì ISO 200 cần nhiều ánh sáng.',
+        'Nên gửi tráng trong vòng 1–2 tháng sau khi chụp hết cuộn để giữ màu chuẩn.'
+      ],
+      story: 'Yes!Star 200 mang đến nét gần gũi, mộc mạc cho những khoảnh khắc ban ngày giản dị mà bạn muốn lưu giữ lâu dài.'
+    },
+    'instax-white': makeInstaxGuide('Viền trắng cổ điển', 'Khung viền trắng kinh điển với khoảng lề dưới rộng rãi giúp bạn thoải mái viết ngày tháng, chữ ký hoặc lời chúc.', 'Mẹo: để chủ thể cách ống kính 0.6m–2m và bật chế độ Selfie nếu máy có gương soi trước.'),
+    'instax-white-20': makeInstaxGuide('Hộp đôi 20 tấm tiết kiệm', 'Gồm 2 khay film 10 tấm viền trắng cổ điển (tổng 20 tấm), tiện mang theo cho chuyến du lịch dài ngày, tiệc cưới hoặc chụp khách mời sự kiện.', 'Mẹo: chỉ bóc túi bạc của từng khay 10 tấm khi chuẩn bị lắp vào máy để khay còn lại luôn tươi mới.'),
+    'instax-rainbow': makeInstaxGuide('Viền cầu vồng tươi vui', 'Mỗi tấm ảnh có sắc viền chuyển màu cầu vồng ngẫu nhiên rực rỡ, làm nổi bật tinh thần năng động của buổi tiệc.', 'Mẹo: chọn hậu cảnh sáng sủa hoặc ngoài trời nắng dịu để ảnh hòa hợp với viền màu.'),
+    'instax-pink': makeInstaxGuide('Viền hồng pastel ngọt ngào', 'Viền hồng kẹo dâu nhẹ nhàng cực hợp ảnh chân dung, cà phê cuối tuần hay kẹp tặng trong thiệp.', 'Mẹo: chụp chân dung gần ở nơi ánh sáng mềm như cạnh cửa sổ quán cà phê.'),
+    'instax-lavender': makeInstaxGuide('Viền tím oải hương dịu mắt', 'Sắc tím pastel mộng mơ, tạo cảm giác nhẹ nhàng tinh tế cho ảnh chân dung và hoa lá.', 'Mẹo: tránh chụp ngược sáng gắt, ưu tiên nguồn sáng xiên dịu để màu da lên trong trẻo.'),
+    'instax-sprinkles': makeInstaxGuide('Viền kẹo rắc vui nhộn', 'Họa tiết chấm màu vui mắt gợi không khí sinh nhật, kỷ yếu và những buổi tụ tập bạn bè.', 'Mẹo: giữ chắc tay khoảng 1 giây ngay sau khi bấm chụp vì màn trập Instax cần đủ ánh sáng.'),
+    'instax-mermaid': makeInstaxGuide('Viền ánh ngọc trai chuyển sắc', 'Hiệu ứng viền lấp lánh ánh ngọc trai chuyển sắc rất ăn nhập với chuyến đi biển, hồ bơi hoặc ánh đèn tiệc.', 'Mẹo: kết hợp Flash nhẹ vào buổi chiều tà để chủ thể nổi bật rõ nét.'),
+    'instax-macaron': makeInstaxGuide('Viền pastel nhiều sắc kẹo ngọt', 'Bộ 10 tấm phối nhiều gam pastel nhẹ nhàng khác nhau, lý tưởng để chụp bộ ảnh cặp đôi hoặc trang trí góc bàn.', 'Mẹo: cất ảnh vào album nhựa mờ hoặc dán góc bàn tránh ánh nắng gắt chiếu trực tiếp.'),
+    'instax-photo-slide': makeInstaxGuide('Viền khung slide film cổ điển', 'Thiết kế mô phỏng khung phim slide retro cá tính, cực kỳ hợp chụp phong cảnh, phố xá và kiến trúc.', 'Mẹo: bố cục đối xứng hoặc đặt chủ thể gọn ở trung tâm khung để giống khung phim dương bản cổ điển.'),
+    'instax-black': makeInstaxGuide('Viền đen sang trọng cá tính', 'Viền đen tuyền làm màu sắc và độ tương phản bên trong tấm ảnh bật lên rõ rệt, đặc biệt ấn tượng khi chụp đêm có Flash.', 'Mẹo: hợp chụp chân dung thời trang, đường phố buổi tối hoặc đồ uống trên nền tối.')
+  };
+
+  function renderRollKnowledge(key, r) {
+    const info = GUIDE_DETAILS[key];
+    const mainEl = document.querySelector('main');
+    if (!info || !mainEl) return;
+
+    let section = document.getElementById('detail-guide-section');
+    if (!section) {
+      section = document.createElement('section');
+      section.id = 'detail-guide-section';
+      section.className = 'flex flex-col gap-gutter-lg pt-gutter-lg border-t border-light-outline-variant';
+      mainEl.appendChild(section);
+    }
+
+    const isInstax = key.startsWith('instax-');
+    const tipsHtml = info.tips.map((t) => `<li class="flex items-start gap-gutter-xs"><span class="material-symbols-outlined text-body-md text-light-primary shrink-0 mt-0.5" aria-hidden="true">check_circle</span><span>${t}</span></li>`).join('');
+
+    section.innerHTML = `
+      <div class="flex flex-col gap-gutter-xs">
+        <span class="font-label text-label-sm text-light-primary uppercase tracking-wide">Tìm hiểu sâu về ${r.title}</span>
+        <h2 class="font-headline text-headline-lg-mobile md:text-headline-sm text-light-on-surface">Chi tiết chất ảnh, cách chụp &amp; bảo quản</h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
+        <article class="p-gutter-lg rounded-xl bg-light-surface-container-lowest border border-light-outline-variant shadow-sm flex flex-col gap-gutter-sm">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="w-9 h-9 rounded-full bg-card-cream border border-light-outline-variant text-light-primary flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">palette</span>
+            </span>
+            <h3 class="font-headline text-title-md text-light-on-surface">Đặc trưng màu sắc &amp; chất ảnh</h3>
+          </div>
+          <p class="font-body text-body-md text-light-on-surface-variant leading-relaxed">${info.flavor}</p>
+        </article>
+
+        <article class="p-gutter-lg rounded-xl bg-light-surface-container-lowest border border-light-outline-variant shadow-sm flex flex-col gap-gutter-sm">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="w-9 h-9 rounded-full bg-card-mint border border-light-outline-variant text-light-tertiary flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">photo_camera</span>
+            </span>
+            <h3 class="font-headline text-title-md text-light-on-surface">Máy ảnh phù hợp &amp; Tráng rửa</h3>
+          </div>
+          <p class="font-body text-body-md text-light-on-surface-variant leading-relaxed"><strong class="text-light-on-surface">Máy ảnh:</strong> ${info.cameras}</p>
+          <p class="font-body text-body-md text-light-on-surface-variant leading-relaxed"><strong class="text-light-on-surface">${isInstax ? 'Hiển thị ảnh:' : 'Tráng rửa:'}</strong> ${info.process}</p>
+        </article>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-md">
+        <article class="lg:col-span-7 p-gutter-lg rounded-xl bg-light-surface-container-lowest border border-light-outline-variant shadow-sm flex flex-col gap-gutter-sm">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="w-9 h-9 rounded-full bg-card-blush border border-light-outline-variant text-light-primary flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">tips_and_updates</span>
+            </span>
+            <h3 class="font-headline text-title-md text-light-on-surface">Mẹo chụp đẹp &amp; lưu ý khi sử dụng</h3>
+          </div>
+          <ul class="flex flex-col gap-gutter-xs font-body text-body-md text-light-on-surface-variant">${tipsHtml}</ul>
+        </article>
+
+        <article class="lg:col-span-5 p-gutter-lg rounded-xl bg-card-cream border border-light-outline-variant shadow-sm flex flex-col justify-between gap-gutter-md">
+          <div class="flex flex-col gap-gutter-sm">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-title-md text-light-primary" aria-hidden="true">auto_stories</span>
+              <h3 class="font-headline text-title-md text-light-on-surface">Câu chuyện &amp; Vibe chụp</h3>
+            </div>
+            <p class="font-body text-body-md text-light-on-surface leading-relaxed">${info.story}</p>
+          </div>
+          <div class="flex flex-wrap gap-2 pt-gutter-xs border-t border-light-outline-variant">
+            <a href="huong-dan-lap-film-35mm.html" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-light-surface-container-lowest border border-light-outline-variant font-label text-label-sm text-light-primary hover:bg-light-primary-container">Cách lắp &amp; tua film</a>
+            <a href="meo-bao-quan-film.html" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-light-surface-container-lowest border border-light-outline-variant font-label text-label-sm text-light-primary hover:bg-light-primary-container">Cách bảo quản</a>
+            <a href="quy-trinh-trang-scan-va-loi-thuong-gap.html" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-light-surface-container-lowest border border-light-outline-variant font-label text-label-sm text-light-primary hover:bg-light-primary-container">Tráng &amp; lỗi thường gặp</a>
+          </div>
+        </article>
+      </div>
+    `;
   }
 
   document.getElementById('prev-img-btn').addEventListener('click', () => {

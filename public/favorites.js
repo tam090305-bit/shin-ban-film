@@ -617,10 +617,32 @@
     const links = [
       { href: 'index.html', label: 'Trang chủ' },
       { href: 'products.html', label: 'Sản phẩm' },
-      { href: 'consult.html', label: 'Tư vấn' },
       { href: 'news.html', label: 'Tin tức' },
+      { href: 'guide.html', label: 'Cẩm nang' },
+      { href: 'consult.html', label: 'Tư vấn' },
       { href: 'contact.html', label: 'Liên hệ' },
     ];
+    const GUIDE_FILES = new Set([
+      'guide.html',
+      'guide',
+      'huong-dan-lap-film-35mm.html',
+      'meo-bao-quan-film.html',
+      'phan-biet-iso-200-400.html',
+      'cam-nang-chon-may-va-doc-vo-hop-film.html',
+      'quy-trinh-trang-scan-va-loi-thuong-gap.html',
+    ]);
+    if (!desktopNav.querySelector('a[href="guide.html"]')) {
+      const guideLink = document.createElement('a');
+      guideLink.href = 'guide.html';
+      guideLink.textContent = 'Cẩm nang';
+      guideLink.className = GUIDE_FILES.has(currentFile)
+        ? 'font-label text-label-lg text-light-primary whitespace-nowrap transition-colors duration-state-change ease-state-change'
+        : 'font-label text-label-lg text-light-on-surface hover:text-light-primary whitespace-nowrap transition-colors duration-state-change ease-state-change';
+      if (GUIDE_FILES.has(currentFile)) guideLink.setAttribute('aria-current', 'page');
+      const contactLink = desktopNav.querySelector('a[href="contact.html"]');
+      if (contactLink) desktopNav.insertBefore(guideLink, contactLink);
+      else desktopNav.appendChild(guideLink);
+    }
 
     const nav = document.createElement('nav');
     nav.id = 'shin-mobile-nav';
@@ -631,7 +653,8 @@
           currentFile === item.href ||
           (currentFile === '' && item.href === 'index.html') ||
           (currentFile === 'index' && item.href === 'index.html') ||
-          (currentFile === item.href.replace('.html', ''));
+          (currentFile === item.href.replace('.html', '')) ||
+          (item.href === 'guide.html' && GUIDE_FILES.has(currentFile));
         const cls = isCurrent
           ? 'px-3.5 py-2 rounded-full bg-light-primary text-light-on-primary font-label text-sm font-bold whitespace-nowrap shrink-0'
           : 'px-3.5 py-2 rounded-full bg-light-surface text-light-on-surface border border-light-outline-variant font-label text-sm font-semibold whitespace-nowrap shrink-0';
@@ -1017,11 +1040,104 @@
     showNotice: showStockNotice
   };
 
+  function getContactModal() {
+    let modal = document.getElementById('shin-contact-modal');
+    if (modal) return modal;
+    modal = document.createElement('dialog');
+    modal.id = 'shin-contact-modal';
+    modal.setAttribute('aria-labelledby', 'shin-contact-modal-title');
+    modal.className = 'm-auto w-[calc(100vw-24px)] max-w-md rounded-xl bg-light-surface-container-lowest text-light-on-surface p-gutter-lg md:p-gutter-xl shadow-xl border border-light-outline-variant backdrop:bg-light-on-surface/45';
+    modal.innerHTML = `
+      <div class="flex flex-col gap-gutter-md">
+        <header class="flex items-start justify-between gap-gutter-sm">
+          <div class="flex flex-col gap-1">
+            <span class="font-label text-label-sm text-light-primary uppercase tracking-wide">Liên hệ Shin Bán Film</span>
+            <h2 id="shin-contact-modal-title" class="font-headline text-headline-sm text-light-on-surface">Chọn kênh nhắn tin mua hàng &amp; tư vấn</h2>
+          </div>
+          <button type="button" id="shin-contact-modal-close" aria-label="Đóng hộp thoại liên hệ" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-container text-light-on-surface hover:bg-light-primary-container shrink-0">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+          </button>
+        </header>
+        <p class="font-body text-body-md text-light-on-surface-variant">
+          Chọn 1 trong 2 kênh bên dưới để nhắn trực tiếp với Shin nhé!
+        </p>
+        <div class="flex flex-col gap-gutter-sm">
+          <a href="https://www.instagram.com/shinchan.filmm/" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between gap-gutter-md p-gutter-md rounded-lg bg-card-blush border border-light-outline-variant hover:border-light-primary hover:shadow-sm transition-all">
+            <div class="flex items-center gap-gutter-md min-w-0">
+              <div class="w-11 h-11 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-primary flex items-center justify-center shrink-0">
+                <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+                  <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+                  <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+                </svg>
+              </div>
+              <div class="min-w-0">
+                <span class="font-headline text-title-md text-light-on-surface block">Instagram</span>
+                <span class="font-label text-label-sm text-light-primary">@shinchan.filmm</span>
+              </div>
+            </div>
+            <span class="material-symbols-outlined text-title-md text-light-primary shrink-0" aria-hidden="true">open_in_new</span>
+          </a>
+
+          <a href="https://zalo.me/0932511086" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between gap-gutter-md p-gutter-md rounded-lg bg-card-mint border border-light-outline-variant hover:border-light-tertiary hover:shadow-sm transition-all">
+            <div class="flex items-center gap-gutter-md min-w-0">
+              <div class="w-11 h-11 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-tertiary flex items-center justify-center shrink-0 font-headline text-label-sm font-extrabold">
+                Zalo
+              </div>
+              <div class="min-w-0">
+                <span class="font-headline text-title-md text-light-on-surface block">Zalo</span>
+                <span class="font-label text-label-sm text-light-tertiary tabular-nums">0932511086</span>
+              </div>
+            </div>
+            <span class="material-symbols-outlined text-title-md text-light-tertiary shrink-0" aria-hidden="true">open_in_new</span>
+          </a>
+        </div>
+        <div class="pt-gutter-xs border-t border-light-outline-variant flex items-center justify-between gap-gutter-sm text-xs font-body text-light-on-surface-variant">
+          <span>Giờ trả lời: 09:00 – 22:00</span>
+          <a href="contact.html" class="font-label text-light-primary hover:underline">Xem địa chỉ cửa hàng</a>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(modal);
+    modal.querySelector('#shin-contact-modal-close').addEventListener('click', () => modal.close());
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) modal.close();
+    });
+    return modal;
+  }
+
+  function openContactModal() {
+    if (favDrawer && favDrawer.open) favDrawer.close();
+    const modal = getContactModal();
+    if (!modal.open) modal.showModal();
+  }
+
+  function bindContactChoiceLinks() {
+    if (document.body.dataset.shinContactChoiceBound) return;
+    document.body.dataset.shinContactChoiceBound = 'true';
+    document.addEventListener('click', (e) => {
+      const explicitTrigger = e.target.closest('[data-contact-choice]');
+      if (explicitTrigger) {
+        e.preventDefault();
+        openContactModal();
+        return;
+      }
+      const contactLink = e.target.closest('a[href="contact.html"]');
+      if (!contactLink) return;
+      if (contactLink.closest('nav[aria-label="Điều hướng chính"], #shin-mobile-nav, #shin-contact-modal')) return;
+      e.preventDefault();
+      openContactModal();
+    });
+  }
+
+  window.ShinContact = { open: openContactModal };
+
   ensureStyles();
   ensureHeaderAndDrawer();
   bindHeartButtons();
   bindGlobalButtonBounce();
   bindCheckoutLinkGuard();
+  bindContactChoiceLinks();
   syncHeartButtons();
   syncStockUi();
   syncProfileNavLink();

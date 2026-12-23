@@ -161,6 +161,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <a href="index.html" class="font-label text-label-lg text-light-on-surface hover:text-light-primary whitespace-nowrap transition-colors duration-state-change ease-state-change">Trang chủ</a>
           <a href="products.html" class="font-label text-label-lg text-light-on-surface hover:text-light-primary whitespace-nowrap transition-colors duration-state-change ease-state-change">Sản phẩm</a>
           <a href="news.html" aria-current="page" class="font-label text-label-lg text-light-primary whitespace-nowrap transition-colors duration-state-change ease-state-change">Tin tức</a>
+          <a href="guide.html" class="font-label text-label-lg text-light-on-surface hover:text-light-primary whitespace-nowrap transition-colors duration-state-change ease-state-change">Cẩm nang</a>
           <a href="contact.html" class="font-label text-label-lg text-light-on-surface hover:text-light-primary whitespace-nowrap transition-colors duration-state-change ease-state-change">Liên hệ</a>
         </nav>
 
@@ -182,11 +183,14 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
     <main class="flex-1 max-w-6xl w-full mx-auto px-page-margin py-gutter-xl flex flex-col gap-section">
       <section class="flex flex-col gap-gutter-xs">
+        <span class="inline-flex self-start items-center gap-1 px-gutter-md py-1 rounded-full bg-light-primary-container text-light-on-primary-container font-label text-label-sm">
+          TIN TỨC &amp; CÂU CHUYỆN ANALOG
+        </span>
         <h1 class="font-display text-display-lg-mobile md:text-display-lg text-light-on-surface">
           Góc Chơi Film &amp; Tin Tức
         </h1>
         <p class="font-body text-body-lg text-light-on-surface-variant max-w-prose">
-          Kinh nghiệm chọn ISO, cách bảo quản cuộn film và những câu chuyện nhỏ quanh máy ảnh từ nhà Shin.
+          Những bài viết hay, cảm hứng chụp ảnh và câu chuyện nhỏ quanh cuộn film 35mm &amp; Instax từ nhà Shin.
         </p>
       </section>
 
@@ -212,36 +216,20 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </div>
       </article>
 
-      <!-- Article Grid -->
+      <!-- Stories Grid -->
       <section class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg items-stretch">
         <article class="h-full flex flex-col justify-between gap-gutter-md p-gutter-lg rounded-lg bg-light-surface-container-lowest border border-light-outline-variant shadow-sm hover:shadow-md transition-shadow duration-card-hover">
           <div class="flex flex-col gap-gutter-md">
-            <span class="inline-flex self-start px-gutter-md py-gutter-xs rounded-full bg-card-cream border border-light-outline-variant font-label text-label-sm text-light-primary">MẸO HAY</span>
+            <span class="inline-flex self-start px-gutter-md py-gutter-xs rounded-full bg-card-cream border border-light-outline-variant font-label text-label-sm text-light-primary">CÂU CHUYỆN</span>
             <h3 class="font-headline text-headline-sm text-light-on-surface">
-              <a href="meo-bao-quan-film.html" class="hover:text-light-primary transition-colors">Mẹo bảo quản film đúng cách</a>
-            </h3>
-            <p class="font-body text-body-md text-light-on-surface-variant text-balance">
-              Cẩm nang gọn nhẹ giúp giữ film trước khi chụp, chờ tráng và cất âm bản không bị lệch màu hay ẩm mốc.
-            </p>
-          </div>
-          <a href="meo-bao-quan-film.html" class="inline-flex items-center gap-gutter-xs font-label text-label-sm text-light-primary hover:underline">
-            <span>Đọc chi tiết</span>
-            <span class="material-symbols-outlined text-body-md" aria-hidden="true">arrow_forward</span>
-          </a>
-        </article>
-
-        <article class="h-full flex flex-col justify-between gap-gutter-md p-gutter-lg rounded-lg bg-light-surface-container-lowest border border-light-outline-variant shadow-sm hover:shadow-md transition-shadow duration-card-hover">
-          <div class="flex flex-col gap-gutter-md">
-            <span class="inline-flex self-start px-gutter-md py-gutter-xs rounded-full bg-card-mint border border-light-outline-variant font-label text-label-sm text-light-tertiary">KỸ THUẬT</span>
-            <h3 class="font-headline text-headline-sm text-light-on-surface">
-              <a href="phan-biet-iso-200-400.html" class="hover:text-light-primary transition-colors">Phân biệt film ISO 200 và ISO 400</a>
+              <a href="nhung-cau-chuyen-choi-film.html" class="hover:text-light-primary transition-colors">Những câu chuyện nhỏ sau khung hình 36 kiểu</a>
             </h3>
             <p class="font-body text-body-md text-light-on-surface-variant">
-              Đứng trước kệ film mà phân vân chưa biết cầm cuộn 200 hay 400? Đọc nhanh mẹo chọn đúng cuộn hợp nắng hôm nay nhé!
+              Từ cuộn film đầu tiên hơi vụng về đến những chuyến đi chỉ mang 2 cuộn Gold và cuốn album âm bản giữ trọn nhiều năm tháng.
             </p>
           </div>
-          <a href="phan-biet-iso-200-400.html" class="inline-flex items-center gap-gutter-xs font-label text-label-sm text-light-primary hover:underline">
-            <span>Đọc chi tiết</span>
+          <a href="nhung-cau-chuyen-choi-film.html" class="inline-flex items-center gap-gutter-xs font-label text-label-sm text-light-primary hover:underline">
+            <span>Đọc câu chuyện</span>
             <span class="material-symbols-outlined text-body-md" aria-hidden="true">arrow_forward</span>
           </a>
         </article>
@@ -250,14 +238,30 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <div class="flex flex-col gap-gutter-md">
             <span class="inline-flex self-start px-gutter-md py-gutter-xs rounded-full bg-card-blush border border-light-outline-variant font-label text-label-sm text-light-primary">NHẬT KÝ SHIN</span>
             <h3 class="font-headline text-headline-sm text-light-on-surface">
-              <a href="moi-goi-hang-deu-co-thiep-cam-on.html" class="hover:text-light-primary transition-colors">Mỗi gói hàng đều có thiệp cảm ơn</a>
+              <a href="moi-goi-hang-deu-co-thiep-cam-on.html" class="hover:text-light-primary transition-colors">Mỗi gói film đều kèm thiệp cảm ơn</a>
             </h3>
             <p class="font-body text-body-md text-light-on-surface-variant">
-              Shin luôn bọc chống sốc 2 lớp và gửi kèm chiếc thiệp nhỏ chúc bạn có những khung hình ưng ý.
+              Shin luôn bọc chống sốc 2 lớp và gửi kèm chiếc thiệp nhỏ chúc bạn có những khung hình thật ưng ý.
             </p>
           </div>
           <a href="moi-goi-hang-deu-co-thiep-cam-on.html" class="inline-flex items-center gap-gutter-xs font-label text-label-sm text-light-primary hover:underline">
             <span>Đọc chi tiết</span>
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">arrow_forward</span>
+          </a>
+        </article>
+
+        <article class="h-full flex flex-col justify-between gap-gutter-md p-gutter-lg rounded-lg bg-card-mint border border-light-outline-variant shadow-sm hover:shadow-md transition-shadow duration-card-hover">
+          <div class="flex flex-col gap-gutter-md">
+            <span class="inline-flex self-start px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-lowest border border-light-outline-variant font-label text-label-sm text-light-tertiary">CẨM NANG</span>
+            <h3 class="font-headline text-headline-sm text-light-on-surface">
+              <a href="guide.html" class="hover:text-light-primary transition-colors">Học cách lắp film, bảo quản &amp; phân biệt ISO</a>
+            </h3>
+            <p class="font-body text-body-md text-light-on-surface-variant">
+              Ghé trang Cẩm nang để xem hướng dẫn chi tiết từng bước từ lúc lắp cuộn film đến khi nhận ảnh tráng ở Lab.
+            </p>
+          </div>
+          <a href="guide.html" class="inline-flex items-center gap-gutter-xs font-label text-label-sm text-light-tertiary hover:underline">
+            <span>Mở Cẩm nang chơi film</span>
             <span class="material-symbols-outlined text-body-md" aria-hidden="true">arrow_forward</span>
           </a>
         </article>
@@ -311,6 +315,24 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       });
 
       renderAuthState();
+
+      const filterBtns = document.querySelectorAll('.news-filter-btn');
+      const cards = document.querySelectorAll('.news-card');
+      filterBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const topic = btn.dataset.topic;
+          filterBtns.forEach((b) => {
+            const on = b === btn;
+            b.setAttribute('aria-pressed', on ? 'true' : 'false');
+            b.className = on
+              ? 'news-filter-btn px-4 py-2 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm whitespace-nowrap'
+              : 'news-filter-btn px-4 py-2 rounded-full bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant hover:bg-light-primary-container font-label text-label-sm whitespace-nowrap';
+          });
+          cards.forEach((c) => {
+            c.hidden = !(topic === 'all' || c.dataset.topic === topic);
+          });
+        });
+      });
     })();
   </script>
   <script src="favorites.js"></script>
